@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-24)
 
 First version of DOMCOM-SmartIR, based on litinoveweedle/SmartIR 1.19.1 and its later changes up to commit `cbccf9c`. Requires Home Assistant 2026.11.
 
