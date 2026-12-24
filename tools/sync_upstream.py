@@ -14,7 +14,8 @@ sorts every upstream file into one of these cases and only touches what is safe:
   equal           same device, same codes           -> nothing to do
 
 Every candidate is first normalised to this fork's format (temperatureUnit,
-`fan` -> `fan_only`) and must pass this fork's own validator (DeviceData) plus a
+`fan` -> `fan_only`). A climate file that is still rejected is repaired if what
+is wrong is only its shape (see repair_climate). Then it must pass this fork's own validator (DeviceData) plus a
 decode check of every IR code, so a file upstream accepted but SmartIR here
 would reject never lands in codes/. Any file that gets overwritten is copied to
 backups/<date>/ first. Re-running is idempotent: state lives in upstream_sync.json.
@@ -37,6 +38,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import types
@@ -149,6 +151,135 @@ def normalize(data, cls):
     return data
 
 
+def _strip_comments(node):
+    """Remove the comment keys some files carry among their commands."""
+    if isinstance(node, dict):
+        return {k: _strip_comments(v) for k, v in node.items()
+                if not str(k).startswith(("_", "$"))}
+    return node
+
+
+def _repair_level(node, levels, declared, used):
+    """Rebuild one branch of the commands so that every level is present.
+
+    Returns None when nothing usable is left in the branch.
+    """
+    if not node:
+        return None
+    if not isinstance(node, dict):
+        if declared["broken"](node):
+            return None
+        # A command given before the last level: it is the same for the rest.
+        for _ in levels:
+            node = {"-": node}
+        return node
+    level, rest = levels[0], levels[1:]
+    out = {}
+    for key, value in node.items():
+        if level == "temperature":
+            digits = re.search(r"\d+(\.\d+)?$", key)
+            if key != "-" and not digits:
+                continue
+            key = key if key == "-" else digits.group()
+            if key != "-" and not declared[level][0] <= float(key) <= declared[level][1]:
+                continue
+        elif key not in declared[level] and key.partition("_")[2] in declared[level]:
+            key = key.partition("_")[2]  # "fan_low" -> "low"
+        value = _repair_level(value, rest, declared, used)
+        if value is not None:
+            out[key] = value
+            if key != "-":
+                used[level].setdefault(key)
+    return out or None
+
+
+def repair_climate(data):
+    """Fit a climate file that the validator rejects into this fork's format.
+
+    No signal is changed or made up. What this fork can't express is left out:
+    buttons that are not a state (light, swing step...), modes that Home
+    Assistant doesn't have (ion, "I feel"...) and empty commands. For a
+    temperature left out, SmartIR sends the closest one that exists.
+    Returns the data and the names of what was left out.
+    """
+    data = copy.deepcopy(data)
+    cmds = _strip_comments(data.get("commands", {}))
+    known = CHECK["climate"]["hvac_modes"]
+    modes = [m for m in data["operationModes"] if m in known and m in cmds]
+    dropped = [m for m in list(cmds) + data["operationModes"]
+               if m not in modes and m not in ("on", "off") and not m.startswith("off_")]
+
+    levels, declared = [], {}
+    for level in ("preset", "fan", "swing"):
+        names = data.get(level + "Modes")
+        if not names:
+            continue
+        # Declared, but the commands skip it (it was a separate button).
+        depth = len(levels)
+        nodes = [cmds[m] for m in modes]
+        for _ in range(depth):
+            nodes = [v for n in nodes if isinstance(n, dict) for v in n.values()]
+        keys = {k for n in nodes if isinstance(n, dict) for k in n}
+        if keys and not any(k in names or k.partition("_")[2] in names for k in keys):
+            del data[level + "Modes"]
+            dropped.append(level + "Modes")
+            continue
+        levels.append(level)
+        declared[level] = names
+    levels.append("temperature")
+    used = {level: {} for level in levels}
+
+    # The declared range, widened if cooling or heating really go further.
+    temps = {float(path[-1]) for path, _ in iter_commands(
+        {m: cmds[m] for m in ("cool", "heat") if m in modes})
+        if re.fullmatch(r"\d+(\.\d+)?", str(path[-1]))}
+    low = min(temps | {data["minTemperature"]})
+    high = max(temps | {data["maxTemperature"]})
+    if (low, high) != (data["minTemperature"], data["maxTemperature"]):
+        data["minTemperature"], data["maxTemperature"] = low, high
+
+    def broken(code):
+        """Not a command, or Base64 text that was cut when it was copied."""
+        if not isinstance(code, str) or not code:
+            return True
+        if data.get("commandsEncoding") != "Base64":
+            return False
+        try:
+            cc.decode_to_pulses(code, "Base64")
+        except Exception:  # noqa: BLE001
+            return True
+        return False
+
+    limits = {**declared, "temperature": (low, high), "broken": broken}
+
+    commands = {k: v for k, v in cmds.items() if k in ("on", "off") or k.startswith("off_")}
+    for mode in modes:
+        branch = _repair_level(cmds[mode], levels, limits, used)
+        if branch is not None:
+            commands[mode] = branch
+    data["operationModes"] = [m for m in modes if m in commands]
+    for level, names in declared.items():
+        data[level + "Modes"] = ([n for n in names if n in used[level]]
+                                 + [n for n in used[level] if n not in names])
+    data["commands"] = commands
+    return data, list(dict.fromkeys(dropped))
+
+
+def prepare(raw, cls):
+    """Normalise a file and, only if it is then rejected, try to repair it.
+
+    Returns (data, names left out).
+    """
+    data = normalize(raw, cls)
+    if cls != "climate" or validate(data, cls)[0]:
+        return data, []
+    try:
+        fixed, dropped = repair_climate(data)
+    except Exception:  # noqa: BLE001 - beyond repair, reported with the original reason
+        return data, []
+    return (fixed, dropped) if validate(fixed, cls)[0] else (data, [])
+
+
 def _models(data):
     return {m.strip().lower() for m in (data.get("supportedModels") or []) if m.strip()}
 
@@ -211,6 +342,8 @@ def load_state():
         state = {}
     state.setdefault("renumbered", {})  # "climate/3500" (upstream) -> "climate/8200" (ours)
     state.setdefault("replace", [])     # reviewed: take upstream's version of these ids
+    state.setdefault("skip", {})        # upstream id -> why it is left out (reviewed by hand)
+    state.setdefault("proposed", {})    # our id -> where it came from (open pull requests)
     state.setdefault("imported", {})    # our id -> digest of the upstream content we wrote
     return state
 
@@ -251,8 +384,8 @@ def classify(upstream_codes, state):
                 rows.append({"id": uid, "kind": "upstream-broken", "ok": False,
                              "why": "unreadable JSON upstream"})
                 continue
-            data = normalize(raw, cls)
-            row = {"id": uid, "cls": cls, "num": num, "data": data,
+            data, dropped = prepare(raw, cls)
+            row = {"dropped": dropped, "id": uid, "cls": cls, "num": num, "data": data,
                    "manufacturer": data.get("manufacturer", ""),
                    "models": ", ".join(data.get("supportedModels") or [])}
 
@@ -302,6 +435,8 @@ def classify(upstream_codes, state):
                 continue
             row["ok"], row["why"] = validate(row["data"], cls)
             row["decoded"], row["total"] = decode_check(row["data"])
+            if uid in state["skip"]:
+                row["ok"], row["why"] = False, state["skip"][uid]
             rows.append(row)
     return rows
 
@@ -401,7 +536,7 @@ def write_report(rows, applied, upstream_rev, state):
     # runs: it is how you find which number an upstream device ended up under.
     origin = {v: k for k, v in state["renumbered"].items()}
     index = []
-    for our_id in sorted(state["imported"], key=lambda x: (x.split("/")[0], int(x.split("/")[1]))):
+    for our_id in sorted(set(state["imported"]) - set(state["proposed"]), key=lambda x: (x.split("/")[0], int(x.split("/")[1]))):
         data = read_json(ours_path(*our_id.split("/"))) or {}
         index.append({"id": our_id, "up": origin.get(our_id, our_id),
                       "manufacturer": data.get("manufacturer", "?"),
@@ -417,6 +552,23 @@ def write_report(rows, applied, upstream_rev, state):
                                 ("models", lambda r: r["models"][:70]),
                                 ("controller", lambda r: r["controller"])]), ""]
 
+    if state["proposed"]:
+        proposed = []
+        for our_id, source in state["proposed"].items():
+            data = read_json(ours_path(*our_id.split("/"))) or {}
+            proposed.append({"id": our_id, "manufacturer": data.get("manufacturer", "?"),
+                             "models": ", ".join(data.get("supportedModels") or []), **source})
+        lines += ["## Taken from open pull requests (%d)" % len(proposed), "",
+                  "Contributed to SmartIR but not merged there yet. They were checked here "
+                  "as data; the tests on real units are the ones each author reports.", ""]
+        lines += [table(proposed, [("number here", lambda r: r["id"]),
+                                   ("pull request", lambda r: "[%s](https://github.com/%s/pull/%s)" % (
+                                       r["pull"], *r["pull"].split("#"))),
+                                   ("author", lambda r: r["author"]),
+                                   ("manufacturer", lambda r: r["manufacturer"]),
+                                   ("models", lambda r: r["models"][:70]),
+                                   ("change", lambda r: r["change"])]), ""]
+
     review = [r for r in rows if r["kind"] == "same-differs" and not r.get("action") and r.get("ok")]
     if review:
         lines += ["## To review by hand (%d)" % len(review), "",
@@ -431,7 +583,7 @@ def write_report(rows, applied, upstream_rev, state):
     rejected = [r for r in rows if r["kind"] != "equal" and not r.get("ok")]
     if rejected:
         lines += ["## Rejected (%d)" % len(rejected), "",
-                  "They do not pass the validator of this fork and are left out.", ""]
+                  "They do not pass the validator of this fork, or were reviewed and left out.", ""]
         lines += [table(rejected, [("id", lambda r: r["id"]), ("kind", lambda r: r["kind"]),
                                    ("reason", lambda r: r.get("why", "")[:110])]), ""]
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)

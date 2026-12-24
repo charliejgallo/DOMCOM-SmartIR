@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0-beta.2 (2026-12-24)
+
+- 54 more air conditioner files, 562 device files in all. 37 come from
+  smartHomeHub/SmartIR: most had been left out because of buttons or modes that
+  this integration does not have, and are now adapted without changing any
+  signal. The other 17 come from open pull requests of the two original projects.
+- 1298 (Fujitsu) turns on from off; 1136 (Mitsubishi Electric) has swing; 1700
+  (Electrolux) and 1142 (Mitsubishi Electric) have dry mode and fan speeds.
+
 ## 3.0.0-beta.1 (2026-12-24)
 
 Experimental: used with air conditioners and Tuya blasters in Zigbee2MQTT, and

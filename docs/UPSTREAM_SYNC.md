@@ -8,7 +8,7 @@ The *codes* column shows how many IR codes decode correctly.
 
 Nothing: everything that can be imported is up to date.
 
-## Index of everything brought from upstream (94)
+## Index of everything brought from upstream (129)
 
 If upstream documents a device under a different number than the one shown here, that number was already used by another device in this fork.
 
@@ -19,44 +19,65 @@ If upstream documents a device under a different number than the one shown here,
 | climate/1033 |  | Panasonic | CS-UZ34VKE | Broadlink |
 | climate/1034 |  | Panasonic | CS-MKS7NKU, CS-MKS9NKU, CS-MKS12NKU | Broadlink |
 | climate/1035 |  | Panasonic | CW-HU70ZA (tested; remote ACXA75C20160), CW-HU90ZA, CW-HU120ZA, CW-HU1 | Broadlink |
+| climate/1091 |  | Hitachi | HSPE2700FCINV, HSPE3200FCINV, HSPE5400FCINV, HSPE6400FCINV | Broadlink |
 | climate/1092 |  | Hitachi | RAS-E14HB | Broadlink |
+| climate/1093 |  | Hitachi | RMC324EAD | Broadlink |
+| climate/1120 |  | Mitsubishi Electric | MSZ-GL25VGD, MSZ-GL35VGD, MSZ-GL42VGD, MSZ-GL50VGD, MSZ-GL60VGD, MSZ-G | Broadlink |
 | climate/1124 |  | Mitsubishi | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP15VGD, MSZ-A | Broadlink |
+| climate/1133 |  | Mitsubishi Electric Starmex | MSXY-FN10VE, MSXY-FN07VE, MSXY-FN13VE, MSXY-FN18VE | Broadlink |
 | climate/1166 |  | Carrier | CS-A121N | Broadlink |
 | climate/1188 |  | Gree | VIR18HP230V1AH | Broadlink |
 | climate/1189 |  | Gree | Gree YAY1F1 Remote | Broadlink |
 | climate/1190 |  | Gree | Y812A, KFR-25G, NaJ31-K | Broadlink |
 | climate/1191 |  | Gree | GMV5 GMV-ND45T/A-T | Broadlink |
+| climate/1262 |  | Toshiba | RAC-PD0812CRRU, RAC-PD1013CWRU, RAC-PD1213CWRU, RAC-PD1414CWRU | Broadlink |
+| climate/1265 |  | Toshiba | RAS-25SKVP2-ND, RAS-35SKVP2-ND | Broadlink |
 | climate/1286 |  | Fujitsu | AR-JE5 | Broadlink |
+| climate/1294 |  | Fujitsu | AR-RY4 | Broadlink |
+| climate/1295 |  | Fujitsu | AR-REG1U, ASMG18CMCA | Broadlink |
 | climate/1296 |  | Fujitsu | AR-RY4 | Broadlink |
 | climate/1297 |  | Fujitsu | AR-RY13 | Broadlink |
-| climate/1298 |  | Fujitsu | ASTG18LVCB | Broadlink |
+| climate/1299 |  | Fujitsu | AR-JE4 | Broadlink |
+| climate/1300 |  | Sharp | AY-B22DM | Broadlink |
 | climate/1302 |  | Sharp | AY-XP30EJ | Broadlink |
 | climate/1346 |  | Tadiran | TAC 297H V3.2 | Broadlink |
 | climate/1347 |  | Tadiran | WK-CU-0903 (Remote), Tadiran Spirit | Broadlink |
+| climate/1393 |  | Midea | MPPHB-09CRN7-QB6-N | Broadlink |
 | climate/1396 |  | Midea | MI2-56GDN1 | Broadlink |
 | climate/1397 |  | Midea | RG51G5/CEU1 | Broadlink |
+| climate/1406 |  | Samsung | AQV12PWD | Xiaomi |
+| climate/1407 |  | Samsung | AR**NXWS*** | Broadlink |
 | climate/1408 |  | Samsung | AR18HSFSAWKNEU Ver.01 | Broadlink |
 | climate/1409 |  | Samsung | AR12NXFPEWQN | Broadlink |
-| climate/1410 |  | Samsung | RG10A/BGEF (Remote) | Broadlink |
 | climate/1411 |  | Samsung | ARxxKSF | Broadlink |
 | climate/1523 |  | Hisense | RCH-RZY1-0 | Broadlink |
+| climate/1524 |  | Hisense | DG11J1-99 | Broadlink |
 | climate/1542 |  | Whirlpool | SPIS412L | Broadlink |
 | climate/1627 |  | Tornado | MASTER-12A PLUS | Broadlink |
 | climate/1686 |  | Mitsubishi Heavy | SRK20ZSA-W, SRK25ZSA-W, SRK35ZSA-W, SRK50ZSA-W | Broadlink |
 | climate/1693 |  | Mitsubishi Heavy | SRK71ZEA-S1 | Broadlink |
+| climate/1720 |  | Erisson | EC-S07T2 | Broadlink |
+| climate/1761 |  | Daitsu | DS-9KIDT | Broadlink |
 | climate/1881 |  | Hermann Saunier Duval | Genia Fan | Broadlink |
+| climate/1945 |  | Electra | Electra | Broadlink |
 | climate/1948 |  | Electra | Classic 10 | Broadlink |
 | climate/1963 |  | AUX | Kendal Split Inverter | Broadlink |
 | climate/1964 |  | AUX | HMASW-H09A4 | Broadlink |
 | climate/2020 |  | Ariston | A-IFWHxx-IGX | Broadlink |
 | climate/2244 |  | DeLonghi | PAC AN112 | Broadlink |
+| climate/2322 |  | Whynter | ARC-14S | Broadlink |
+| climate/2420 |  | VS | Unknown | Broadlink |
 | climate/2642 |  | Fisher | FSACME-XF18CIBN | Broadlink |
 | climate/2663 |  | Hyundai | HR12XP5AS | Broadlink |
 | climate/2664 |  | Hyundai | HTAC XA71-I | Broadlink |
 | climate/2861 |  | Senville (F-native, RG66A2/BGEFU1) | SENA/09HF/I, SENA/12HF/I, SENA/18HF/I, SENA/24HF/I | Broadlink |
+| climate/3200 |  | Friedrich | CP12G10B | Broadlink |
 | climate/3241 |  | Casper | GC-09IS35 | Broadlink |
+| climate/3280 |  | Sigma | SGS32H13NE | Broadlink |
 | climate/3320 |  | Chunlan | KFR-25GW/VW (CH-9) | Broadlink |
+| climate/3340 |  | Wide | WDS12ECO | Broadlink |
 | climate/3360 |  | Kaden | KS09, KS12, KS18, KS24, KS28 | Broadlink |
+| climate/3380 |  | Zephir | DualSplit | Broadlink |
 | climate/3420 |  | FlinQ | FQC8151 | Broadlink |
 | climate/3440 |  | Winia | WRW07CSW, WRW11CSW | Broadlink |
 | climate/3460 |  | Danby | Unknown model | Broadlink |
@@ -69,6 +90,11 @@ If upstream documents a device under a different number than the one shown here,
 | climate/3620 |  | ECA | ECA | Broadlink |
 | climate/3640 |  | Olimpia Splendid | Unico (LCD remote, 11-byte IR protocol) | Broadlink |
 | climate/3641 |  | Olimpia Splendid | Unico Master (short 71-bit IR protocol) | Broadlink |
+| climate/3660 |  | Teco | Teco AC | Broadlink |
+| climate/3680 |  | Kaysun | RG10B(D)/BGEF (Remote) | Broadlink |
+| climate/3700 |  | Fedders | FSF12TC1W | Broadlink |
+| climate/4124 |  | Mitsubishi Electric | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP20VG, MSZ-AP | Xiaomi |
+| climate/4381 |  | Midea | RG70C1/BGEF | Xiaomi |
 | climate/4581 |  | Chigo | ZH/LW-03 | Xiaomi |
 | climate/5120 |  | Daikin | ARC433B51 | Broadlink |
 | climate/5121 |  | Daikin | FTKQ25SAVMV | Broadlink |
@@ -80,8 +106,10 @@ If upstream documents a device under a different number than the one shown here,
 | climate/5127 |  | Daikin | ATXB50CV1B, GS02 (Remote) | Broadlink |
 | climate/5140 |  | Mitsubishi Electric | MSC-A12WV | Broadlink |
 | climate/7032 |  | Panasonic | A75C428 (Remote) (Not Tested), A75C443 (Remote), A75C559 (Remote) (Not | ESPHome |
+| climate/7290 |  | FUJITSU | AR-JE8 | ESPHome |
 | climate/7401 |  | Yamato | M-HW12 | ESPHome |
 | climate/7523 |  | Hisense | DGR11R2 | ESPHome |
+| climate/7741 |  | Family | 12WIFI | Broadlink |
 | climate/8200 | climate/1137 | Mitsubishi Electric | MSZ-HR25VF, MSZ-HR35VF | Broadlink |
 | climate/8201 | climate/1142 | Mitsubishi Electric | MSY-GE13VA, MSY-GE15VA, MSY-GE15VE | Broadlink |
 | climate/8202 | climate/1320 | Haier | HSU12Xc7-W, 2XC7-G | Broadlink |
@@ -89,6 +117,13 @@ If upstream documents a device under a different number than the one shown here,
 | climate/8204 | climate/1706 | Electrolux | EXP34U338HW | Broadlink |
 | climate/8205 | climate/3120 | Cooper & Hunter | CH-S07XN7T, CH-S09XN7T, CH-S12XN7T, CH-S18XN7T, CH-S24XN7T, CH-S30XN7T | Broadlink |
 | climate/8206 | climate/3400 | Silvercrest | SMK 7000 B2 | Broadlink |
+| climate/8209 | climate/1141 | Mitsubishi Electric | MSZ-AP25VDG2, MSZ-AP25VDKG2, MSZ-AP35VDG2, MSZ-AP35VDKG2, MSZ-AP42VDG2 | Broadlink |
+| climate/8210 | climate/1143 | Mitsubishi Electric | MSZ-FH Remote SG15C | Broadlink |
+| climate/8211 | climate/1395 | Midea | RG10B(D1)/BGEFU1 (Remote) | Broadlink |
+| climate/8212 | climate/1604 | Beko | BPEU 120 | Broadlink |
+| climate/8214 | climate/1121 | Mitsubishi Electric | MSZ-GA25VA, MSZ-GA35VA | Broadlink |
+| climate/8215 | climate/1281 | Fujitsu | Unknown | Broadlink |
+| climate/8216 | climate/1289 | Fujitsu | AR-REW1E | Broadlink |
 | climate/8720 |  | Viomi | KF-26GW/Y4PF5-A5 | ESPHome |
 | fan/1171 |  | Atomberg | Renesa Wall Fan | Broadlink |
 | fan/1240 |  | Mallory | Air Timer TS+ | Broadlink |
@@ -109,77 +144,68 @@ If upstream documents a device under a different number than the one shown here,
 | media_player/7020 |  | Sony | KDL46EX620, RM-YD063 | ESPHome |
 | media_player/8208 | media_player/1600 | Kivi | 40F600GU | Broadlink |
 
-## To review by hand (6)
+## Taken from open pull requests (23)
+
+Contributed to SmartIR but not merged there yet. They were checked here as data; the tests on real units are the ones each author reports.
+
+| number here | pull request | author | manufacturer | models | change |
+|---|---|---|---|---|---|
+| climate/1036 | [smartHomeHub/SmartIR#1631](https://github.com/smartHomeHub/SmartIR/pull/1631) | stevene1919 | Panasonic | CS-E24DKR, CU-E24DKR, A75C2616 (Remote) | new |
+| climate/1071 | [smartHomeHub/SmartIR#1437](https://github.com/smartHomeHub/SmartIR/pull/1437) | bartfaik04 | LG | CQ18NA0 | new |
+| climate/1136 | [smartHomeHub/SmartIR#1626](https://github.com/smartHomeHub/SmartIR/pull/1626) | flaskr | Mitsubishi Electric | MSXY-FP10VG, MSXY-FP13VG, MSXY-FP18VG | swing modes |
+| climate/1142 | [litinoveweedle/SmartIR#211](https://github.com/litinoveweedle/SmartIR/pull/211) | Stromboli94 | Mitsubishi Electric | MSZ-WR24NA, MSZ-HM18NA-U1, MSZ-HM24NA-U1, MSZ-WR24NA-U1, MUZ-HM18NA, M | dry mode and fan speeds |
+| climate/1298 | [smartHomeHub/SmartIR#1630](https://github.com/smartHomeHub/SmartIR/pull/1630) | vmpr | Fujitsu | ASTG18LVCB | turns on from off |
+| climate/1395 | [litinoveweedle/SmartIR#226](https://github.com/litinoveweedle/SmartIR/pull/226) | Dukakz | Midea | RG57A6/BGEF (Remote), MSAB-07HRN8-C (RG10B(B)/BGEF remote) | + models |
+| climate/1410 | [smartHomeHub/SmartIR#1639](https://github.com/smartHomeHub/SmartIR/pull/1639) | JoeBoll | Samsung | RG10A/BGEF (Remote), Senville SENA/09HF/IQ | + models |
+| climate/1412 | [smartHomeHub/SmartIR#1620](https://github.com/smartHomeHub/SmartIR/pull/1620) | yairkl | Samsung | AR18MQFRCWQNTV | new |
+| climate/1413 | [smartHomeHub/SmartIR#1642](https://github.com/smartHomeHub/SmartIR/pull/1642) | joaooomarcos | Samsung | Unknown | new |
+| climate/1543 | [smartHomeHub/SmartIR#1624](https://github.com/smartHomeHub/SmartIR/pull/1624) | EZT2 | Whirlpool | ISH-35XC3 (KK34A-1) | new |
+| climate/1700 | [smartHomeHub/SmartIR#1616](https://github.com/smartHomeHub/SmartIR/pull/1616) | theodorx7 | Electrolux | EACS/I-HAT/N3 | dry mode and fan speeds |
+| climate/1850 | [litinoveweedle/SmartIR#212](https://github.com/litinoveweedle/SmartIR/pull/212) | didim99 | Dahatsu | DMH-18 | new |
+| climate/3260 | [litinoveweedle/SmartIR#189](https://github.com/litinoveweedle/SmartIR/pull/189) | ghostist | ChangHong | KFR-35GW/DHR(W1-H)+2 | new |
+| climate/6666 | [smartHomeHub/SmartIR#1422](https://github.com/smartHomeHub/SmartIR/pull/1422) | L0stByte001 | Vaillant | ClimaVair VAI 8-035 | new |
+| climate/7286 | [smartHomeHub/SmartIR#1599](https://github.com/smartHomeHub/SmartIR/pull/1599) | tsaouste | Fujitsu | AR-DB1 | new |
+| climate/8207 | [smartHomeHub/SmartIR#1378](https://github.com/smartHomeHub/SmartIR/pull/1378) | Pingu-96 | Electrolux | YAR1FB1 | new |
+| climate/8208 | [litinoveweedle/SmartIR#225](https://github.com/litinoveweedle/SmartIR/pull/225) | mvecinorosado | Fujitsu General | AR-AB10 | new |
+| climate/8213 | [litinoveweedle/SmartIR#214](https://github.com/litinoveweedle/SmartIR/pull/214) | Poeschl | DeLonghi | PAC EM93 Silent | new |
+| climate/8701 | [litinoveweedle/SmartIR#223](https://github.com/litinoveweedle/SmartIR/pull/223) | SnowBeaver | Trane | MAMHWUN18A1N0AA | new |
+| climate/9021 | [smartHomeHub/SmartIR#1629](https://github.com/smartHomeHub/SmartIR/pull/1629) | KernelPanic92 | Galletti | WI12H, AYWI12H | new |
+| climate/9028 | [smartHomeHub/SmartIR#1619](https://github.com/smartHomeHub/SmartIR/pull/1619) | St0ff3l | Daikin | FTV28PV1L9, FTV28PV1L9-3WM-G1 | new |
+| climate/9180 | [smartHomeHub/SmartIR#1634](https://github.com/smartHomeHub/SmartIR/pull/1634) | radman3362 | Fujitsu | ASTG18KMTC, ASTG22KMTC, ASTG24KMTC | new |
+| climate/9260 | [smartHomeHub/SmartIR#1446](https://github.com/smartHomeHub/SmartIR/pull/1446) | h-rihani | Toshiba | RAS-13NKV-E / RAS-13NAV-E, RAS-13NKV-A / RAS-13NAV-A, RAS-16NKV-E / RA | new |
+
+## To review by hand (17)
 
 Same device with different codes. To take the upstream version, add its id to `replace` in `upstream_sync.json` and run again with `--apply`.
 
 | id | manufacturer | equal | different | only upstream | only ours |
 |---|---|---|---|---|---|
+| climate/1061 | LG | 271 | 0 | 0 | 90 |
+| climate/1068 | LG | 235 | 0 | 0 | 78 |
+| climate/1089 | Hitachi | 240 | 0 | 0 | 118 |
 | climate/1118 | Daikin | 85 | 0 | 0 | 24 |
-| climate/1121 | Mitsubishi Electric | 0 | 1 | 640 | 64 |
+| climate/1136 | Mitsubishi Electric | 1 | 0 | 288 | 1728 |
+| climate/1298 | Fujitsu | 191 | 5 | 0 | 0 |
+| climate/1344 | Tadiran | 1320 | 1 | 0 | 0 |
+| climate/1400 | Samsung | 361 | 0 | 88 | 6 |
+| climate/1501 | Sanyo | 271 | 0 | 15 | 15 |
 | climate/1683 | Mitsubishi Heavy | 1 | 0 | 195 | 1638 |
+| climate/1700 | Electrolux | 57 | 0 | 0 | 224 |
+| climate/2000 | Aeronik | 241 | 0 | 0 | 60 |
+| climate/2380 | BAXI | 626 | 0 | 1 | 2 |
+| climate/3220 | Mundoclima | 273 | 0 | 68 | 68 |
 | fan/1160 | Atomberg | 6 | 0 | 2 | 1 |
 | media_player/1160 | Logitech | 7 | 0 | 5 | 5 |
 | media_player/1360 | OPTOMA | 23 | 0 | 2 | 1 |
 
-## Rejected (55)
+## Rejected (5)
 
-They do not pass the validator of this fork and are left out.
+They do not pass the validator of this fork, or were reviewed and left out.
 
 | id | kind | reason |
 |---|---|---|
-| climate/1061 | same-differs | invalid attribute 'operationModes' value 'ai'. |
-| climate/1068 | same-differs | invalid attribute 'operationModes' value 'ai'. |
-| climate/1089 | same-differs | invalid attribute 'operationModes' value 'humidity'. |
-| climate/1091 | repairs-invalid | operation mode 'on_once' is not defined, but it is used in commands. |
-| climate/1093 | new | operation mode 'auto' is not defined, but it is used in commands. |
-| climate/1120 | repairs-invalid | invalid 'temperature' '23' command value ''. |
-| climate/1133 | repairs-invalid | invalid attribute 'operationModes' value 'ifeel'. |
-| climate/1141 | clash | operation mode 'cool_econo' is not defined, but it is used in commands. |
-| climate/1143 | clash | operation mode 'eco_cool' is not defined, but it is used in commands. |
-| climate/1262 | repairs-invalid | not defined 'fan' mode 'med' command key used. |
-| climate/1265 | repairs-invalid | invalid attribute 'operationModes' value 'off'. |
-| climate/1281 | same-differs | invalid 'temperature' '16' command value ''. |
-| climate/1289 | same-differs | invalid 'temperature' '18' command value 'None'. |
-| climate/1294 | new | operation mode 'set_angle' is not defined, but it is used in commands. |
-| climate/1295 | new | operation mode 'economy' is not defined, but it is used in commands. |
-| climate/1299 | new | operation mode 'set_angle' is not defined, but it is used in commands. |
-| climate/1300 | repairs-invalid | invalid attribute 'operationModes' value 'ion'. |
-| climate/1344 | same-differs | invalid 'temperature' '16' command value ''. |
-| climate/1393 | repairs-invalid | invalid format at temperature level. |
-| climate/1395 | clash | operation mode 'led' is not defined, but it is used in commands. |
-| climate/1400 | same-differs | invalid 'temperature' '16' command value 'None'. |
-| climate/1406 | repairs-invalid | operation mode 'on_once' is not defined, but it is used in commands. |
-| climate/1407 | new | invalid format at temperature level. |
-| climate/1501 | same-differs | not defined 'fan' mode 'lo' command key used. |
-| climate/1524 | new | operation mode 'on_once' is not defined, but it is used in commands. |
 | climate/1541 | upstream-broken | unreadable JSON upstream |
-| climate/1601 | same-differs | invalid 'temperature' command key '_comment' value. |
-| climate/1604 | clash | invalid 'temperature' command key '_comment' value. |
-| climate/1689 | same-differs | invalid 'temperature' command key '_comment' value. |
-| climate/1692 | same-differs | invalid 'temperature' '18' command value ''. |
-| climate/1720 | repairs-invalid | invalid attribute 'operationModes' value 'feel'. |
-| climate/1761 | repairs-invalid | invalid attribute 'operationModes' value 'ifeel'. |
 | climate/1801 | repairs-invalid | missing or invalid 'off' operation mode command. |
-| climate/1945 | repairs-invalid | invalid 'temperature' '24' command value ''. |
-| climate/2320 | same-differs | not defined 'fan' mode '$comment' command key used. |
-| climate/2322 | new | not defined 'fan' mode '$comment' command key used. |
-| climate/2380 | same-differs | invalid 'temperature' '16' command value ''. |
-| climate/2420 | repairs-invalid | invalid 'temperature' '32' command value ''. |
-| climate/2540 | repairs-invalid | invalid attribute 'operationModes' value 'sweep'. |
-| climate/2580 | same-differs | invalid 'temperature' '16' command value ''. |
-| climate/2720 | same-differs | invalid 'temperature' command key '_note' value. |
-| climate/3200 | repairs-invalid | invalid attribute 'operationModes' value 'money_saver'. |
-| climate/3220 | same-differs | not defined 'fan' mode 'hight' command key used. |
-| climate/3280 | new | operation mode 'auto' is not defined, but it is used in commands. |
-| climate/3340 | new | invalid attribute 'operationModes' value 'ion'. |
-| climate/3380 | new | invalid 'temperature' command key 'heat_auto_16' value. |
+| climate/2540 | repairs-invalid | every mode and fan speed has the same signal: only the temperature changes |
 | climate/3500 | clash | invalid 'temperature' '15' command value '['JgBIAAABJJMTEhM3EhMSExISExITEhM3EhMSNRU3EhMSExI3EzcSExISEzcSExITEj |
-| climate/3660 | new | invalid 'temperature' '29' command key used. |
-| climate/3680 | new | operation mode 'swing' is not defined, but it is used in commands. |
-| climate/3700 | new | not defined 'preset' mode 'auto' command key used. |
-| climate/4124 | new | invalid 'temperature' '18' command value ''. |
-| climate/4381 | repairs-invalid | operation mode 'on_once' is not defined, but it is used in commands. |
-| climate/7290 | new | operation mode 'swing' is not defined, but it is used in commands. |
-| climate/7741 | repairs-invalid | invalid attribute 'operationModes' value 'feal'. |
-| climate/8800 | repairs-invalid | operation mode 'auto' is not defined, but it is used in commands. |
+| climate/8800 | repairs-invalid | the same device and signals as climate/3280 |

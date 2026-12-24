@@ -5,44 +5,65 @@
     "climate/1033": "42e97d011580",
     "climate/1034": "acf19dd56387",
     "climate/1035": "3d9f8b88192c",
+    "climate/1091": "e2c67359a0e4",
     "climate/1092": "ae4880336371",
+    "climate/1093": "304b01dde0c4",
+    "climate/1120": "3cb5449b9e7e",
     "climate/1124": "df3bd8699dea",
+    "climate/1133": "39ab792391ca",
     "climate/1166": "aaeb8c7c20bc",
     "climate/1188": "3ed2b966f909",
     "climate/1189": "8aa4e21b4a26",
     "climate/1190": "71950f7322c2",
     "climate/1191": "4b2b484cbd54",
+    "climate/1262": "38850b60ef5a",
+    "climate/1265": "2dc3a85c0ac7",
     "climate/1286": "6d3175ae4614",
+    "climate/1294": "9cb9566c09b9",
+    "climate/1295": "4a2fd738c6bb",
     "climate/1296": "c79d6b960970",
     "climate/1297": "400720053bed",
-    "climate/1298": "152000451054",
+    "climate/1299": "4ba69465b05e",
+    "climate/1300": "c9a7b5779115",
     "climate/1302": "4253d146af7b",
     "climate/1346": "a5c3f9ac1497",
     "climate/1347": "7cef92a0549f",
+    "climate/1393": "24f87269af41",
     "climate/1396": "18cd90cccfa7",
     "climate/1397": "bfb2cc93d7da",
+    "climate/1406": "63381a2d2d75",
+    "climate/1407": "0a46223de4f6",
     "climate/1408": "d179b71aba22",
     "climate/1409": "84f7c84ef1c9",
-    "climate/1410": "170e5d8e559f",
     "climate/1411": "a83e27a21335",
     "climate/1523": "bb9180b92d50",
+    "climate/1524": "4dc6bfd0064a",
     "climate/1542": "939f6996127d",
     "climate/1627": "26232f68dea8",
     "climate/1686": "a8fa4a855eb5",
     "climate/1693": "20d5bd1a81ab",
+    "climate/1720": "dd4839f3cb52",
+    "climate/1761": "b272f66d9059",
     "climate/1881": "e64aea1ab198",
+    "climate/1945": "b269023a42e0",
     "climate/1948": "10ed0683b032",
     "climate/1963": "16dd92b6454a",
     "climate/1964": "25be4ea848f4",
     "climate/2020": "9f0887e43f8e",
     "climate/2244": "d77123b0db4e",
+    "climate/2322": "4f1c2f9c77f8",
+    "climate/2420": "2478c03f3b3a",
     "climate/2642": "27e699a619b8",
     "climate/2663": "4f7bc7c8711d",
     "climate/2664": "930a9780e76c",
     "climate/2861": "cdac5433330a",
+    "climate/3200": "999cc6244226",
     "climate/3241": "ae4a2f159b74",
+    "climate/3280": "b933da974fc4",
     "climate/3320": "510c48cddf12",
+    "climate/3340": "fd0f93689d91",
     "climate/3360": "4bdcbf2f42b7",
+    "climate/3380": "e4cad5f7e08a",
     "climate/3420": "b720d968748a",
     "climate/3440": "2e4ef02d3fda",
     "climate/3460": "7f9b15fa3b90",
@@ -55,6 +76,11 @@
     "climate/3620": "a0c81b6e097a",
     "climate/3640": "e89bf30c1db4",
     "climate/3641": "a44ee26b14e2",
+    "climate/3660": "0379e7fb4ac6",
+    "climate/3680": "9fb10f8c8265",
+    "climate/3700": "7523c5e46d42",
+    "climate/4124": "72f8c11b0aa9",
+    "climate/4381": "751fe84bcfe9",
     "climate/4581": "3b01c3732d66",
     "climate/5120": "7e59b3e8e89a",
     "climate/5121": "f8d133ad26fd",
@@ -66,8 +92,10 @@
     "climate/5127": "6dbeabd2d625",
     "climate/5140": "5d9eb05ee8d3",
     "climate/7032": "309df7318808",
+    "climate/7290": "67244414a1a2",
     "climate/7401": "fe30b07900fc",
     "climate/7523": "9f08078ff2bf",
+    "climate/7741": "1f8628d25204",
     "climate/8200": "00380abfe709",
     "climate/8201": "986166e5d82f",
     "climate/8202": "5e3a46651d4a",
@@ -75,6 +103,13 @@
     "climate/8204": "92674409d331",
     "climate/8205": "9d140096162e",
     "climate/8206": "e86ea4c27e73",
+    "climate/8209": "73c6a8914729",
+    "climate/8210": "12be8c231111",
+    "climate/8211": "109c6b4d5322",
+    "climate/8212": "cbcfd407cd68",
+    "climate/8214": "c2299bc2bccc",
+    "climate/8215": "6b0ec9cbb22a",
+    "climate/8216": "df79a8290e6f",
     "climate/8720": "bf5383d4d60e",
     "fan/1171": "31e9999f1246",
     "fan/1240": "18c1a0298288",
@@ -95,10 +130,134 @@
     "media_player/7020": "fed811f118bc",
     "media_player/8208": "eb69b4a7c934"
   },
+  "proposed": {
+    "climate/1036": {
+      "author": "stevene1919",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1631"
+    },
+    "climate/1071": {
+      "author": "bartfaik04",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1437"
+    },
+    "climate/1136": {
+      "author": "flaskr",
+      "change": "swing modes",
+      "pull": "smartHomeHub/SmartIR#1626"
+    },
+    "climate/1142": {
+      "author": "Stromboli94",
+      "change": "dry mode and fan speeds",
+      "pull": "litinoveweedle/SmartIR#211"
+    },
+    "climate/1298": {
+      "author": "vmpr",
+      "change": "turns on from off",
+      "pull": "smartHomeHub/SmartIR#1630"
+    },
+    "climate/1395": {
+      "author": "Dukakz",
+      "change": "+ models",
+      "pull": "litinoveweedle/SmartIR#226"
+    },
+    "climate/1410": {
+      "author": "JoeBoll",
+      "change": "+ models",
+      "pull": "smartHomeHub/SmartIR#1639"
+    },
+    "climate/1412": {
+      "author": "yairkl",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1620"
+    },
+    "climate/1413": {
+      "author": "joaooomarcos",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1642"
+    },
+    "climate/1543": {
+      "author": "EZT2",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1624"
+    },
+    "climate/1700": {
+      "author": "theodorx7",
+      "change": "dry mode and fan speeds",
+      "pull": "smartHomeHub/SmartIR#1616"
+    },
+    "climate/1850": {
+      "author": "didim99",
+      "change": "new",
+      "pull": "litinoveweedle/SmartIR#212"
+    },
+    "climate/3260": {
+      "author": "ghostist",
+      "change": "new",
+      "pull": "litinoveweedle/SmartIR#189"
+    },
+    "climate/6666": {
+      "author": "L0stByte001",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1422"
+    },
+    "climate/7286": {
+      "author": "tsaouste",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1599"
+    },
+    "climate/8207": {
+      "author": "Pingu-96",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1378"
+    },
+    "climate/8208": {
+      "author": "mvecinorosado",
+      "change": "new",
+      "pull": "litinoveweedle/SmartIR#225"
+    },
+    "climate/8213": {
+      "author": "Poeschl",
+      "change": "new",
+      "pull": "litinoveweedle/SmartIR#214"
+    },
+    "climate/8701": {
+      "author": "SnowBeaver",
+      "change": "new",
+      "pull": "litinoveweedle/SmartIR#223"
+    },
+    "climate/9021": {
+      "author": "KernelPanic92",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1629"
+    },
+    "climate/9028": {
+      "author": "St0ff3l",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1619"
+    },
+    "climate/9180": {
+      "author": "radman3362",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1634"
+    },
+    "climate/9260": {
+      "author": "h-rihani",
+      "change": "new",
+      "pull": "smartHomeHub/SmartIR#1446"
+    }
+  },
   "renumbered": {
+    "climate/1121": "climate/8214",
     "climate/1137": "climate/8200",
+    "climate/1141": "climate/8209",
     "climate/1142": "climate/8201",
+    "climate/1143": "climate/8210",
+    "climate/1281": "climate/8215",
+    "climate/1289": "climate/8216",
     "climate/1320": "climate/8202",
+    "climate/1395": "climate/8211",
+    "climate/1604": "climate/8212",
     "climate/1705": "climate/8203",
     "climate/1706": "climate/8204",
     "climate/3120": "climate/8205",
@@ -110,5 +269,9 @@
     "climate/1286",
     "climate/1686",
     "climate/2020"
-  ]
+  ],
+  "skip": {
+    "climate/2540": "every mode and fan speed has the same signal: only the temperature changes",
+    "climate/8800": "the same device and signals as climate/3280"
+  }
 }
