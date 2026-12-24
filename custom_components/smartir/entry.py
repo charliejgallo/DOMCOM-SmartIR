@@ -93,7 +93,8 @@ def entry_config(hass: HomeAssistant, entry: ConfigEntry) -> dict:
         CONF_CONTROLLER_DATA: to_entity_ids(
             hass, entry.options[CONF_CONTROLLER_DATA], ENTITY_CONTROLLER_KEYS[1:]
         ),
-        CONF_UNIQUE_ID: entry.entry_id,
+        # The devices that come from YAML keep the identifier they had there.
+        CONF_UNIQUE_ID: entry.data.get(CONF_UNIQUE_ID, entry.entry_id),
         CONF_DEVICE_INFO: DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,

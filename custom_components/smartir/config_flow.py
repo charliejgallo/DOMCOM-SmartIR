@@ -12,7 +12,11 @@ from homeassistant.config_entries import ConfigFlow, OptionsFlowWithReload
 from homeassistant.const import CONF_DEVICE_CLASS, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers import area_registry as ar, config_validation as cv
+from homeassistant.helpers import (
+    area_registry as ar,
+    config_validation as cv,
+    entity_registry as er,
+)
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -63,9 +67,11 @@ from .smartir_entity import (
     CONF_POWER_SENSOR,
     CONF_POWER_SENSOR_DELAY,
     CONF_POWER_SENSOR_RESTORE_STATE,
+    CONF_UNIQUE_ID,
     DEFAULT_DELAY,
     DEFAULT_POWER_SENSOR_DELAY,
 )
+from .yaml_import import async_find_emitter
 
 CLIMATE = "climate"
 MEDIA_PLAYER = "media_player"
@@ -75,6 +81,15 @@ CONF_ADVANCED = "advanced"
 CONF_MANUAL = "manual"
 CONF_MANUFACTURER = "manufacturer"
 CONF_SOURCE_NAMES = "source_names"
+
+# Settings that do not hold an entity.
+OTHER_SETTINGS = (
+    CONF_DELAY,
+    CONF_POWER_SENSOR_DELAY,
+    CONF_POWER_SENSOR_RESTORE_STATE,
+    CONF_DEVICE_CLASS,
+    CONF_SOURCE_NAMES,
+)
 
 CONTROLLER_TYPE = CONTROLLER_CONF["CONTROLLER_TYPE"]
 INFRARED_ENTITY = CONTROLLER_CONF["INFRARED_ENTITY"]
@@ -404,8 +419,12 @@ class DeviceSteps:
                     EntitySelectorConfig(domain="sensor", device_class=device_class)
                 )
         if self._device_type == MEDIA_PLAYER:
+            classes = ["tv", "speaker", "receiver"]
+            # YAML accepts any other.
+            if (current := self._values.get(CONF_DEVICE_CLASS, "tv")) not in classes:
+                classes.append(current)
             fields[vol.Required(CONF_DEVICE_CLASS, default="tv")] = _dropdown(
-                ["tv", "speaker", "receiver"], "media_player_class"
+                classes, "media_player_class"
             )
         fields[vol.Optional(CONF_POWER_SENSOR)] = EntitySelector(
             EntitySelectorConfig(domain=["binary_sensor", "input_boolean", "switch"])
@@ -464,6 +483,46 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         """Choose the kind of device."""
         return self.async_show_menu(step_id="user", menu_options=DEVICE_TYPES)
+
+    async def async_step_import(self, import_data):
+        """Move a device from YAML, keeping its identity and its settings."""
+        self._device_type = import_data[CONF_DEVICE_TYPE]
+        unique_id = import_data[CONF_UNIQUE_ID]
+        await self.async_set_unique_id(f"{self._device_type}.{unique_id}")
+        self._abort_if_unique_id_configured()
+
+        code = import_data[CONF_DEVICE_CODE]
+        device_data = await async_load_device(self.hass, self._device_type, code)
+        if device_data is None:
+            return self.async_abort(reason="invalid_code")
+
+        title = import_data[CONF_NAME]
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id(self._device_type, DOMAIN, unique_id)
+        if entity_id and (name := registry.async_get(entity_id).name):
+            # Renamed in the interface: that name is now the one of the device.
+            title = name
+            registry.async_update_entity(entity_id, name=None)
+
+        settings = {
+            key: import_data[key]
+            for key in (*ENTITY_SETTINGS, *OTHER_SETTINGS)
+            if import_data.get(key) is not None
+        }
+        controller = await async_find_emitter(
+            self.hass, dict(import_data[CONF_CONTROLLER_DATA]), device_data
+        )
+        return self.async_create_entry(
+            title=title,
+            data={CONF_DEVICE_TYPE: self._device_type, CONF_UNIQUE_ID: unique_id},
+            options={
+                **to_stored(self.hass, settings, ENTITY_SETTINGS),
+                CONF_DEVICE_CODE: code,
+                CONF_CONTROLLER_DATA: to_stored(
+                    self.hass, controller, ENTITY_CONTROLLER_KEYS
+                ),
+            },
+        )
 
     async def _async_start(self, device_type: str):
         self._device_type = device_type

@@ -121,6 +121,8 @@
       "name_required": "Enter a name"
     },
     "abort": {
+      "already_configured": "This device is already set up",
+      "invalid_code": "The device file is missing or has errors",
       "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
     }
   },
@@ -243,6 +245,8 @@
       "invalid_source_names": "Write each source name as \"old: new\""
     },
     "abort": {
+      "already_configured": "This device is already set up",
+      "invalid_code": "The device file is missing or has errors",
       "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
     }
   },
@@ -253,6 +257,16 @@
         "speaker": "Speaker",
         "receiver": "Receiver"
       }
+    }
+  },
+  "issues": {
+    "yaml_imported": {
+      "title": "SmartIR devices can be removed from YAML",
+      "description": "These devices are now set up from the interface, with the same names, identifiers and settings:\n\n{devices}\n\nWhat YAML says about them is no longer used. Remove their `platform: smartir` blocks from your configuration files and restart Home Assistant."
+    },
+    "yaml_without_id": {
+      "title": "SmartIR devices without an identifier in YAML",
+      "description": "These devices have no `unique_id`, so they keep working from YAML and cannot be edited from the interface:\n\n{devices}\n\nAdd a different `unique_id` to each one and restart Home Assistant to move them."
     }
   },
   "exceptions": {

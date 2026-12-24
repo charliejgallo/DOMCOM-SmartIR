@@ -17,6 +17,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from .entry import entry_config
 from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
+from .yaml_import import async_import_yaml
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +41,8 @@ async def async_setup_platform(
 ):
     """Set up the IR Media Player platform."""
     _LOGGER.debug("Setting up the SmartIR media player platform")
+    if await async_import_yaml(hass, "media_player", config):
+        return
     if not (
         device_data := await load_device_data_file(
             config,

@@ -3,7 +3,7 @@
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
 from .controller_const import CONTROLLER_CONF
@@ -60,7 +60,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 @callback
 def _set_area(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Put a new device in the area of its transmitter.
+    """Put a new device in the area of its entity or of its transmitter.
 
     It is done once the entity exists, whose id would otherwise start with the
     name of the area, usually repeated in the name of the device.
@@ -71,7 +71,10 @@ def _set_area(hass: HomeAssistant, entry: ConfigEntry) -> None:
     emitter = controller.get(CONTROLLER_CONF["INFRARED_ENTITY"]) or controller.get(
         CONTROLLER_CONF["REMOTE_ENTITY"]
     )
-    if not (area_id := entity_area(hass, emitter)):
+    # An entity that comes from YAML may already have an area of its own.
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    area_id = next((entity.area_id for entity in entities if entity.area_id), None)
+    if not (area_id := area_id or entity_area(hass, emitter)):
         return
     registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):

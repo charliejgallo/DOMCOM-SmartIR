@@ -10,18 +10,24 @@ pytest.importorskip("homeassistant")
 
 from homeassistant.components.infrared import InfraredEmitterEntity  # noqa: E402
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState  # noqa: E402
+from homeassistant.core import State  # noqa: E402
 from homeassistant.const import EntityCategory  # noqa: E402
 from homeassistant.helpers import (  # noqa: E402
     area_registry as ar,
     device_registry as dr,
     entity_registry as er,
+    issue_registry as ir,
+    label_registry as lr,
+    restore_state,
 )
 from homeassistant.helpers.data_entry_flow import FlowManagerIndexView  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
 
 import code_converter as cc  # noqa: E402
 from conftest import ROOT  # noqa: E402
 from custom_components.smartir import library  # noqa: E402
+from custom_components.smartir.yaml_import import async_import_yaml  # noqa: E402
 from test_platforms import call, commands, home  # noqa: E402
 
 EMITTER = "infrared.blaster"
@@ -374,6 +380,137 @@ def test_suggested_sensors(tmp_path):
                 area_id, temperature_entity_id="sensor.second_temperature"
             )
             assert await proposed() == ("sensor.second_temperature", None)
+
+    asyncio.run(run())
+
+
+def add_blaster(hass, name, number):
+    """Register a blaster the way Zigbee2MQTT does; returns its emitter."""
+    source = ConfigEntry(
+        version=1,
+        minor_version=1,
+        domain="mqtt",
+        title="MQTT",
+        data={},
+        options={},
+        source="user",
+        unique_id=f"mqtt{number}",
+        discovery_keys=MappingProxyType({}),
+        subentries_data=(),
+    )
+    hass.config_entries._entries[source.entry_id] = source
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id,
+        identifiers={("mqtt", f"zigbee2mqtt_{number}")},
+        name=name,
+    )
+    return er.async_get(hass).async_get_or_create(
+        "infrared",
+        "mqtt",
+        f"{number}_ir_emitter",
+        suggested_object_id=f"{name}_ir_emitter",
+        original_device_class="emitter",
+        device_id=device.id,
+        config_entry=source,
+    )
+
+
+def in_yaml(name, topic, **config):
+    """Return an air conditioner the way it is written in YAML."""
+    return {
+        "platform": "smartir",
+        "name": name,
+        "device_code": 1832,
+        "controller_data": {
+            "controller_type": "UFOR11",
+            "mqtt_topic": f"zigbee2mqtt/{topic}/set",
+        },
+        **config,
+    }
+
+
+def test_yaml_devices_move_to_the_interface(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, calls):
+            registry = er.async_get(hass)
+            area = ar.async_get(hass).async_create("Quincho")
+            label = lr.async_get(hass).async_create("AC").label_id
+            emitter = add_blaster(hass, "iRQuincho", 1)
+            add_blaster(hass, "Twin", 2)
+            add_blaster(hass, "Twin", 3)
+            # What a version without the interface left behind: a renamed entity
+            # with an area, and the last state.
+            old = registry.async_get_or_create(
+                "climate",
+                "smartir",
+                "quincho_ac",
+                suggested_object_id="my_own_id",
+                original_name="Aire Quincho",
+            )
+            registry.async_update_entity(
+                old.entity_id, name="Sanyo", area_id=area.id, labels={label}
+            )
+            last = {"temperature": 25, "fan_mode": "mid", "hvac_mode": "cool"}
+            restore_state.async_get(hass).last_states_by_entity_registry_id[old.id] = (
+                restore_state.StoredState(
+                    State(old.entity_id, "cool", last), None, dt_util.utcnow()
+                )
+            )
+
+            config = [
+                in_yaml(
+                    "Aire Quincho",
+                    "iRQuincho",
+                    unique_id="quincho_ac",
+                    delay=0.2,
+                    temperature_sensor="sensor.gone",
+                ),
+                in_yaml("Two", "Twin", unique_id="two"),
+                in_yaml("Loose", "Nothing"),
+            ]
+            assert await async_setup_component(hass, "climate", {"climate": config})
+            await hass.async_block_till_done()
+
+            entries = {e.title: e for e in hass.config_entries.async_entries("smartir")}
+            assert set(entries) == {"Sanyo", "Two"}
+            options = entries["Sanyo"].options
+            assert options["controller_data"] == {
+                "controller_type": "Infrared",
+                "infrared_entity": emitter.id,
+            }
+            assert options["delay"] == 0.2
+            assert options["temperature_sensor"] == "sensor.gone"
+            # Two blasters share the name: it keeps the topic.
+            assert (
+                entries["Two"].options["controller_data"]
+                == config[1]["controller_data"]
+            )
+
+            new = registry.async_get("climate.my_own_id")
+            assert new.id == old.id
+            assert new.config_entry_id == entries["Sanyo"].entry_id
+            assert new.labels == {label}
+            assert dr.async_get(hass).async_get(new.device_id).area_id == area.id
+            state = hass.states.get("climate.my_own_id")
+            assert state.attributes["friendly_name"] == "Sanyo"
+            assert (state.state, state.attributes["temperature"]) == ("cool", 25)
+            assert state.attributes["fan_mode"] == "mid"
+            assert sorted(hass.states.async_entity_ids("climate")) == [
+                "climate.loose",
+                "climate.my_own_id",
+                "climate.two",
+            ]
+
+            issues = ir.async_get(hass).issues
+            listed = issues[("smartir", "yaml_imported")].translation_placeholders
+            assert listed == {"devices": "- Aire Quincho\n- Two"}
+            listed = issues[("smartir", "yaml_without_id")].translation_placeholders
+            assert listed == {"devices": "- Loose"}
+            assert not calls
+
+            # The next start finds them already moved.
+            assert await async_import_yaml(hass, "climate", config[0])
+            assert len(hass.config_entries.async_entries("smartir")) == 2
 
     asyncio.run(run())
 

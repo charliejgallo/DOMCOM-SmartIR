@@ -68,6 +68,7 @@ async def device(config_dir, platform, code, controller=BLASTER, **config):
             "controller_data": controller,
             **config,
         }
+        entity = {key: value for key, value in entity.items() if value is not None}
         assert await async_setup_component(hass, platform, {platform: [entity]})
         await hass.async_block_till_done()
         yield hass, f"{platform}.test", calls
@@ -91,11 +92,20 @@ def commands(platform, code):
     return json.loads(path.read_text(encoding="utf-8"))["commands"]
 
 
-def test_climate(tmp_path, caplog):
+@pytest.mark.parametrize("unique_id", ["test", None])
+def test_climate(tmp_path, caplog, unique_id):
+    """With an identifier it moves to the interface; without it, it does not."""
+
     async def run():
         async with device(
-            tmp_path, "climate", 1832, BROADLINK, temperature_sensor="sensor.room"
+            tmp_path,
+            "climate",
+            1832,
+            BROADLINK,
+            temperature_sensor="sensor.room",
+            unique_id=unique_id,
         ) as (hass, entity, calls):
+            assert len(hass.config_entries.async_entries("smartir")) == bool(unique_id)
             codes = commands("climate", 1832)
             state = hass.states.get(entity)
             assert state.state == "off"

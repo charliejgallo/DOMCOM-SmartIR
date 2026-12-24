@@ -121,6 +121,8 @@
       "name_required": "Escribí un nombre"
     },
     "abort": {
+      "already_configured": "Este equipo ya está configurado",
+      "invalid_code": "El archivo del código no existe o tiene errores",
       "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
     }
   },
@@ -243,6 +245,8 @@
       "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\""
     },
     "abort": {
+      "already_configured": "Este equipo ya está configurado",
+      "invalid_code": "El archivo del código no existe o tiene errores",
       "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
     }
   },
@@ -253,6 +257,16 @@
         "speaker": "Parlante",
         "receiver": "Receptor"
       }
+    }
+  },
+  "issues": {
+    "yaml_imported": {
+      "title": "Ya podés sacar equipos de SmartIR del YAML",
+      "description": "Estos equipos ahora se manejan desde la interfaz, con los mismos nombres, identificadores y ajustes:\n\n{devices}\n\nLo que diga el YAML sobre ellos ya no se usa. Borrá sus bloques `platform: smartir` de los archivos de configuración y reiniciá Home Assistant."
+    },
+    "yaml_without_id": {
+      "title": "Equipos de SmartIR sin identificador en el YAML",
+      "description": "Estos equipos no tienen `unique_id`, así que siguen funcionando desde el YAML y no se pueden editar desde la interfaz:\n\n{devices}\n\nAgregale a cada uno un `unique_id` distinto y reiniciá Home Assistant para pasarlos."
     }
   },
   "exceptions": {
