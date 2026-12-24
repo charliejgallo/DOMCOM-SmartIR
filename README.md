@@ -122,18 +122,77 @@ In case of any issues, especially if you are going to open the issue, enable deb
 
 ## Tools
 
-All of them need only Python 3, and the web ones listen only on your own computer.
+The `tools` directory helps you find, create and convert device files. You need the repository on your computer and Python 3, nothing else. The two web tools open a page in your browser and listen only on your own computer.
 
-| Command | Use |
-| ------- | --- |
-| `python3 tools/ir_code_finder_web.py` | Paste a captured code and find the device files with the same signal, in whatever format they are stored |
-| `python3 tools/ac_generator_web.py` | Build a complete air conditioner file from about a quarter of the captures |
-| `python3 tools/convert_device.py IN.json OUT.json --to Tuya` | Convert a whole device file; not needed for normal use |
-| `python3 tools/sync_upstream.py CHECKOUT [--apply]` | Bring new devices from the original SmartIR |
+| I want to... | Tool |
+| ------------ | ---- |
+| know which device file matches my remote | [IR code finder](#ir-code-finder) |
+| make a file for an air conditioner that is not in the library | [Air conditioner file generator](#air-conditioner-file-generator) |
+| rewrite a file in the format of another transmitter | [Device file converter](#device-file-converter) |
+| bring new devices from the original SmartIR | [Upstream sync](#upstream-sync) |
 
-The generator learns how the remote encodes each setting and predicts the missing combinations. It was measured against 276 real air conditioners of the library: when its verification passed (147), it reproduced 97.3% of the combinations on average, 72% in the worst case. When verification fails, do not trust the file.
+First, capture a button of your remote with your transmitter: with Broadlink, the `remote.learn_command` action; with a Tuya blaster, its *Learn IR code* switch in Zigbee2MQTT.
 
-Devices imported from the original project are listed in [UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md); a few have another number here because theirs was taken.
+> Copy long Tuya codes from Zigbee2MQTT, not from the Home Assistant sensor: a sensor state holds at most 255 characters and air conditioner codes are often longer.
+
+### IR code finder
+
+```bash
+python3 tools/ir_code_finder_web.py
+```
+
+Paste a captured code and it looks for the same signal in the whole library, whatever format each file is stored in. In this example, a Tuya code of a Midea matches Broadlink files of Beko, Kaden, Lennox, Carrier and others that share the protocol:
+
+![IR code finder showing 40 matches for a Midea code](docs/images/ir-code-finder.png)
+
+1. Set the remote to a known state, for example *cool, 24 °C, low fan*, and capture it.
+2. Paste the code and press **Search**. The format is detected on its own; searching all classes takes some seconds, less if you choose one.
+3. Prefer a file whose **Command** matches the state you captured. The file number is your `device_code`; click the row to see all its models.
+4. Repeat with another state before deciding. Several files can share one signal and differ in the rest.
+
+**Hits** is how many commands of that file resemble your code. With no results, lower **Min. similarity**: the protocol may still be the same. `tools/ir_code_finder.py` is the same tool in a desktop window (needs Tk).
+
+### Air conditioner file generator
+
+```bash
+python3 tools/ac_generator_web.py
+```
+
+An air conditioner remote sends its complete state every time, so a file needs one code per combination of mode, fan and temperature. The generator asks for some of them, learns how the remote encodes each setting and works out the rest.
+
+![Capture plan of the generator: 33 captures instead of 104](docs/images/ac-generator-plan.png)
+
+1. Enter the temperature range and only the modes and fan speeds your remote really has.
+2. Press **Make the capture plan** and capture the states it lists.
+3. Fill in the verification captures too. They are not used to learn, only to check the result.
+4. Press **Verify and generate JSON** and download the file.
+5. Save it as `custom_codes/climate/<number>.json` and use that number as `device_code`.
+
+![Result of the generator with the verification passed](docs/images/ac-generator-result.png)
+
+It was measured against 276 real air conditioners of the library: when its verification passed (147), it reproduced 97.3% of the combinations on average, 72% in the worst case. Try some combinations on the unit, and when verification fails, do not trust the file.
+
+### Device file converter
+
+```bash
+python3 tools/convert_device.py codes/climate/1382.json 1382-tuya.json --to Tuya
+```
+
+Rewrites every code of a device file as `Base64` or `Hex` (Broadlink), `Tuya`, `Raw` (ESPHome, MQTT) or `Pronto` (Xiaomi, LOOKin). You do not need it to use a file with another transmitter, because the integration converts while sending. It is useful to share a file or to use its codes outside SmartIR.
+
+### Upstream sync
+
+```bash
+git clone https://github.com/smartHomeHub/SmartIR.git /tmp/smartir-up
+python3 tools/sync_upstream.py /tmp/smartir-up           # only reports
+python3 tools/sync_upstream.py /tmp/smartir-up --apply   # imports
+```
+
+For maintainers. It compares the original project with this library, validates each new file and imports only those that pass, without overwriting a different device that has the same number. The result is in [UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md); a few devices have another number here because theirs was taken.
+
+### Shared modules
+
+`ac_protocol.py` turns pulses into frames of bits and back, and `ac_generator.py` learns the encoding from the captures. The web tools use them, and you can import them in your own scripts.
 
 ## Coming from another SmartIR
 
@@ -149,6 +208,7 @@ From the original smartHomeHub/SmartIR:
 
 ```bash
 python3 test_device_data.py codes/*/*.json   # validate the device files
+cp -R codes custom_components/smartir/       # the component reads its codes from there (ignored by git)
 python3 -m pytest tests                      # needs homeassistant and pytest
 ```
 

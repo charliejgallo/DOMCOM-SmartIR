@@ -18,6 +18,8 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
+    # The HACS action only accepts public repositories.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
@@ -35,5 +37,7 @@ jobs:
       - run: pip install homeassistant pytest
       - name: "Validate every device file"
         run: python3 test_device_data.py codes/*/*.json
+      - name: "Put the codes where the component reads them"
+        run: cp -R codes custom_components/smartir/
       - name: "Run the tests"
         run: python3 -m pytest tests

@@ -193,7 +193,7 @@ def run_gui():
     from tkinter import ttk, filedialog, messagebox
 
     root = tk.Tk()
-    root.title("SmartIR — IR code finder")
+    root.title("DOMCOM-SmartIR — IR code finder")
     root.geometry("1024x640")
 
     codes_dir = tk.StringVar(value=default_codes_dir())

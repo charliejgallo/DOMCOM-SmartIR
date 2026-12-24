@@ -26,7 +26,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartIR — IR code finder</title>
+<title>DOMCOM-SmartIR — IR code finder</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -63,7 +63,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <header>
-  <h1>SmartIR — IR code finder</h1>
+  <h1>DOMCOM-SmartIR — IR code finder</h1>
   <div class="sub">Paste a code (Broadlink · Tuya · Raw · Pronto) and look for matches in the library.</div>
 </header>
 <main>

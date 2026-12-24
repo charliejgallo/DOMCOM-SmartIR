@@ -22,7 +22,7 @@ import code_converter as cc  # noqa: E402
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartIR — Air conditioner file generator</title>
+<title>DOMCOM-SmartIR — Air conditioner file generator</title>
 <style>
  :root{color-scheme:light dark}
  *{box-sizing:border-box}
@@ -55,9 +55,10 @@ PAGE = r"""<!doctype html>
  pre{background:rgba(128,128,128,.12);padding:10px;border-radius:8px;overflow:auto;
    max-height:260px;font-size:11px}
  .pill{font-size:11px;padding:1px 7px;border-radius:20px;background:rgba(128,128,128,.2)}
+ .field .pill{align-self:flex-start}
  #status{font-size:12px;color:#888;margin:8px 0;min-height:18px}
 </style></head><body>
-<header><h1>SmartIR — Air conditioner file generator</h1>
+<header><h1>DOMCOM-SmartIR — Air conditioner file generator</h1>
 <div class="sub">Capture a few codes and generate the complete JSON with every combination.</div></header>
 <main>
 
@@ -91,7 +92,7 @@ level you add multiplies the combinations (and the captures needed).</div>
   <label class="field">Output format
     <select id="enc">
       <option value="Base64">Broadlink (Base64)</option>
-      <option value="Tuya">Tuya / UFO-R11 (Z06)</option>
+      <option value="Tuya">Tuya / UFO-R11 (ZS06)</option>
       <option value="Raw">ESPHome (Raw)</option>
     </select></label>
   <button id="planBtn">Make the capture plan</button>
