@@ -6,6 +6,8 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 
 Requires Home Assistant **2026.11** or newer.
 
+[![Open your Home Assistant and show this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+
 ## What this fork adds
 
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
@@ -52,7 +54,13 @@ climate:
 
 ### HACS
 
-Add `https://github.com/charliejgallo/DOMCOM-SmartIR` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) of type *Integration*, install it and restart Home Assistant.
+[![Open your Home Assistant and show this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+
+1. With [HACS](https://hacs.xyz) installed, press the button and confirm. It opens this repository in the HACS of your own Home Assistant.
+2. Press **Download** and restart Home Assistant.
+3. Add your devices to `configuration.yaml`, as described in [Platform setup instructions](#platform-setup-instructions). This integration is configured in YAML, so it does not appear under *Add integration*.
+
+Without the button: add `https://github.com/charliejgallo/DOMCOM-SmartIR` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) of type *Integration*.
 
 If you have another SmartIR installed, remove it first: they share the `smartir` domain and cannot coexist. **Back up your `custom_codes` directory before that.**
 
