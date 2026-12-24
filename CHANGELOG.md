@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 (2026-12-24)
+
+- Icon of the integration.
+
 ## 2.0.1 (2026-12-24)
 
 - Installation instructions and button for the Marketplace, which replaces HACS since Home Assistant 2026.11.
