@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.2 (2026-12-24)
 
 - 54 more air conditioner files, 562 device files in all. 37 come from
   smartHomeHub/SmartIR: most had been left out because of buttons or modes that
