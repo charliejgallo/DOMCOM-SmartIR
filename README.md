@@ -6,7 +6,9 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 
 Requires Home Assistant **2026.11** or newer.
 
-[![Open your Home Assistant and show this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+<!-- ha-marketplace:exclude-end -->](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
 
 ## What this fork adds
 
@@ -50,19 +52,26 @@ climate:
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
 - 510 codes of the library, 421 of them in `climate/1087`, are truncated or malformed in the projects they come from and cannot be converted.
 
+## Before you install
+
+If you have another SmartIR, remove it first: they share the `smartir` domain and cannot coexist. **Back up your `custom_codes` directory before that.**
+
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS
+### Marketplace
 
-[![Open your Home Assistant and show this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+Since Home Assistant 2026.11, HACS is built in as the [Marketplace](https://www.home-assistant.io/integrations/marketplace), under *Settings > Marketplace*.
 
-1. With [HACS](https://hacs.xyz) installed, press the button and confirm. It opens this repository in the HACS of your own Home Assistant.
-2. Press **Download** and restart Home Assistant.
+[![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+
+1. Press the button. As this repository is not in the catalog, Home Assistant offers to add it as a custom repository. This needs an administrator and a GitHub account connected to the Marketplace.
+2. Install it and restart Home Assistant.
 3. Add your devices to `configuration.yaml`, as described in [Platform setup instructions](#platform-setup-instructions). This integration is configured in YAML, so it does not appear under *Add integration*.
 
-Without the button: add `https://github.com/charliejgallo/DOMCOM-SmartIR` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) of type *Integration*.
+Without the button: in the Marketplace, choose *Add from link* and paste `https://github.com/charliejgallo/DOMCOM-SmartIR`.
 
-If you have another SmartIR installed, remove it first: they share the `smartir` domain and cannot coexist. **Back up your `custom_codes` directory before that.**
+New versions appear under *Settings > Updates*. Updating keeps your `custom_codes`.
 
 ### Manual
 
@@ -105,6 +114,7 @@ Download `smartir.zip` from the latest release and unpack it in `custom_componen
 |               |-- 1000.json
 |               |-- .....
 ```
+<!-- ha-marketplace:exclude-end -->
 
 ## Device codes
 

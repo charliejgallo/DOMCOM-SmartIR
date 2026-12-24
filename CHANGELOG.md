@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Installation instructions and button for the Marketplace, which replaces HACS since Home Assistant 2026.11.
+- Categories and connectivity in the manifest, used by the Marketplace filters.
+
 ## 2.0.0 (2026-12-24)
 
 First version of DOMCOM-SmartIR, based on litinoveweedle/SmartIR 1.19.1 and its later changes up to commit `cbccf9c`. Requires Home Assistant 2026.11.
