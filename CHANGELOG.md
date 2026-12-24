@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 (2026-12-24)
 
 - Installation instructions and button for the Marketplace, which replaces HACS since Home Assistant 2026.11.
 - Categories and connectivity in the manifest, used by the Marketplace filters.
