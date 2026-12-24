@@ -50,6 +50,12 @@ CONF_MAX_TEMP = "max_temp"
 
 PRECISION_DOUBLE = 2
 
+DATA_UNITS = {
+    "C": UnitOfTemperature.CELSIUS,
+    "F": UnitOfTemperature.FAHRENHEIT,
+    "K": UnitOfTemperature.KELVIN,
+}
+
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
     {
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
@@ -778,42 +784,20 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
 
 def temperature_limits(device_data: dict, ha_unit: str) -> tuple:
     """Return the unit of a device file, and its step and limits in ``ha_unit``."""
-    # device temperature units
-    if device_data["temperatureUnit"] == "F":
-        data_unit = UnitOfTemperature.FAHRENHEIT
-    elif device_data["temperatureUnit"] == "K":
-        data_unit = UnitOfTemperature.KELVIN
-    elif device_data["temperatureUnit"] == "C":
-        data_unit = UnitOfTemperature.CELSIUS
-
-    # target temperature steps
-    data_step = device_data["precision"]
-    if data_unit in [
-        UnitOfTemperature.CELSIUS,
-        UnitOfTemperature.KELVIN,
-    ]:
-        if ha_unit == UnitOfTemperature.FAHRENHEIT:
-            if data_step == PRECISION_TENTHS:
-                step = PRECISION_HALVES
-            elif data_step == PRECISION_HALVES:
-                step = PRECISION_WHOLE
-            else:
-                step = PRECISION_DOUBLE
-        else:
-            step = data_step
-    elif data_unit == UnitOfTemperature.FAHRENHEIT:
-        if ha_unit in [
-            UnitOfTemperature.CELSIUS,
-            UnitOfTemperature.KELVIN,
-        ]:
-            if data_step == PRECISION_DOUBLE:
-                step = PRECISION_WHOLE
-            elif data_step == PRECISION_WHOLE:
-                step = PRECISION_HALVES
-            else:
-                step = PRECISION_TENTHS
-        else:
-            step = data_step
+    data_unit = DATA_UNITS[device_data["temperatureUnit"]]
+    step = device_data["precision"]
+    # A degree Celsius is almost two Fahrenheit.
+    fahrenheit = UnitOfTemperature.FAHRENHEIT
+    if ha_unit == fahrenheit and data_unit != fahrenheit:
+        step = {
+            PRECISION_TENTHS: PRECISION_HALVES,
+            PRECISION_HALVES: PRECISION_WHOLE,
+        }.get(step, PRECISION_DOUBLE)
+    elif ha_unit != fahrenheit and data_unit == fahrenheit:
+        step = {
+            PRECISION_DOUBLE: PRECISION_WHOLE,
+            PRECISION_WHOLE: PRECISION_HALVES,
+        }.get(step, PRECISION_TENTHS)
 
     lowest = convert_temp(device_data["minTemperature"], data_unit, ha_unit, step)
     highest = convert_temp(device_data["maxTemperature"], data_unit, ha_unit, step)
