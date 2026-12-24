@@ -10,6 +10,50 @@
           "light": "Light"
         }
       },
+      "test": {
+        "title": "Try it before saving",
+        "description": "Point the emitter at the equipment and send a signal.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_sent": {
+        "title": "Try it before saving",
+        "description": "**Signal sent.** Did the equipment respond?\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_missing": {
+        "title": "Try it before saving",
+        "description": "This device file has no signal for that. Try the other one.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_failed": {
+        "title": "Try it before saving",
+        "description": "**The signal could not be sent:** {error}\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
       "emitter": {
         "title": "Where is the signal sent from?",
         "description": "These are the infrared emitters Home Assistant already knows.",
@@ -134,6 +178,50 @@
           "settings": "Sensors and settings",
           "code_source": "Code",
           "emitter": "Emitter"
+        }
+      },
+      "test": {
+        "title": "Try it before saving",
+        "description": "Point the emitter at the equipment and send a signal.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_sent": {
+        "title": "Try it before saving",
+        "description": "**Signal sent.** Did the equipment respond?\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_missing": {
+        "title": "Try it before saving",
+        "description": "This device file has no signal for that. Try the other one.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_failed": {
+        "title": "Try it before saving",
+        "description": "**The signal could not be sent:** {error}\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code of the manufacturer",
+          "code_source": "Look for another code"
         }
       },
       "emitter": {

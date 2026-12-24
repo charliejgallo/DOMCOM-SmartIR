@@ -1,5 +1,7 @@
 """Adding and editing devices from the Home Assistant interface."""
 
+import asyncio
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -33,8 +35,8 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.translation import async_get_translations
 
-from . import code_converter, library
-from .controller import get_controller_schema
+from . import code_converter, library, trial
+from .controller import get_controller, get_controller_schema
 from .controller_const import (
     BROADLINK_CONTROLLER,
     CONTROLLER_CONF,
@@ -72,6 +74,8 @@ from .smartir_entity import (
     DEFAULT_POWER_SENSOR_DELAY,
 )
 from .yaml_import import async_find_emitter
+
+_LOGGER = logging.getLogger(__name__)
 
 CLIMATE = "climate"
 MEDIA_PLAYER = "media_player"
@@ -179,16 +183,16 @@ def _can_send(device_data: dict, controller: str) -> bool:
 class DeviceSteps:
     """The steps shared by adding a device and by editing it.
 
-    ``_values`` collects the settings. Each group of steps ends in
-    ``_async_controller_done`` or ``_async_code_done``.
+    ``_values`` collects the settings. Choosing the transmitter ends in
+    ``_async_controller_done``, and choosing the code, once tried, in
+    ``_async_code_done``.
     """
 
     _device_type: str
     _values: dict[str, Any]
     _controller_type: str
     _manufacturer: str
-    # Whether choosing the transmitter or the code ends the flow.
-    _saves_at_once = True
+    _error = ""
 
     # --- Transmitter ---------------------------------------------------------
 
@@ -221,7 +225,7 @@ class DeviceSteps:
         )
         return self.async_show_form(
             step_id="emitter",
-            last_step=self._saves_at_once,
+            last_step=False,
             data_schema=self.add_suggested_values_to_schema(
                 schema, user_input or self._current_controller()
             ),
@@ -278,7 +282,7 @@ class DeviceSteps:
         )
         return self.async_show_form(
             step_id="controller_data",
-            last_step=self._saves_at_once,
+            last_step=False,
             data_schema=self.add_suggested_values_to_schema(
                 schema, user_input or self._current_controller()
             ),
@@ -349,7 +353,7 @@ class DeviceSteps:
         errors = {}
         if user_input is not None:
             if not (error := await self._async_check_code(user_input)):
-                return await self._async_code_done()
+                return await self.async_step_test()
             errors[CONF_DEVICE_CODE] = error
         options = [
             SelectOptionDict(value=file.code, label=file.label)
@@ -358,7 +362,7 @@ class DeviceSteps:
         ]
         return self.async_show_form(
             step_id="model",
-            last_step=self._saves_at_once,
+            last_step=False,
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema({vol.Required(CONF_DEVICE_CODE): _dropdown(options)}),
                 user_input,
@@ -372,12 +376,12 @@ class DeviceSteps:
         errors = {}
         if user_input is not None:
             if not (error := await self._async_check_code(user_input)):
-                return await self._async_code_done()
+                return await self.async_step_test()
             errors[CONF_DEVICE_CODE] = error
         current = self._values.get(CONF_DEVICE_CODE)
         return self.async_show_form(
             step_id="code",
-            last_step=self._saves_at_once,
+            last_step=False,
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema({vol.Required(CONF_DEVICE_CODE): TextSelector()}),
                 user_input or ({CONF_DEVICE_CODE: str(current)} if current else {}),
@@ -404,6 +408,109 @@ class DeviceSteps:
             return "code_incompatible"
         self._values[CONF_DEVICE_CODE] = code
         return None
+
+    # --- Trial ---------------------------------------------------------------
+
+    async def async_step_test(self, user_input=None):
+        """Offer to try the code before saving it."""
+        return await self._async_show_test("test")
+
+    async def _async_show_test(self, step_id: str):
+        """Show the trial menu; the step tells what happened with the last one."""
+        code = self._values[CONF_DEVICE_CODE]
+        siblings = await self._async_siblings()
+        current = next(file for file in siblings if file.code == str(code))
+        device_data = await async_load_device(self.hass, self._device_type, code)
+        options = ["test_on", "test_off", "accept"]
+        if len(siblings) > 1:
+            options.append("test_next")
+        return self.async_show_menu(
+            step_id=step_id,
+            menu_options=[*options, "code_source"],
+            description_placeholders={
+                "code": current.label,
+                "manufacturer": current.manufacturer,
+                "position": str(siblings.index(current) + 1),
+                "total": str(len(siblings)),
+                "settings": trial.on_commands(self._device_type, device_data)[1],
+                "error": self._error,
+            },
+        )
+
+    async def _async_siblings(self) -> list[library.DeviceFile]:
+        """Return the codes of the same manufacturer as the current one."""
+        files = await self._async_library()
+        code = str(self._values[CONF_DEVICE_CODE])
+        manufacturer = next(file.manufacturer for file in files if file.code == code)
+        return [file for file in files if file.manufacturer == manufacturer]
+
+    async def async_step_test_sent(self, user_input=None):
+        """Show the menu again after sending."""
+        return await self._async_show_test("test_sent")
+
+    async def async_step_test_missing(self, user_input=None):
+        """Show the menu again when the file has no such signal."""
+        return await self._async_show_test("test_missing")
+
+    async def async_step_test_failed(self, user_input=None):
+        """Show the menu again after an error."""
+        return await self._async_show_test("test_failed")
+
+    async def async_step_test_on(self, user_input=None):
+        """Turn the device on."""
+        return await self._async_try(turn_on=True)
+
+    async def async_step_test_off(self, user_input=None):
+        """Turn the device off."""
+        return await self._async_try(turn_on=False)
+
+    async def _async_try(self, *, turn_on: bool):
+        device_data = await async_load_device(
+            self.hass, self._device_type, self._values[CONF_DEVICE_CODE]
+        )
+        if turn_on:
+            commands, _ = trial.on_commands(self._device_type, device_data)
+        else:
+            commands = trial.off_commands(device_data)
+        if not commands:
+            return await self._async_show_test("test_missing")
+        try:
+            controller = get_controller(
+                self.hass,
+                device_data["commandsEncoding"],
+                to_entity_ids(
+                    self.hass,
+                    self._values[CONF_CONTROLLER_DATA],
+                    ENTITY_CONTROLLER_KEYS,
+                ),
+            )
+            for index, command in enumerate(commands):
+                if index:
+                    await asyncio.sleep(self._values.get(CONF_DELAY, DEFAULT_DELAY))
+                await controller.send(command)
+        except Exception as err:  # noqa: BLE001 - each transmitter has its own
+            _LOGGER.warning("The trial signal could not be sent: %r", err)
+            self._error = str(err) or repr(err)
+            return await self._async_show_test("test_failed")
+        return await self._async_show_test("test_sent")
+
+    async def async_step_test_next(self, user_input=None):
+        """Go on to the next code of the manufacturer that can be sent."""
+        siblings = [file.code for file in await self._async_siblings()]
+        start = siblings.index(str(self._values[CONF_DEVICE_CODE])) + 1
+        controller = self._values[CONF_CONTROLLER_DATA][CONTROLLER_TYPE]
+        for code in siblings[start:] + siblings[: start - 1]:
+            device_data = await async_load_device(
+                self.hass, self._device_type, int(code)
+            )
+            if device_data and _can_send(device_data, controller):
+                self._values[CONF_DEVICE_CODE] = int(code)
+                break
+        return await self._async_show_test("test")
+
+    async def async_step_accept(self, user_input=None):
+        """Keep the code."""
+        return await self._async_code_done()
 
     # --- Other settings ------------------------------------------------------
 
@@ -468,7 +575,6 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
     """Add a device."""
 
     VERSION = 1
-    _saves_at_once = False
 
     def __init__(self) -> None:
         """Start without settings."""
@@ -607,7 +713,7 @@ class SmartIROptionsFlow(DeviceSteps, OptionsFlowWithReload):
         )
 
     async def _async_controller_done(self):
-        return self.async_create_entry(data=self._values)
+        return await self.async_step_test()
 
     async def _async_code_done(self):
         return self.async_create_entry(data=self._values)

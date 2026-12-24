@@ -3,7 +3,8 @@
 ## 3.0.0 (unreleased)
 
 - Devices are added, edited and removed from the Home Assistant interface,
-  without editing YAML or restarting. The codes can be searched by manufacturer.
+  without editing YAML or restarting. The codes can be searched by manufacturer
+  and tried, one after another, before saving.
 - Devices set up in YAML move to the interface on their own, with their names,
   identifiers and settings; a repair notice tells when their YAML can go. The
   ones without a `unique_id` keep working from YAML.

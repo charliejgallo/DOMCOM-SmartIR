@@ -10,6 +10,50 @@
           "light": "Luz"
         }
       },
+      "test": {
+        "title": "Probalo antes de guardar",
+        "description": "Apuntá el emisor al equipo y mandá una señal.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_sent": {
+        "title": "Probalo antes de guardar",
+        "description": "**Señal enviada.** ¿Respondió el equipo?\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_missing": {
+        "title": "Probalo antes de guardar",
+        "description": "Este código no tiene esa señal. Probá con la otra.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_failed": {
+        "title": "Probalo antes de guardar",
+        "description": "**No se pudo mandar la señal:** {error}\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
       "emitter": {
         "title": "¿Desde dónde se manda la señal?",
         "description": "Estos son los emisores infrarrojos que Home Assistant ya conoce.",
@@ -134,6 +178,50 @@
           "settings": "Sensores y ajustes",
           "code_source": "Código",
           "emitter": "Emisor"
+        }
+      },
+      "test": {
+        "title": "Probalo antes de guardar",
+        "description": "Apuntá el emisor al equipo y mandá una señal.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_sent": {
+        "title": "Probalo antes de guardar",
+        "description": "**Señal enviada.** ¿Respondió el equipo?\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_missing": {
+        "title": "Probalo antes de guardar",
+        "description": "Este código no tiene esa señal. Probá con la otra.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_failed": {
+        "title": "Probalo antes de guardar",
+        "description": "**No se pudo mandar la señal:** {error}\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente de la marca",
+          "code_source": "Buscar otro código"
         }
       },
       "emitter": {

@@ -12,6 +12,7 @@ from homeassistant.components.infrared import InfraredEmitterEntity  # noqa: E40
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState  # noqa: E402
 from homeassistant.core import State  # noqa: E402
 from homeassistant.const import EntityCategory  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 from homeassistant.helpers import (  # noqa: E402
     area_registry as ar,
     device_registry as dr,
@@ -26,7 +27,7 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 
 import code_converter as cc  # noqa: E402
 from conftest import ROOT  # noqa: E402
-from custom_components.smartir import library  # noqa: E402
+from custom_components.smartir import library, trial  # noqa: E402
 from custom_components.smartir.yaml_import import async_import_yaml  # noqa: E402
 from test_platforms import call, commands, home  # noqa: E402
 
@@ -146,6 +147,7 @@ async def add_climate(hass, **settings):
         menu("manufacturer"),
         {"manufacturer": "Sanyo"},
         {"device_code": "1502"},
+        menu("accept"),
     )
     assert form["step_id"] == "details", form
     result = await follow(
@@ -234,7 +236,12 @@ def test_edit(tmp_path):
             assert entry.options["power_sensor_delay"] == 20
 
             result = await edit(
-                hass, entry, menu("code_source"), menu("code"), {"device_code": "1832"}
+                hass,
+                entry,
+                menu("code_source"),
+                menu("code"),
+                {"device_code": "1832"},
+                menu("accept"),
             )
             assert result["type"] == "create_entry"
             assert (
@@ -251,6 +258,7 @@ def test_edit(tmp_path):
                 {"manual": True},
                 {"controller_type": "UFOR11"},
                 {"mqtt_topic": topic},
+                menu("accept"),
             )
             await call(hass, "climate.aire_quincho", "turn_on")
             assert calls[-1]["topic"] == topic
@@ -322,6 +330,7 @@ def test_other_devices_without_emitters(tmp_path, platform, code):
                 {"mqtt_topic": "zigbee2mqtt/blaster/set"},
                 menu("code"),
                 {"device_code": str(code)},
+                menu("accept"),
                 {"name": "Test", "advanced": ADVANCED, **settings},
             )
             assert result["type"] == "create_entry", result
@@ -345,6 +354,7 @@ def test_suggested_sensors(tmp_path):
                     {"infrared_entity": EMITTER},
                     menu("code"),
                     {"device_code": "1502"},
+                    menu("accept"),
                 )
                 values = suggested(form)
                 return values.get("temperature_sensor"), values.get("humidity_sensor")
@@ -527,6 +537,79 @@ def test_translations_match():
         for name in ("en", "es")
     )
     assert keys(english) == keys(spanish)
+
+
+def test_trial(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            emitter, _ = await add_emitter(hass)
+            flows = hass.config_entries.flow
+            result = await start(
+                hass,
+                menu("climate"),
+                {"infrared_entity": EMITTER},
+                menu("code"),
+                {"device_code": "1502"},
+            )
+            assert result["step_id"] == "test"
+            shown = result["description_placeholders"]
+            assert shown["settings"].startswith("cool · ")
+            assert shown["settings"].endswith(" · 24 °C")
+            assert not emitter.sent
+
+            def sent():
+                (command,) = emitter.sent
+                emitter.sent.clear()
+                return [abs(t) for t in command.get_raw_timings()]
+
+            path = ROOT / "codes" / "climate" / "1502.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            encoding = data["commandsEncoding"]
+            fan = shown["settings"].split(" · ")[1]
+            result = await follow(flows, result, menu("test_on"))
+            assert result["step_id"] == "test_sent"
+            code = data["commands"]["cool"][fan]["24"]
+            assert sent() == cc.decode_to_pulses(code, encoding)
+            result = await follow(flows, result, menu("test_off"))
+            assert sent() == cc.decode_to_pulses(data["commands"]["off"], encoding)
+
+            # It goes round the codes of the manufacturer, back to the first.
+            total = int(shown["total"])
+            assert total > 1
+            seen = [shown["code"]]
+            for _ in range(total):
+                result = await follow(flows, result, menu("test_next"))
+                assert result["step_id"] == "test"
+                seen.append(result["description_placeholders"]["code"])
+            assert seen[0] == seen[-1]
+            assert len(set(seen)) == total
+            assert not emitter.sent
+
+            async def fail(command):
+                raise HomeAssistantError("out of reach")
+
+            emitter.async_send_command = fail
+            result = await follow(flows, result, menu("test_on"))
+            assert result["step_id"] == "test_failed"
+            assert result["description_placeholders"]["error"] == "out of reach"
+
+    asyncio.run(run())
+
+
+def test_every_file_of_the_library_can_be_tried():
+    for platform in ("climate", "fan", "light", "media_player"):
+        for path in (ROOT / "codes" / platform).glob("*.json"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            commands_on, settings = trial.on_commands(platform, data)
+            if platform == "light" and path.stem == "1040":
+                # A template that came without any code.
+                assert not commands_on and not trial.off_commands(data)
+                continue
+            assert settings, path
+            assert commands_on, path
+            assert trial.off_commands(data), path
+            for command in [*commands_on, *trial.off_commands(data)]:
+                assert isinstance(command, (str, list)), path
 
 
 def test_every_file_of_the_library_is_listed():
