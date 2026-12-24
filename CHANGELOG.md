@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0-beta.1 (2026-12-24)
 
 Experimental: used with air conditioners and Tuya blasters in Zigbee2MQTT, and
 not yet tested on real TVs, fans, lights or other emitters. Make a backup before updating.

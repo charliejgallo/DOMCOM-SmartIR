@@ -26,6 +26,8 @@ Requires Home Assistant **2026.11** or newer.
 
 > [!WARNING]
 > **Version 3.0, set up from the interface, is experimental.** It has been used with air conditioners and Tuya blasters in Zigbee2MQTT; TVs, fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
+>
+> It is published as a pre-release, so the Marketplace installs 2.0.2, configured in YAML, unless you [ask for the pre-release](#installing-the-pre-release).
 
 <!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
@@ -55,6 +57,8 @@ Requires Home Assistant **2026.11** or newer.
 - [When something does not work](#when-something-does-not-work)
 
 ### Before you start
+
+Version 3.0 has to be [installed as a pre-release](#installing-the-pre-release).
 
 You need something that sends infrared, already working in Home Assistant and pointing at the equipment. The easiest are the ones that appear as an [infrared emitter](https://www.home-assistant.io/integrations/infrared/), such as a Tuya blaster in Zigbee2MQTT. The [others](#supported-transmitters) are set up by hand in the same screens.
 
@@ -238,9 +242,20 @@ Since Home Assistant 2026.11, HACS is built in as the [Marketplace](https://www.
 
 1. Press the button. As this repository is not in the catalog, Home Assistant offers to add it as a custom repository. This needs an administrator and a GitHub account connected to the Marketplace.
 2. Install it and restart Home Assistant.
-3. [Add your devices](#adding-a-device).
+3. Add your devices: [from the interface](#adding-a-device) with version 3.0, or in YAML with 2.0.2.
 
-Without the button: in the Marketplace, choose *Add from link* and paste `https://github.com/charliejgallo/DOMCOM-SmartIR`.
+#### Installing the pre-release
+
+Version 3.0 is not offered until you ask for it:
+
+1. Install DOMCOM-SmartIR as above.
+2. In *Settings > Devices & services > Marketplace*, open the device *DOMCOM-SmartIR*.
+3. Enable its **Pre-release** entity, which comes disabled, and turn on the switch.
+4. Install the update that appears in *Settings > Updates* and restart Home Assistant.
+
+#### Without the button
+
+In the Marketplace, choose *Add from link* and paste `https://github.com/charliejgallo/DOMCOM-SmartIR`.
 
 New versions appear under *Settings > Updates*. Updating keeps your `custom_codes`.
 
