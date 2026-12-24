@@ -12,7 +12,7 @@ from .controller_const import CONTROLLER_CONF, INFRARED_CONTROLLER, UFOR11_CONTR
 from .entry import CONF_DEVICE_TYPE, DOMAIN
 from .smartir_entity import CONF_UNIQUE_ID
 
-DOCUMENTATION = "https://github.com/charliejgallo/DOMCOM-SmartIR#readme"
+DOCUMENTATION = "https://github.com/charliejgallo/DOMCOM-SmartIR#moving-from-yaml"
 
 
 async def async_import_yaml(hass: HomeAssistant, device_type: str, config) -> bool:

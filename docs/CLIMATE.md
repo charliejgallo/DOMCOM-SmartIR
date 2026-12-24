@@ -1,5 +1,7 @@
 # SmartIR Climate
 
+> The easiest way to add air conditioners is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
+
 Find your device's brand code [here](CLIMATE_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/climate` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
@@ -18,6 +20,19 @@ Find your device's brand code [here](CLIMATE_CODES.md) and add the number in the
 | `power_sensor_restore_state` | boolean | optional | If `true` than in case power sensor will report to HA that device is `on` without HA actually switching it `on `(device was switched on by remote, of device cycled, etc.), than HA will report last assumed state and attributes at the time when the device was `on` managed by HA. If set to `false` when device will be reported as `on` by the power sensors all device attributes will be reported as `UNKNOWN`. Default is `true`. |
 
 ## Example configurations
+
+### Example (using any infrared emitter of Home Assistant)
+
+```yaml
+climate:
+  - platform: smartir
+    name: Bedroom climate
+    unique_id: bedroom_climate
+    device_code: 1000
+    controller_data:
+      controller_type: Infrared
+      infrared_entity: infrared.bedroom_blaster
+```
 
 ### Example (using broadlink controller)
 

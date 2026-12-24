@@ -1,5 +1,7 @@
 # SmartIR Media Player
 
+> The easiest way to add media players is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
+
 Find your device's brand code [here](MEDIA_PLAYER_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/media_player` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
@@ -18,6 +20,19 @@ Find your device's brand code [here](MEDIA_PLAYER_CODES.md) and add the number i
 | `source_names`               |  dict   | optional | Override the names of sources as displayed in HomeAssistant (see examples below).                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Example configurations
+
+### Example (using any infrared emitter of Home Assistant)
+
+```yaml
+media_player:
+  - platform: smartir
+    name: Bedroom media player
+    unique_id: bedroom_media_player
+    device_code: 1000
+    controller_data:
+      controller_type: Infrared
+      infrared_entity: infrared.bedroom_blaster
+```
 
 ### Example (using broadlink controller)
 
