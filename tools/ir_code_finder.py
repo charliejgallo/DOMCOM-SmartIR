@@ -110,7 +110,8 @@ def _load_file_pulses(path):
     if cached and cached[0] == mtime:
         return cached[1], cached[2]
     try:
-        data = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
     except Exception:
         return None, []
     encoding = data.get("commandsEncoding")
@@ -127,7 +128,7 @@ def _load_file_pulses(path):
 
 def search(codes_dir, query_pulses, device_class, threshold, progress=None):
     """Return match rows sorted by similarity (best first)."""
-    classes = [device_class] if device_class in DEVICE_CLASSES else DEVICE_CLASSES
+    classes = [c for c in DEVICE_CLASSES if c == device_class] or DEVICE_CLASSES
     files = []
     for cls in classes:
         cls_dir = os.path.join(codes_dir, cls)
@@ -383,7 +384,8 @@ def run_gui():
         path = row_paths.get(sel[0])
         if path and os.path.exists(path):
             try:
-                data = json.load(open(path, encoding="utf-8"))
+                with open(path, encoding="utf-8") as fh:
+                    data = json.load(fh)
                 info = "File: %s\nManufacturer: %s\nModels: %s\nController: %s\nEncoding: %s" % (
                     os.path.basename(path),
                     data.get("manufacturer"),
