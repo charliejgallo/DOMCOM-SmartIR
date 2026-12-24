@@ -2,6 +2,9 @@
 
 ## 3.0.0 (unreleased)
 
+Experimental: used with air conditioners and Tuya blasters in Zigbee2MQTT, and
+not yet tested on real TVs, fans, lights or other emitters. Make a backup before updating.
+
 - Devices are added, edited and removed from the Home Assistant interface,
   without editing YAML or restarting. The codes can be searched by manufacturer
   and tried, one after another, before saving. If there is an infrared receiver,

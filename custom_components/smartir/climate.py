@@ -815,11 +815,9 @@ def temperature_limits(device_data: dict, ha_unit: str) -> tuple:
         else:
             step = data_step
 
-    limits = [
-        convert_temp(device_data[key], data_unit, ha_unit, step)
-        for key in ("minTemperature", "maxTemperature")
-    ]
-    return data_unit, step, *limits
+    lowest = convert_temp(device_data["minTemperature"], data_unit, ha_unit, step)
+    highest = convert_temp(device_data["maxTemperature"], data_unit, ha_unit, step)
+    return data_unit, step, lowest, highest
 
 
 def convert_temp(temperature: Number, from_unit: str, to_unit: str, precision: Number):
