@@ -2,26 +2,32 @@
 
 The following are the code files created by the amazing people in the community. Before you start creating your own code file, try if one of them works for your device. **Please clone this repo and open Pull Request to include your own working and not included codes in the supported models.** Contributing to your own code files is most welcome.
 
-<!-- MARKDOWN-AUTO-DOCS:START (JSON_TO_HTML_TABLE:src=./docs/fan_codes.json) -->
-<table class="JSON-TO-HTML-TABLE"><thead><tr><th class="file-th">file</th><th class="manufacturer-th">manufacturer</th><th class="models-th">models</th><th class="controller-th">controller</th></tr></thead><tbody ><tr ><td class="file-td td_text">1000.json</td><td class="manufacturer-td td_text">Kaze</td><td class="models-td td_text">Unknown</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1020.json</td><td class="manufacturer-td td_text">Acorn</td><td class="models-td td_text">Unknown</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1040.json</td><td class="manufacturer-td td_text">Lucci Air</td><td class="models-td td_text">Aria</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1041.json</td><td class="manufacturer-td td_text">Lucci Air</td><td class="models-td td_text">Whitehaven DC</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1060.json</td><td class="manufacturer-td td_text">Super Fan</td><td class="models-td td_text">Super Fan A1</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1080.json</td><td class="manufacturer-td td_text">Harbor Breeze</td><td class="models-td td_text">A25-TX001-R1</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1081.json</td><td class="manufacturer-td td_text">Harbor Breeze</td><td class="models-td td_text">A25-TX025</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1100.json</td><td class="manufacturer-td td_text">Pacific</td><td class="models-td td_text">Unknown</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1120.json</td><td class="manufacturer-td td_text">Europace</td><td class="models-td td_text">Unknown</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1140.json</td><td class="manufacturer-td td_text">SMC</td><td class="models-td td_text">SP486, SP483</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1160.json</td><td class="manufacturer-td td_text">Atomberg</td><td class="models-td td_text">Efficio</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1170.json</td><td class="manufacturer-td td_text">Atomberg</td><td class="models-td td_text">Renesa</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1175.json</td><td class="manufacturer-td td_text">Atomberg</td><td class="models-td td_text">Studio+</td><td class="controller-td td_text">MQTT</td></tr>
-<tr ><td class="file-td td_text">1180.json</td><td class="manufacturer-td td_text">Argo</td><td class="models-td td_text">Standy</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1181.json</td><td class="manufacturer-td td_text">Argo</td><td class="models-td td_text">Polifemo</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1182.json</td><td class="manufacturer-td td_text">Argo</td><td class="models-td td_text">Tango</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1200.json</td><td class="manufacturer-td td_text">DCG</td><td class="models-td td_text">Unknown</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1220.json</td><td class="manufacturer-td td_text">Mitsubishi</td><td class="models-td td_text">C56-RW5</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1300.json</td><td class="manufacturer-td td_text">Kendal</td><td class="models-td td_text">TITUS</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">1400.json</td><td class="manufacturer-td td_text">KDK</td><td class="models-td td_text">U60FW</td><td class="controller-td td_text">Broadlink</td></tr>
-<tr ><td class="file-td td_text">7040.json</td><td class="manufacturer-td td_text">Lucci Air</td><td class="models-td td_text">Aria</td><td class="controller-td td_text">ESPHome</td></tr></tbody></table>
-<!-- MARKDOWN-AUTO-DOCS:END -->
+| File | Manufacturer | Models | Controller |
+| ---- | ------------ | ------ | ---------- |
+| 1000.json | Kaze | Unknown | Broadlink |
+| 1020.json | Acorn | Unknown | Broadlink |
+| 1040.json | Lucci Air | Aria | Broadlink |
+| 1041.json | Lucci Air | Whitehaven DC | Broadlink |
+| 1060.json | Super Fan | Super Fan A1 | Broadlink |
+| 1080.json | Harbor Breeze | A25-TX001-R1 | Broadlink |
+| 1081.json | Harbor Breeze | A25-TX025 | Broadlink |
+| 1100.json | Pacific | Unknown | Broadlink |
+| 1120.json | Europace | Unknown | Broadlink |
+| 1140.json | SMC | SP486, SP483 | Broadlink |
+| 1160.json | Atomberg | Efficio | Broadlink |
+| 1170.json | Atomberg | Renesa | Broadlink |
+| 1171.json | Atomberg | Renesa Wall Fan | Broadlink |
+| 1175.json | Atomberg | Studio+ | MQTT |
+| 1180.json | Argo | Standy | Broadlink |
+| 1181.json | Argo | Polifemo | Broadlink |
+| 1182.json | Argo | Tango | Broadlink |
+| 1200.json | DCG | Unknown | Broadlink |
+| 1220.json | Mitsubishi | C56-RW5 | Broadlink |
+| 1240.json | Mallory | Air Timer TS+ | Broadlink |
+| 1260.json | Hyundai | Unknown | Broadlink |
+| 1280.json | Taobao | XH-MD, XH-FS | Broadlink |
+| 1300.json | Kendal | TITUS | Broadlink |
+| 1320.json | ThreeSixty Fans | Kira | Broadlink |
+| 1400.json | KDK | U60FW | Broadlink |
+| 7040.json | Lucci Air | Aria | ESPHome |
+| 8207.json | Westinghouse | GFC-52V-L | Broadlink |

@@ -1,14 +1,30 @@
 {
   "manufacturer": "Hisense",
-  "supportedModels": ["DGR11R2", "DC35YD01G"],
+  "supportedModels": [
+    "DGR11R2",
+    "DC35YD01G",
+    "DG11L1-12"
+  ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "temperatureUnit": "C",
   "minTemperature": 16.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["heat", "cool", "fan_only", "dry"],
-  "fanModes": ["low", "min", "mid", "high", "max", "auto"],
+  "operationModes": [
+    "heat",
+    "cool",
+    "fan_only",
+    "dry"
+  ],
+  "fanModes": [
+    "low",
+    "min",
+    "mid",
+    "high",
+    "max",
+    "auto"
+  ],
   "commands": {
     "off": "JgBgAQABKJERORE5ERMRExEUEBQRFBA5ERMRORE5ERMRExEUERMRFBE4EzcSOBETERMRFBETExERExETEzcTERM3EzcTOBISEhISEhISEhIRFBETEhMSEhETEBQSEhISERMTEhISERMRAAEHEzcRExETEjgRExEUERMRORETERMSEhETExIQOhETERMTERETExETEhETERMRFBETERMRExISEhIRFBISEhMSEhISEhISEhISEhITEhISExERExMRExERFBISEhITEhISEhIRExISEhITERMSEhIRFBIREzcTERM3EzcTEhI4EjcTAAEGEhISEhISEhITERMSEhITEhA5ExETERMRExISEhMSEhISEhISEhISEhMRExISEhMSEBMTERMRExISEhISExISEhMREhISEhM3ExETNxMSExETERMREhITERMSEhITEhISEjcTERMSEjcTEhI4ExISERMADQUAAAAAAAAAAA==",
     "heat": {

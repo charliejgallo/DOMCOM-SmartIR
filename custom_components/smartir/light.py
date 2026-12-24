@@ -1,3 +1,5 @@
+"""SmartIR light platform."""
+
 import asyncio
 import logging
 
@@ -8,9 +10,10 @@ from homeassistant.components.light import (
     ATTR_COLOR_TEMP_KELVIN,
     ColorMode,
     LightEntity,
+    LightEntityFeature,
 )
 from homeassistant.const import CONF_NAME, STATE_OFF, STATE_ON
-from homeassistant.core import HomeAssistant, Event, EventStateChangedData
+from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
@@ -55,17 +58,19 @@ async def async_setup_platform(
     async_add_entities([SmartIRLight(hass, config, device_data)])
 
 
-class SmartIRLight(LightEntity, RestoreEntity):
+class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
+    """A light controlled by infrared codes."""
 
     def __init__(self, hass: HomeAssistant, config: ConfigType, device_data):
         # Initialize SmartIR device
         SmartIR.__init__(self, hass, config, device_data)
 
+        self._support_flags = LightEntityFeature(0)
         self._brightness = None
         self._colortemp = None
 
-        self._brightnesses = device_data["brightness"]
-        self._colortemps = device_data["colorTemperature"]
+        self._brightnesses = device_data.get("brightness")
+        self._colortemps = device_data.get("colorTemperature")
 
         if CMD_COLOR_TEMPERATURE in self._commands or (
             CMD_COLOR_MODE_COLDER in self._commands
@@ -87,11 +92,11 @@ class SmartIRLight(LightEntity, RestoreEntity):
             self._support_brightness = False
 
         if self._colortemp:
-            self._attr_supported_color_modes = [ColorMode.COLOR_TEMP]
+            self._attr_supported_color_modes = {ColorMode.COLOR_TEMP}
         elif self._support_brightness:
-            self._attr_supported_color_modes = [ColorMode.BRIGHTNESS]
-        elif CMD_POWER_OFF in self._commands and CMD_POWER_ON in self._commands:
-            self._attr_supported_color_modes = [ColorMode.ONOFF]
+            self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
+        else:
+            self._attr_supported_color_modes = {ColorMode.ONOFF}
 
     async def async_added_to_hass(self):
         """Run when entity about to be added."""
@@ -106,15 +111,18 @@ class SmartIRLight(LightEntity, RestoreEntity):
 
     @property
     def color_mode(self):
+        """Return the only color mode of the light."""
         # We only support a single color mode currently, so no need to track it
-        return self._attr_supported_color_modes[0]
+        return next(iter(self._attr_supported_color_modes))
 
     @property
     def color_temp_kelvin(self):
+        """Return the color temperature."""
         return self._colortemp
 
     @property
     def min_color_temp_kelvin(self):
+        """Return the warmest color temperature."""
         if self._colortemps:
             return self._colortemps[0]
         else:
@@ -122,6 +130,7 @@ class SmartIRLight(LightEntity, RestoreEntity):
 
     @property
     def max_color_temp_kelvin(self):
+        """Return the coldest color temperature."""
         if self._colortemps:
             return self._colortemps[-1]
         else:
@@ -129,13 +138,12 @@ class SmartIRLight(LightEntity, RestoreEntity):
 
     @property
     def is_on(self):
-        if self._state == STATE_ON:
-            return True
-        else:
-            return False
+        """Return whether the light is on."""
+        return self._state == STATE_ON
 
     @property
     def brightness(self):
+        """Return the brightness."""
         return self._brightness
 
     @property
@@ -151,6 +159,7 @@ class SmartIRLight(LightEntity, RestoreEntity):
         }
 
     async def async_turn_on(self, **params):
+        """Turn on the light and apply the requested settings."""
         did_something = False
         # Turn the light on if off
         if self._state != STATE_ON and not self._on_by_remote:
@@ -276,16 +285,15 @@ class SmartIRLight(LightEntity, RestoreEntity):
 
         self.async_write_ha_state()
 
-    async def async_turn_off(self):
+    async def async_turn_off(self, **kwargs):
+        """Turn off the light."""
         if self._state != STATE_OFF:
             self._state = STATE_OFF
             await self.send_command(CMD_POWER_OFF)
             self.async_write_ha_state()
 
-    async def async_toggle(self):
-        await (self.async_turn_on() if not self.is_on else self.async_turn_off())
-
     async def send_command(self, cmd, count=1):
+        """Send a named command one or more times."""
         if cmd not in self._commands:
             _LOGGER.error(f"Unknown command '{cmd}'")
             return
@@ -294,6 +302,7 @@ class SmartIRLight(LightEntity, RestoreEntity):
         await self.send_remote_command(remote_cmd, count)
 
     async def send_remote_command(self, remote_cmd, count=1):
+        """Send an IR code one or more times."""
         async with self._temp_lock:
             self._on_by_remote = False
             try:

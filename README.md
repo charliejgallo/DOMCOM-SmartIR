@@ -1,56 +1,64 @@
-# ⏻ Smart IR
+# DOMCOM-SmartIR
 
-[![HACS Badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
-[![License](https://img.shields.io/github/license/litinoveweedle/smartir?style=for-the-badge)](https://github.com/litinoveweedle/smartir/blob/main/LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/litinoveweedle/smartir?style=for-the-badge)](https://github.com/litinoveweedle/smartir/releases)
-[![Code style](https://img.shields.io/badge/code%20style-black-000000.svg?style=for-the-badge)](https://github.com/psf/black)
+Home Assistant integration that controls **climate**, **media player**, **fan** and **light** devices through infrared transmitters, using one library of device codes with *any* supported transmitter.
 
-## Overview
+This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/SmartIR), itself a fork of the original [smartHomeHub/SmartIR](https://github.com/smartHomeHub/SmartIR). See [Credits](#credits).
 
-SmartIR is a custom integration for controlling **climate**, **media player**, **fan** and **light** devices via infrared controllers.
+Requires Home Assistant **2026.11** or newer.
 
-SmartIR currently supports the following controllers:
+## What this fork adds
 
-- [Broadlink](https://www.home-assistant.io/integrations/broadlink/)
-- [Xiaomi IR Remote (ChuangmiIr)](https://www.home-assistant.io/integrations/remote.xiaomi_miio/)
-- [LOOK.in Remote](http://look-in.club/devices/remote)
-- [ESPHome User-defined service for remote transmitter](https://esphome.io/components/api.html#user-defined-services)
-- [MQTT Publish service](https://www.home-assistant.io/docs/mqtt/service/)
-  - [Tuya Z06/Moes UFO-R11 zigbee2mqtt](https://www.zigbee2mqtt.io/devices/UFO-R11.html)
-- [ZHA Zigbee IR remote](https://www.home-assistant.io/integrations/zha/) (May require custom zha quirk for given controller)
+- **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
+- **More devices.** The library joins the files of both previous projects: 508 device files (411 climate, 61 media player, 27 fan, 9 light).
+- **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
+- **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
+- **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files, and bring new devices from the original project.
 
-More than 120 climate devices are currently supported out-of-the-box, mainly for the Broadlink controller, thanks to our awesome community.
+## Supported transmitters
 
-Don't forget to **star** the repository if you had fun!
+| `controller_type` | Device | Sent as |
+| ----------------- | ------ | ------- |
+| `Broadlink` | [Broadlink](https://www.home-assistant.io/integrations/broadlink/) remotes | Base64 |
+| `UFOR11` | Tuya ZS06 / Moes UFO-R11 through [Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/UFO-R11.html) | Tuya |
+| `ZHA` | Tuya IR blasters through [ZHA](https://www.home-assistant.io/integrations/zha/) (may need a quirk) | Tuya |
+| `ESPHome` | [ESPHome](https://esphome.io/components/api.html) remote transmitter | Raw |
+| `MQTT` | Any device that takes a raw list from a topic | Raw |
+| `Xiaomi` | [Xiaomi IR Remote](https://www.home-assistant.io/integrations/remote.xiaomi_miio/) | Pronto |
+| `LOOKin` | [LOOK.in Remote](http://look-in.club/devices/remote) | Pronto |
 
-## Disclaimer
+The transmitter is chosen only by `controller_type` in your configuration; the `supportedController` of the device file does not matter.
 
-This is a fork of the original repository smartHomeHub/SmartIR which seems to be unmaintained at the time with many pull requests pending. As some of those were useful to my usage I decided to fork and merge the work of the corresponding authors to allow for simple usage of the integration through HACS. Therefore all the corresponding rights belong to the original authors. I also lately started to fix some additional users issues, implementing HomeAssistant future compatibility changes and adding some functionality, trying to keep compatibility but please note, that there may be some **breaking changes** from the original version.
+```yaml
+climate:
+  - platform: smartir
+    name: Living room AC
+    unique_id: living_room_ac
+    device_code: 1832 # a file with Broadlink codes
+    temperature_sensor: sensor.living_room_temperature
+    controller_data:
+      controller_type: UFOR11 # sent by a Tuya blaster
+      mqtt_topic: zigbee2mqtt/living_room_blaster/set
+```
 
-### MIGRATION from original SmartIR ###
+### Limits of the conversion
 
-If you want to migrate from the original SmartIR project, please note following:
-
-1. Configuration *is* different! Do not use original configuration, refer to documentation for the proper syntax! Especially remove the `smartir:` section. I highly suggest to remove original SmartIR cnfiguration and create it from scratch based on configuration examples n the docs.
-2. Codes *are* different! Please use codes maintained within this project. If you have custom codes, those will likely need some rework - check documentation for proper code files syntax. If your code file is not working enable debug logging and see the logs.
-3. Code files placement *is* different! Please see following section before having nasty surprise! 
-
-### WARNING - custom codes!
-
-If you use any own/custom codes json files please backup such json files before migrating to this integration from the original one. After instalation (using HACS) please place your custom files into new `custom_codes` directory. `codes` directory is managed by HACS and you will loose all changes during any HACS update!
+- Only infrared. Radio (433/315 MHz) codes can only be sent by the Broadlink they were made for; anything else reports an error.
+- Files with Xiaomi's own compressed `Raw` format only work with a Xiaomi.
+- The repeat count stored in a few Broadlink codes is not carried over to other transmitters.
+- Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
+- 510 codes of the library, 421 of them in `climate/1087`, are truncated or malformed in the projects they come from and cannot be converted.
 
 ## Installation
 
-### _HACS_
+### HACS
 
-If you want HACS to handle installation and updates, add SmartIR url `https://github.com/litinoveweedle/SmartIR` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) in the HACS. This is preffered instalation method as it would allow for automatic updates.
+Add `https://github.com/charliejgallo/DOMCOM-SmartIR` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/) of type *Integration*, install it and restart Home Assistant.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=litinoveweedle&repository=SmartIR&category=Integration)
+If you have another SmartIR installed, remove it first: they share the `smartir` domain and cannot coexist. **Back up your `custom_codes` directory before that.**
 
-### _Manual_
+### Manual
 
-Download latest smartir.zip file and place it's content in the `custom_components` folder in your HomeAssistant configuration `custom_component/smartir` directory.
-The resulting directory structure should look similar to this:
+Download `smartir.zip` from the latest release and unpack it in `custom_components/smartir` of your configuration directory:
 
 ```
 <config directory>/
@@ -90,24 +98,18 @@ The resulting directory structure should look similar to this:
 |               |-- .....
 ```
 
-## Device Data - IR Codes
+## Device codes
 
-To properly function, specification of your controlled device data including IR codes shall exists either in `codes` or in `custom_codes` directory as a .JSON file. When installed both using HACS or manual method, `codes` directory is populated by device data files maintained by this project. If you would like to create your own device data file, place it in the `custom_codes` class `climate|fan|media_player|light` subdirectory, this directory is persistent and will be manitained accross HACS updates. **Please don't forget to create [PR](https://github.com/litinoveweedle/SmartIR/pulls) for this new device data file and I will try to include it in a new releases.**
-
-### Convert IR Codes from Broadlink to Z06/UFO-R11
-
-Using https://gist.github.com/svyatogor/7839d00303998a9fa37eb48494dd680f?permalink_comment_id=5153002#gistcomment-5153002 you can convert Broadlink code file.
-
-Example: `python3 broadlink_to_tuya.py 1287.json > 9997.json`
+The files in `codes` are replaced on every update. Put your own in `custom_codes/<climate|fan|media_player|light>/<number>.json`: that directory is kept, and it is read first, so it can also replace a file of the library. The format is described in [Codes syntax](docs/CODES_SYNTAX.md).
 
 ## Platform setup instructions
 
 Click on the links below for instructions on how to configure each platform.
 
-- [Climate platform](/docs/CLIMATE.md)
-- [Media Player platform](/docs/MEDIA_PLAYER.md)
-- [Fan platform](/docs/FAN.md)
-- [Light platform](/docs/LIGHT.md)
+- [Climate platform](docs/CLIMATE.md)
+- [Media Player platform](docs/MEDIA_PLAYER.md)
+- [Fan platform](docs/FAN.md)
+- [Light platform](docs/LIGHT.md)
 
 ## Debug logging ##
 In case of any issues, especially if you are going to open the issue, enable debug logging first and reproduce your isse.
@@ -118,6 +120,43 @@ In case of any issues, especially if you are going to open the issue, enable deb
     custom_components.smartir.light: debug
 ```
 
-## See also
+## Tools
 
-- [Discussion about SmartIR Climate (Home Assistant Community)](https://community.home-assistant.io/t/smartir-control-your-climate-tv-and-fan-devices-via-ir-rf-controllers/)
+All of them need only Python 3, and the web ones listen only on your own computer.
+
+| Command | Use |
+| ------- | --- |
+| `python3 tools/ir_code_finder_web.py` | Paste a captured code and find the device files with the same signal, in whatever format they are stored |
+| `python3 tools/ac_generator_web.py` | Build a complete air conditioner file from about a quarter of the captures |
+| `python3 tools/convert_device.py IN.json OUT.json --to Tuya` | Convert a whole device file; not needed for normal use |
+| `python3 tools/sync_upstream.py CHECKOUT [--apply]` | Bring new devices from the original SmartIR |
+
+The generator learns how the remote encodes each setting and predicts the missing combinations. It was measured against 276 real air conditioners of the library: when its verification passed (147), it reproduced 97.3% of the combinations on average, 72% in the worst case. When verification fails, do not trust the file.
+
+Devices imported from the original project are listed in [UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md); a few have another number here because theirs was taken.
+
+## Coming from another SmartIR
+
+From litinoveweedle/SmartIR the configuration and the device files are the same.
+
+From the original smartHomeHub/SmartIR:
+
+1. Configuration *is* different! Do not use original configuration, refer to documentation for the proper syntax! Especially remove the `smartir:` section. I highly suggest to remove original SmartIR cnfiguration and create it from scratch based on configuration examples n the docs.
+2. Codes *are* different! Please use codes maintained within this project. If you have custom codes, those will likely need some rework - check documentation for proper code files syntax. If your code file is not working enable debug logging and see the logs.
+3. Code files placement *is* different! Please see following section before having nasty surprise!
+
+## Development
+
+```bash
+python3 test_device_data.py codes/*/*.json   # validate the device files
+python3 -m pytest tests                      # needs homeassistant and pytest
+```
+
+## Credits
+
+- [smartHomeHub/SmartIR](https://github.com/smartHomeHub/SmartIR), by Vassilis Panos: the original project.
+- [litinoveweedle/SmartIR](https://github.com/litinoveweedle/SmartIR), by Li Tin O've Weedle: the version this one starts from.
+- Everybody who contributed device files to both projects.
+- The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
+
+Distributed under the [MIT License](LICENSE), like both previous projects.

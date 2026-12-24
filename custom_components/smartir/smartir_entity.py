@@ -1,11 +1,18 @@
+"""Common configuration and behaviour of the SmartIR entities."""
+
 import asyncio
 import logging
 import os.path
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, Event, EventStateChangedData, callback
-from homeassistant.components.climate import PLATFORM_SCHEMA
-from homeassistant.const import CONF_NAME, STATE_ON, STATE_OFF
+from homeassistant.const import (
+    CONF_NAME,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.helpers.event import async_track_state_change_event, async_call_later
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
@@ -26,7 +33,7 @@ CONF_POWER_SENSOR = "power_sensor"
 CONF_POWER_SENSOR_DELAY = "power_sensor_delay"
 CONF_POWER_SENSOR_RESTORE_STATE = "power_sensor_restore_state"
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+PLATFORM_SCHEMA = cv.PLATFORM_SCHEMA.extend(
     {
         vol.Optional(CONF_UNIQUE_ID): cv.string,
         vol.Required(CONF_DEVICE_CODE): cv.positive_int,
@@ -41,81 +48,49 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
 )
 
 
-@staticmethod
 async def load_device_data_file(config, device_class, check_data, hass):
-    device_code = config.get(CONF_DEVICE_CODE)
+    """Load and validate the JSON file of the configured device code.
 
-    """Load device JSON file."""
-    device_json_file_name = str(device_code) + ".json"
+    ``custom_codes`` is looked up before the ``codes`` shipped with SmartIR.
+    Returns None when the file is missing or invalid.
+    """
+    file_name = f"{config.get(CONF_DEVICE_CODE)}.json"
 
-    device_files_subdir = os.path.join("custom_codes", device_class)
-    device_files_absdir = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), device_files_subdir
-    )
-    if os.path.isdir(device_files_absdir):
-        device_json_file_path = os.path.join(device_files_absdir, device_json_file_name)
-        if os.path.exists(device_json_file_path):
-            _LOGGER.debug(
-                "Loading custom %s device JSON file '%s'.",
-                device_class,
-                device_json_file_name,
-            )
-            device_data = await hass.async_add_executor_job(
-                DeviceData.read_file_as_json, device_json_file_path
-            )
-            if await DeviceData.check_file(
-                device_json_file_name,
-                device_data,
-                device_class,
-                check_data,
-            ):
-                return device_data
-            else:
-                return None
-    else:
-        os.makedirs(device_files_absdir)
+    def _read():
+        base = os.path.dirname(os.path.abspath(__file__))
+        custom_dir = os.path.join(base, "custom_codes", device_class)
+        os.makedirs(custom_dir, exist_ok=True)
+        for directory in (custom_dir, os.path.join(base, "codes", device_class)):
+            path = os.path.join(directory, file_name)
+            if os.path.exists(path):
+                return path, DeviceData.read_file_as_json(path)
+        return None, None
 
-    device_files_subdir = os.path.join("codes", device_class)
-    device_files_absdir = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), device_files_subdir
-    )
-    if os.path.isdir(device_files_absdir):
-        device_json_file_path = os.path.join(device_files_absdir, device_json_file_name)
-        if os.path.exists(device_json_file_path):
-            _LOGGER.debug(
-                "Loading %s device JSON file '%s'.",
-                device_class,
-                device_json_file_name,
-            )
-            device_data = await hass.async_add_executor_job(
-                DeviceData.read_file_as_json, device_json_file_path
-            )
-            if await DeviceData.check_file(
-                device_json_file_name,
-                device_data,
-                device_class,
-                check_data,
-            ):
-                return device_data
-            else:
-                return None
-        else:
-            _LOGGER.error(
-                "Device JSON file '%s' doesn't exists!", device_json_file_name
-            )
-    else:
+    path, device_data = await hass.async_add_executor_job(_read)
+    if path is None:
         _LOGGER.error(
-            "Devices JSON files directory '%s' doesn't exists!", device_files_absdir
+            "The %s device JSON file '%s' does not exist!", device_class, file_name
         )
+        return None
 
+    _LOGGER.debug("Loaded %s device JSON file '%s'.", device_class, path)
+    if await DeviceData.check_file(file_name, device_data, device_class, check_data):
+        return device_data
     return None
 
 
 class SmartIR:
+    """Mixin with the state, power sensor and controller handling.
+
+    It must come first in the bases of every SmartIR entity, so that its
+    properties win over the defaults of the Home Assistant entity classes.
+    """
+
     _attr_should_poll = False
     _attr_assumed_state = True
 
     def __init__(self, hass: HomeAssistant, config: ConfigType, device_data):
+        """Initialize the common attributes and the controller."""
         _LOGGER.debug(
             "SmartIR init started for device %s supported models %s",
             config.get(CONF_NAME),
@@ -149,15 +124,19 @@ class SmartIR:
         # Init the IR/RF controller
         self._controller = get_controller(
             self.hass,
-            self._supported_controller,
             self._commands_encoding,
             self._controller_data,
         )
 
     async def async_added_to_hass(self):
+        """Restore the last state and follow the power sensor."""
+        await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
 
-        if last_state is not None:
+        if last_state is not None and last_state.state not in (
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        ):
             if last_state.state == STATE_OFF:
                 self._state = STATE_OFF
             else:
@@ -167,9 +146,15 @@ class SmartIR:
                 self._on_by_remote = last_state.attributes.get("on_by_remote", False)
 
         if self._power_sensor:
-            async_track_state_change_event(
-                self.hass, self._power_sensor, self._async_power_sensor_changed
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, self._power_sensor, self._async_power_sensor_changed
+                )
             )
+            self.async_on_remove(self._async_power_sensor_check_cancel)
+
+    async def _async_update_hvac_action(self):
+        """Update the running action; only climate devices have one."""
 
     async def _async_power_sensor_changed(
         self, event: Event[EventStateChangedData]
@@ -195,11 +180,17 @@ class SmartIR:
         self.async_write_ha_state()
 
     @callback
-    def _async_power_sensor_check_schedule(self, state):
+    def _async_power_sensor_check_cancel(self):
+        """Cancel the scheduled power sensor check, if any."""
         if self._power_sensor_check_cancel:
             self._power_sensor_check_cancel()
             self._power_sensor_check_cancel = None
             self._power_sensor_check_expect = None
+
+    @callback
+    def _async_power_sensor_check_schedule(self, state):
+        """Check later that the power sensor agrees with the requested state."""
+        self._async_power_sensor_check_cancel()
 
         @callback
         def _async_power_sensor_check(*_):
@@ -240,7 +231,7 @@ class SmartIR:
 
     @property
     def name(self):
-        """Return the name of the climate device."""
+        """Return the name of the device."""
         return self._name
 
     @property
@@ -250,5 +241,5 @@ class SmartIR:
 
     @property
     def supported_features(self):
-        """Flag media player features that are supported."""
+        """Return the supported features."""
         return self._support_flags

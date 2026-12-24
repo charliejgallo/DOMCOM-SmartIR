@@ -1,0 +1,186 @@
+"""Tests of the four platforms on a real Home Assistant core.
+
+Skipped when Home Assistant is not installed.
+"""
+
+import asyncio
+import base64
+import contextlib
+import json
+import logging
+
+import pytest
+
+pytest.importorskip("homeassistant")
+
+from homeassistant import auth, bootstrap, core, loader  # noqa: E402
+from homeassistant.config_entries import ConfigEntries  # noqa: E402
+from homeassistant.setup import async_setup_component  # noqa: E402
+
+from conftest import ROOT  # noqa: E402
+
+BLASTER = {"controller_type": "UFOR11", "mqtt_topic": "zigbee2mqtt/blaster/set"}
+BROADLINK = {"controller_type": "Broadlink", "remote_entity": "remote.test"}
+
+
+@contextlib.asynccontextmanager
+async def device(config_dir, platform, code, controller=BLASTER, **config):
+    """Run one SmartIR entity; yields (hass, entity id, service calls)."""
+    component = config_dir / "custom_components" / "smartir"
+    component.mkdir(parents=True)
+    source = ROOT / "custom_components" / "smartir"
+    for path in [*source.glob("*.py"), source / "manifest.json"]:
+        (component / path.name).symlink_to(path)
+    (component / "codes").symlink_to(ROOT / "codes")
+
+    hass = core.HomeAssistant(str(config_dir))
+    loader.async_setup(hass)
+    hass.config_entries = ConfigEntries(hass, {})
+    await bootstrap.async_load_base_functionality(hass)
+    hass.auth = await auth.auth_manager_from_config(hass, [], [])
+    hass.set_state(core.CoreState.running)
+    calls = []
+
+    async def record(call):
+        calls.append(dict(call.data))
+
+    hass.services.async_register("mqtt", "publish", record)
+    hass.services.async_register("remote", "send_command", record)
+    hass.states.async_set("sensor.room", "27.5")
+    hass.states.async_set("binary_sensor.power", "off")
+    entity = {
+        "platform": "smartir",
+        "name": "Test",
+        "unique_id": "test",
+        "device_code": code,
+        "delay": 0.001,
+        "controller_data": controller,
+        **config,
+    }
+    try:
+        assert await async_setup_component(hass, platform, {platform: [entity]})
+        await hass.async_block_till_done()
+        yield hass, f"{platform}.test", calls
+    finally:
+        await hass.async_stop(force=True)
+
+
+async def call(hass, entity_id, service, **data):
+    """Call a service of the entity's domain and return its new state."""
+    await hass.services.async_call(
+        entity_id.split(".")[0],
+        service,
+        {"entity_id": entity_id, **data},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    return hass.states.get(entity_id)
+
+
+def commands(platform, code):
+    """Return the commands of a device file of the library."""
+    path = ROOT / "codes" / platform / f"{code}.json"
+    return json.loads(path.read_text(encoding="utf-8"))["commands"]
+
+
+def test_climate(tmp_path, caplog):
+    async def run():
+        async with device(
+            tmp_path, "climate", 1832, BROADLINK, temperature_sensor="sensor.room"
+        ) as (hass, entity, calls):
+            codes = commands("climate", 1832)
+            state = hass.states.get(entity)
+            assert state.state == "off"
+            assert state.attributes["current_temperature"] == 27.5
+            assert state.attributes["temperature_unit"] == "°C"
+            assert state.attributes["temperature"] == 18
+
+            # A new device, never used before, turns off and on.
+            await call(hass, entity, "turn_off")
+            assert calls.pop()["command"] == ["b64:" + codes["off"]]
+            assert (await call(hass, entity, "turn_on")).state == "heat"
+
+            state = await call(
+                hass, entity, "set_temperature", temperature=22, hvac_mode="cool"
+            )
+            assert state.state == "cool"
+            assert state.attributes["temperature"] == 22
+            assert state.attributes["hvac_action"] == "cooling"
+            assert calls.pop()["command"] == ["b64:" + codes["cool"]["low"]["22"]]
+
+            assert (await call(hass, entity, "toggle")).state == "off"
+            assert (await call(hass, entity, "toggle")).state == "cool"
+
+    asyncio.run(run())
+    problems = [
+        r.getMessage()
+        for r in caplog.records
+        if r.levelno >= logging.WARNING and r.name.startswith("custom_components")
+    ]
+    assert not problems
+
+
+def test_climate_power_sensor(tmp_path):
+    async def run():
+        async with device(
+            tmp_path, "climate", 1832, power_sensor="binary_sensor.power"
+        ) as (hass, entity, calls):
+            hass.states.async_set("binary_sensor.power", "on")
+            await hass.async_block_till_done()
+            assert hass.states.get(entity).state == "heat"
+            assert hass.states.get(entity).attributes["on_by_remote"]
+            assert not calls
+
+    asyncio.run(run())
+
+
+def test_fan(tmp_path):
+    async def run():
+        async with device(
+            tmp_path, "fan", 1040, power_sensor="binary_sensor.power"
+        ) as (hass, entity, calls):
+            assert (await call(hass, entity, "turn_on")).state == "on"
+            assert "ir_code_to_send" in json.loads(calls[-1]["payload"])
+            assert (await call(hass, entity, "turn_off")).state == "off"
+            hass.states.async_set("binary_sensor.power", "on")
+            await hass.async_block_till_done()
+            assert hass.states.get(entity).state == "on"
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("code", [1000, 1020])
+def test_light(tmp_path, code):
+    async def run():
+        async with device(tmp_path, "light", code) as (hass, entity, calls):
+            assert (await call(hass, entity, "turn_on")).state == "on"
+            calls.clear()
+            # "off" is a list of two codes in these files: one message each.
+            assert (await call(hass, entity, "turn_off")).state == "off"
+            assert len(calls) == 2
+            for sent in calls:
+                code_sent = json.loads(sent["payload"])["ir_code_to_send"]
+                assert base64.b64decode(code_sent)
+
+    asyncio.run(run())
+
+
+def test_media_player(tmp_path):
+    async def run():
+        async with device(tmp_path, "media_player", 1000, BROADLINK) as (
+            hass,
+            entity,
+            calls,
+        ):
+            codes = commands("media_player", 1000)
+            assert (await call(hass, entity, "turn_on")).state == "on"
+            for _ in range(2):  # assumed on, then assumed off
+                calls.clear()
+                await call(hass, entity, "volume_up")
+                assert [c["command"] for c in calls] == [["b64:" + codes["volumeUp"]]]
+                assert (await call(hass, entity, "turn_off")).state == "off"
+            calls.clear()
+            await call(hass, entity, "select_source", source="Channel 11")
+            assert len(calls[-1]["command"]) == 2
+
+    asyncio.run(run())

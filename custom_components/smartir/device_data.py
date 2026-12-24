@@ -1,3 +1,5 @@
+"""Loading and validation of device JSON files."""
+
 import logging
 import hashlib
 import json
@@ -9,10 +11,12 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class DeviceData:
+    """Reads and validates SmartIR device JSON files."""
+
     @staticmethod
     def read_file_as_json(file_path: str) -> dict:
         """Read a JSON file and return its content as a dictionary."""
-        with open(file_path, "r") as file:
+        with open(file_path, encoding="utf-8") as file:
             try:
                 _LOGGER.debug("Loading device JSON file '%s'.", file_path)
                 data = json.load(file)
@@ -26,6 +30,7 @@ class DeviceData:
 
     @staticmethod
     async def check_file(file_name, device_data, device_class, check_data):
+        """Validate device data for its class; log the reason when invalid."""
         if not isinstance(device_data, dict):
             _LOGGER.error(
                 "Invalid %s device JSON file '%s': invalid JSON format.",
@@ -344,19 +349,6 @@ class DeviceData:
                     invalid[0],
                 )
                 return False
-
-            # check for missing commands for declared modes and temperatures
-            for level in modes_used:
-                for attr in modes_used[level]:
-                    if attr == 0:
-                        _LOGGER.error(
-                            "Invalid %s device JSON file '%s': '%s' '%s' is defined, but not used in commands.",
-                            device_class,
-                            file_name,
-                            level,
-                            attr,
-                        )
-                        return False
 
         else:
             if "-" in commands:

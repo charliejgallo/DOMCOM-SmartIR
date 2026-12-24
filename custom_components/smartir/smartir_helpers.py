@@ -1,22 +1,23 @@
-# round to given precision
-@staticmethod
+"""Pure helper functions shared by the SmartIR platforms."""
+
+
 def precision_round(number, precision):
+    """Round a number to the given temperature precision."""
     if precision == 0.1:
         return round(float(number), 1)
     if precision == 0.5:
-        return round((float(number) * 2) / 2.0, 1)
-    elif precision == 1:
+        return round(float(number) * 2) / 2
+    if precision == 1:
         return round(float(number))
-    elif precision > 1:
+    if precision > 1:
         return round(float(number) / int(precision)) * int(precision)
-    else:
-        return None
+    return None
 
 
-@staticmethod
-def closest_match_index(value, list):
+def closest_match_index(value, entries):
+    """Return the index of the entry closest to value in a sorted list."""
     prev_val = None
-    for index, entry in enumerate(list):
+    for index, entry in enumerate(entries):
         if entry > (value or 0):
             if prev_val is None:
                 return index
@@ -27,19 +28,12 @@ def closest_match_index(value, list):
             return index
         prev_val = entry
 
-    return len(list) - 1
+    return len(entries) - 1
 
 
-@staticmethod
-def closest_match_value(value, list):
-    if value is None or not len(list):
+def closest_match_value(value, entries):
+    """Return the entry numerically closest to value, or None."""
+    if value is None or not len(entries):
         return None
 
-    temp = sorted(
-        list,
-        key=lambda entry: abs(float(entry) - value),
-    )
-    if len(temp):
-        return temp[0]
-    else:
-        return None
+    return min(entries, key=lambda entry: abs(float(entry) - value))

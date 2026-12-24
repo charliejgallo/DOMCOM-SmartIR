@@ -1,14 +1,32 @@
 {
   "manufacturer": "Fujitsu",
-  "supportedModels": ["ASYG-LMCE", "AR-REB1E", "AR-REM7E", "AR-REW2E"],
+  "supportedModels": [
+    "ASYG-LMCE",
+    "AR-REB1E",
+    "AR-REM7E",
+    "AR-REW2E",
+    "AR-REW3E"
+  ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "temperatureUnit": "C",
   "minTemperature": 16.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["heat", "cool", "dry", "fan_only", "heat_cool"],
-  "fanModes": ["auto", "high", "med", "low", "quiet"],
+  "operationModes": [
+    "heat",
+    "cool",
+    "dry",
+    "fan_only",
+    "heat_cool"
+  ],
+  "fanModes": [
+    "auto",
+    "high",
+    "med",
+    "low",
+    "quiet"
+  ],
   "commands": {
     "off": "JgB0AGk3DQ4NDg0oDQ4NKA0ODQ4NDg0oDSgNDg0ODQ4NKA0oDQ4NDg0ODQ4NDg0ODQ4NDg0ODQ4NDg0ODQ4NKA0ODQ4NDg0ODQ4NDg0ODSgNDg0ODQ4NDg0oDQ4NDg0ODQ4NDg0ODSgNDg0oDSgNKA0oDSgNKA0ADQUAAA==",
     "heat": {

@@ -2,35 +2,38 @@ name: "Validate"
 
 on:
   push:
-    branches:
-      - "main"
-      - "feat**"
-    tags-ignore:
-      - "**"
+    branches: ["master"]
   pull_request:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
-  validate-hassfest:
+  hassfest:
     runs-on: ubuntu-latest
-    name: "Hassfest"
     steps:
-      - name: "Checkout the repository"
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
 
-      - name: "Validate Hassfest"
-        uses: home-assistant/actions/hassfest@master
-
-  validate-hacs:
+  hacs:
     runs-on: ubuntu-latest
-    name: "HACS"
     steps:
-      - name: "Checkout the repository"
-        uses: actions/checkout@v3
-
-      - name: "Validate HACS"
-        uses: hacs/action@main
+      - uses: hacs/action@main
         with:
           category: integration
           ignore: brands
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install homeassistant pytest
+      - name: "Validate every device file"
+        run: python3 test_device_data.py codes/*/*.json
+      - name: "Run the tests"
+        run: python3 -m pytest tests

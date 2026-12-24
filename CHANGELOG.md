@@ -1,0 +1,39 @@
+# Changelog
+
+## 2.0.0 (unreleased)
+
+First version of DOMCOM-SmartIR, based on litinoveweedle/SmartIR 1.19.1 and its later changes up to commit `cbccf9c`. Requires Home Assistant 2026.11.
+
+### Added
+
+- Universal conversion between Broadlink (Base64 and Hex), Pronto, Raw and Tuya codes when sending. The transmitter is chosen only by `controller_type`.
+- 91 device files from smartHomeHub/SmartIR, and updates to 15 existing ones, with `tools/sync_upstream.py`.
+- `climate/1502`: old cooling-only Sanyo with a 40-bit protocol, decoded from captures and tested on the unit.
+- Tools to find a captured code, generate air conditioner files and convert device files.
+- Tests of the converter, the frame decoder and the four platforms.
+- The current temperature and humidity are read at startup instead of waiting for the sensor to change.
+
+### Changed
+
+- Climate uses `native_temperature_unit`, `native_current_temperature` and `native_target_temperature`. The previous names stop working in Home Assistant 2027.11.
+- The `hvac_mode` property of a climate device is `off` while it is off, as Home Assistant expects. The `hvac_mode` attribute still has the last mode used.
+- Media player keys no longer send the power code first.
+
+### Fixed
+
+- Fans and media players had no name, no unique ID and no supported features, so no service worked on them. Lights had no name or unique ID.
+- `climate.toggle` always turned the device off.
+- Turning a new climate device on or off failed until a mode had been selected once.
+- Lights without color temperature (NEC `1020` and `1021`) failed to load.
+- Commands made of several codes only worked with Broadlink, and never as a media player source.
+- The direction of a fan was not restored after a restart.
+- With the device assumed off, a media player key sent the "off" code.
+- Power sensors raised an error on fans, lights and media players.
+- Codes without base64 padding, and Tuya codes labelled `Raw`, can be converted.
+- The generator misread remotes that repeat the frame after a short pause (Midea, Samsung and others), above all when captured with a Tuya blaster.
+- Requests to a LOOKin remote had no timeout.
+- The listeners of an entity are released when it is removed.
+
+### Removed
+
+- GitHub workflows that depended on third-party actions with write access. One of them, `tj-actions/changed-files`, was compromised in 2025.

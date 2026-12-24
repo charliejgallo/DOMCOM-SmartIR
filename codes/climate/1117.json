@@ -1,14 +1,32 @@
 {
   "manufacturer": "Daikin",
-  "supportedModels": ["DTXF35TVMA"],
+  "supportedModels": [
+    "DTXF35TVMA",
+    "FTX18UVJU",
+    "FTX24UVJU"
+  ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "temperatureUnit": "C",
   "minTemperature": 10.0,
   "maxTemperature": 32.0,
   "precision": 1.0,
-  "operationModes": ["heat", "cool", "auto", "fan_only", "dry"],
-  "fanModes": ["lowest", "low", "mid", "high", "highest", "auto", "econo"],
+  "operationModes": [
+    "heat",
+    "cool",
+    "auto",
+    "fan_only",
+    "dry"
+  ],
+  "fanModes": [
+    "lowest",
+    "low",
+    "mid",
+    "high",
+    "highest",
+    "auto",
+    "econo"
+  ],
   "commands": {
     "off": "JgBEAQoQDRAMEAwRDBANAANCcTsMLA0QDBANEAwtDQ8NEAwQDRANLAwQDSwNLA0QDC0MLQwtDC0MLQ0PDRAMLQ0PDRAMEA0QDQ8NEAwQDRANDw0QDBANEAwQDRAMEA4PDBANEAwQDg8NDw0QDQ8NEA0sDBAODwwQDisOKw4rDSwNEA0PDg8NDw4PDQ8NEA0PDg8NDw4PDQ8ODw0PDSwOKw4rDRANDw4PDQ8ODw0PDg8NDw4PDQ8ODw0PDg8NDw4PDBAODwwQDg8NDw4PDQ8ODw0PDg8NDw4PDQ8ODw0PDg8MEA4PDQ8ODw0PDg8NDw4PDQ8ODw0PDg8NDw4PDQ8ODw0PDg8NLA0PDisODw0PDRANLA0sDQ8ODw0PDisODw0PDisODw0PDg8NDw0sDg8NDw4PDQ8OKw4rDg8NDw4rDg8NDw4PDQANBQ==",
     "dry": {

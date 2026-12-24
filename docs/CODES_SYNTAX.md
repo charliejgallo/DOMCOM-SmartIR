@@ -32,7 +32,7 @@ Each different class (Climate, Fan, Media Player) device file has common part an
 | `manufacturer`        |   `yes`   |      `string`      | Manufacturer name of the device you intend to control                                                                                                         |
 | `supportedModels`     |   `yes`   | `array of strings` | List of devices names supported by this file                                                                                                                  |
 | `supportedController` |   `yes`   |      `string`      | Controller type used. Can be one of the `Broadlink`, `Xiaomi`, `MQTT`, `LOOKin`, `ESPHome`, `ZHA`, `UFOR11`                                                   |
-| `commandsEncoding`    |   `yes`   |      `string`      | Each controller type supports given type/s of the IR command encodings. For actual supported encodings for your controller refer to the `controller_const.py` |
+| `commandsEncoding`    |   `yes`   |      `string`      | Format the codes are stored in. One of `Base64`, `Hex`, `Pronto`, `Raw`, `Tuya`; DOMCOM-SmartIR converts it to what the configured controller needs |
 
 ## Climate specific
 

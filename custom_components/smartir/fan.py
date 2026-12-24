@@ -1,3 +1,5 @@
+"""SmartIR fan platform."""
+
 import asyncio
 import logging
 
@@ -9,8 +11,8 @@ from homeassistant.components.fan import (
     DIRECTION_REVERSE,
     DIRECTION_FORWARD,
 )
-from homeassistant.const import CONF_NAME, STATE_OFF, STATE_ON, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant, Event, EventStateChangedData
+from homeassistant.const import CONF_NAME, STATE_OFF, STATE_ON
+from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
@@ -52,8 +54,8 @@ async def async_setup_platform(
     async_add_entities([SmartIRFan(hass, config, device_data)])
 
 
-class SmartIRFan(FanEntity, RestoreEntity):
-    _enable_turn_on_off_backwards_compatibility = False
+class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
+    """A fan controlled by infrared codes."""
 
     def __init__(self, hass: HomeAssistant, config: ConfigType, device_data):
         # Initialize SmartIR device
@@ -102,7 +104,7 @@ class SmartIRFan(FanEntity, RestoreEntity):
 
             if self._support_flags & FanEntityFeature.DIRECTION:
                 self._current_direction = last_state.attributes.get(
-                    "current_direction", DIRECTION_FORWARD
+                    "direction", DIRECTION_FORWARD
                 )
 
             if self._support_flags & FanEntityFeature.OSCILLATE:
@@ -182,7 +184,7 @@ class SmartIRFan(FanEntity, RestoreEntity):
         await self._send_command(self._state, self._speed, direction, self._oscillating)
 
     async def async_turn_on(
-        self, percentage: int = None, preset_mode: str = None, **kwargs
+        self, percentage: int | None = None, preset_mode: str | None = None, **kwargs
     ):
         """Turn on the fan."""
         if percentage is None:
@@ -190,11 +192,12 @@ class SmartIRFan(FanEntity, RestoreEntity):
 
         await self.async_set_percentage(percentage)
 
-    async def async_turn_off(self):
+    async def async_turn_off(self, **kwargs):
         """Turn off the fan."""
         await self.async_set_percentage(0)
 
     async def _send_command(self, state, speed, direction, oscillate):
+        """Send the codes for the requested settings and update the state."""
         async with self._temp_lock:
 
             if self._power_sensor and self._state != state:
@@ -241,7 +244,7 @@ class SmartIRFan(FanEntity, RestoreEntity):
                                 "on",
                             )
                         else:
-                            # if on code is not present, the on bit can be still set later in the all operation/fan codes"""
+                            # if on code is not present, the on bit can be still set later in the all operation/fan codes
                             _LOGGER.debug("Found 'on' operation mode command.")
                             await self._controller.send(self._commands["on"])
                             await asyncio.sleep(self._delay)
@@ -281,6 +284,4 @@ class SmartIRFan(FanEntity, RestoreEntity):
                 self.async_write_ha_state()
 
             except Exception as e:
-                _LOGGER.exception(
-                    "Exception raised in the in the _send_command '%s'", e
-                )
+                _LOGGER.exception("Exception raised in _send_command '%s'", e)

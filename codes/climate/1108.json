@@ -1,13 +1,24 @@
 {
   "manufacturer": "Daikin",
-  "supportedModels": ["FTXG25EV1BS", "FTXG35EV1BS", "FTXG35EV1BW"],
+  "supportedModels": [
+    "FTXG25EV1BS",
+    "FTXG35EV1BS",
+    "FTXG35EV1BW",
+    "FTXV25WVMA"
+  ],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",
   "minTemperature": 18,
   "maxTemperature": 32,
   "precision": 1,
-  "operationModes": ["auto", "dry", "cool", "heat", "fan_only"],
+  "operationModes": [
+    "auto",
+    "dry",
+    "cool",
+    "heat",
+    "fan_only"
+  ],
   "fanModes": [
     "auto",
     "level1",

@@ -1,3 +1,5 @@
+"""SmartIR climate platform."""
+
 import asyncio
 import logging
 
@@ -73,7 +75,7 @@ async def async_setup_platform(
 
 
 class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
-    _enable_turn_on_off_backwards_compatibility = False
+    """An air conditioner controlled by infrared codes."""
 
     def __init__(self, hass: HomeAssistant, config: ConfigType, device_data):
         # Initialize SmartIR device
@@ -81,9 +83,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
 
         self._temperature_sensor = config.get(CONF_TEMPERATURE_SENSOR)
         self._humidity_sensor = config.get(CONF_HUMIDITY_SENSOR)
-        self._temperature_unit = hass.config.units.temperature_unit
 
-        self._hvac_mode = None
         self._preset_mode = None
         self._fan_mode = None
         self._swing_mode = None
@@ -156,8 +156,9 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
         self._target_temperature = self._min_temperature
 
         # hvac_modes
-        self._hvac_modes = device_data["operationModes"]
-        self._hvac_modes.append(HVACMode.OFF)
+        self._hvac_modes = [*device_data["operationModes"], HVACMode.OFF]
+        # last mode used, kept while the device is off
+        self._hvac_mode = self._hvac_modes[0]
 
         # preset_modes
         self._preset_modes = device_data.get("presetModes")
@@ -178,11 +179,8 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             self._swing_mode = self._swing_modes[0]
 
     async def async_added_to_hass(self):
-        """Run when entity about to be added."""
+        """Restore the last state and follow the sensors."""
         await super().async_added_to_hass()
-        _LOGGER.debug(
-            f"async_added_to_hass {self} {self.name} {self.supported_features}"
-        )
 
         last_state = await self.async_get_last_state()
 
@@ -217,20 +215,32 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                 self._target_temperature = temperature
 
         if self._temperature_sensor:
-            async_track_state_change_event(
-                self.hass, self._temperature_sensor, self._async_temp_sensor_changed
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, self._temperature_sensor, self._async_temp_sensor_changed
+                )
             )
             if last_state is not None:
                 self._current_temperature = last_state.attributes.get(
                     "current_temperature"
                 )
+            if sensor_state := self.hass.states.get(self._temperature_sensor):
+                self._async_update_temp(sensor_state)
 
         if self._humidity_sensor:
-            async_track_state_change_event(
-                self.hass, self._humidity_sensor, self._async_humidity_sensor_changed
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass,
+                    self._humidity_sensor,
+                    self._async_humidity_sensor_changed,
+                )
             )
             if last_state is not None:
                 self._current_humidity = last_state.attributes.get("current_humidity")
+            if sensor_state := self.hass.states.get(self._humidity_sensor):
+                self._async_update_humidity(sensor_state)
+
+        await self._async_update_hvac_action()
 
     @property
     def state(self):
@@ -248,22 +258,22 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
         return self._precision
 
     @property
-    def temperature_unit(self):
-        """Return the unit of measurement."""
-        return self._temperature_unit
+    def native_temperature_unit(self):
+        """Return the unit the temperatures are reported in."""
+        return self._ha_temperature_unit
 
     @property
     def min_temp(self):
-        """Return the polling state."""
+        """Return the minimum target temperature."""
         return self._min_temperature
 
     @property
     def max_temp(self):
-        """Return the polling state."""
+        """Return the maximum target temperature."""
         return self._max_temperature
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         if self._on_by_remote and not self._power_sensor_restore_state:
             return None
@@ -282,9 +292,11 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
 
     @property
     def hvac_mode(self):
-        """Return hvac mode ie. heat, cool."""
+        """Return the current mode, which is off while the device is off."""
         if self._on_by_remote and not self._power_sensor_restore_state:
             return None
+        elif self._state == STATE_OFF:
+            return HVACMode.OFF
         else:
             return self._hvac_mode
 
@@ -328,7 +340,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             return self._swing_mode
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
         return self._current_temperature
 
@@ -480,6 +492,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
     async def _send_command(
         self, state, hvac_mode, preset_mode, fan_mode, swing_mode, temperature
     ):
+        """Send the codes for the requested settings and update the state."""
         async with self._temp_lock:
             if self._power_sensor and self._state != state:
                 self._async_power_sensor_check_schedule(state)
@@ -535,7 +548,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                                 "on",
                             )
                         else:
-                            # if on code is not present, the on bit can be still set later in the all operation/fan codes"""
+                            # if on code is not present, the on bit can be still set later in the all operation/fan codes
                             _LOGGER.debug("Found 'on' operation mode command.")
                             await self._controller.send(self._commands["on"])
                             await asyncio.sleep(self._delay)
@@ -703,9 +716,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                 self.async_write_ha_state()
 
             except Exception as e:
-                _LOGGER.exception(
-                    "Exception raised in the in the _send_command '%s'", e
-                )
+                _LOGGER.exception("Exception raised in _send_command '%s'", e)
 
     async def _async_temp_sensor_changed(
         self, event: Event[EventStateChangedData]
@@ -791,6 +802,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
 
 
 def convert_temp(temperature: Number, from_unit: str, to_unit: str, precision: Number):
+    """Convert a temperature between units and round it to the precision."""
     _LOGGER.debug(
         "convert temp '%s' from '%s' to '%s' with '%s' precision.",
         temperature,
@@ -805,7 +817,7 @@ def convert_temp(temperature: Number, from_unit: str, to_unit: str, precision: N
 
     try:
         temperature = float(temperature)
-    except Exception as e:
+    except (TypeError, ValueError):
         _LOGGER.error(
             "Input temperature '%s' is not valid number, '%s'.",
             temperature,

@@ -1,14 +1,26 @@
 {
   "manufacturer": "Panasonic",
-  "supportedModels": ["CS-SA9CKP"],
+  "supportedModels": [
+    "CS-SA9CKP",
+    "CS-E12CKP"
+  ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "temperatureUnit": "C",
   "minTemperature": 16.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["heat", "cool", "dry"],
-  "fanModes": ["auto", "low", "mid", "high"],
+  "operationModes": [
+    "heat",
+    "cool",
+    "dry"
+  ],
+  "fanModes": [
+    "auto",
+    "low",
+    "mid",
+    "high"
+  ],
   "commands": {
     "off": "JgAUAXJzHVYcVhtYHFYcVhxXG1ccVh1WHFYcVxtXHFYdVhtXG1gbHhwdG1ccHRwdHB0dHRseHB0cHRxWHB0cHRwdHR0bHnJzHFYbVxxXHFYbWBxWHFYcVxxWHFYdVhxWHFYcVxxWHFccHRseHFYcHRwdHRwdHRseHB0cHRtXHB0cHR0dHB0cHXJzHAAByXNyHB4cHRwdHB0cVhseHB0dVhseHB0bHhseHFccHRwdHFYcHRxXHFYcHRtXHVYcHRwdHB0cVh1WHB0bVxxXHB0cHXJzHB0cHRseHB0bWBwdHB0bVxwdGx4cHhwdG1cbHhwdG1cdHRtXHFYcHR1WHFYbHhseHB4cVhxWHRwcVxxWGx4cHXRxHAANBQAAAAA=",
     "heat": {

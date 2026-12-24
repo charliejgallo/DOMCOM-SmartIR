@@ -4,7 +4,8 @@
     "RAS-B07J2KVSG-E",
     "RAS-B10J2KVSG-E",
     "RAS-B13J2KVSG-E",
-    "RAS-B10SKVP-E"
+    "RAS-B10SKVP-E",
+    "RAS-B07J2KVG-E"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
@@ -12,8 +13,21 @@
   "minTemperature": 17.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["heat", "cool", "heat_cool", "dry", "fan_only"],
-  "fanModes": ["auto", "high", "low", "mid", "HDA", "quiet"],
+  "operationModes": [
+    "heat",
+    "cool",
+    "heat_cool",
+    "dry",
+    "fan_only"
+  ],
+  "fanModes": [
+    "auto",
+    "high",
+    "low",
+    "mid",
+    "HDA",
+    "quiet"
+  ],
   "commands": {
     "off": "JgBqAYqSETYRNhE2ETYRExESEjURExETERMREhETETYSNRETETYREhETERMREhETETcQExE2ETYRNhE2ETYRNhETETYREhISERMREhISEhISEhETETYQExI1ERMRNhESERMRExESEhIRExESExERExE1ETYRNhETERMREhETERMREhETERMRExESETYSEhETERIRExE2ERMRExETETURExE2ETYRNhETETYRNhESERMRExESERMQu5CSETYRNhE2ETYREhISETYRExETERIRExESETYRNhETETYRExESERMREhETETYREhI1EjYRNhE1ETcQNhETETYRExESEhIRExESERMREhISETYRExE2ERISNRETERISEhETERMREhETERMRExA3ETYRNhESEhIRExESEhISEhETERMREhETETYSERISERMREhE2ERMRExATETYRExE2ETYRNhESETYRNhETERIQFBETERMRAA0F",
     "heat": {

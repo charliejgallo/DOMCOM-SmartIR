@@ -1,3 +1,5 @@
+"""SmartIR media player platform."""
+
 import asyncio
 import logging
 
@@ -8,8 +10,8 @@ from homeassistant.components.media_player.const import (
     MediaPlayerEntityFeature,
     MediaType,
 )
-from homeassistant.const import CONF_NAME, STATE_OFF, STATE_ON, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant, Event, EventStateChangedData
+from homeassistant.const import CONF_NAME, STATE_OFF, STATE_ON
+from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
@@ -51,7 +53,8 @@ async def async_setup_platform(
     async_add_entities([SmartIRMediaPlayer(hass, config, device_data)])
 
 
-class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
+class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
+    """A media player controlled by infrared codes."""
 
     def __init__(self, hass: HomeAssistant, config: ConfigType, device_data):
         # Initialize SmartIR device
@@ -61,7 +64,7 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
 
         self._sources_list = []
         self._source = None
-        self._support_flags = 0
+        self._support_flags = MediaPlayerEntityFeature(0)
 
         # Supported features
         if "off" in self._commands and self._commands["off"] is not None:
@@ -120,15 +123,6 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
             for key in self._commands["sources"]:
                 self._sources_list.append(key)
 
-    async def async_added_to_hass(self):
-        """Run when entity about to be added."""
-        await super().async_added_to_hass()
-
-        last_state = await self.async_get_last_state()
-
-        # if last_state is not None:
-        # TODO add attributes restore
-
     @property
     def device_class(self):
         """Return the device_class of the media player."""
@@ -146,10 +140,12 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
 
     @property
     def source_list(self):
+        """Return the available sources."""
         return self._sources_list
 
     @property
     def source(self):
+        """Return the selected source."""
         if self._on_by_remote and not self._power_sensor_restore_state:
             return None
         else:
@@ -172,7 +168,7 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
         await self._send_command(STATE_OFF, [])
 
     async def async_turn_on(self):
-        """Turn the media player off."""
+        """Turn the media player on."""
         await self._send_command(STATE_ON, [])
 
     async def async_media_previous_track(self):
@@ -216,13 +212,22 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
         await self._send_command(STATE_ON, commands)
 
     async def _send_command(self, state, commands):
+        """Send the power code when needed and then the codes of the keys.
+
+        ``commands`` are paths into the device file. A key pressed without a
+        change of power state must not send the power code: with the device
+        assumed off, a volume key used to send "off" instead of the volume.
+        """
         async with self._temp_lock:
+            send_power = not commands or state != self._state
 
             if self._power_sensor and self._state != state:
                 self._async_power_sensor_check_schedule(state)
 
             try:
-                if state == STATE_OFF:
+                if not send_power:
+                    pass
+                elif state == STATE_OFF:
                     if "off" in self._commands.keys() and isinstance(
                         self._commands["off"], str
                     ):
@@ -262,44 +267,42 @@ class SmartIRMediaPlayer(MediaPlayerEntity, RestoreEntity):
                                 "on",
                             )
                         else:
-                            # if on code is not present, the on bit can be still set later in the all operation/fan codes"""
+                            # if on code is not present, the on bit can be still set later in the all operation/fan codes
                             _LOGGER.debug("Found 'on' operation mode command.")
                             await self._controller.send(self._commands["on"])
                             await asyncio.sleep(self._delay)
 
-                    for keys in commands:
-                        data = self._commands
-                        for idx in range(len(keys)):
-                            if not (isinstance(data, dict) and keys[idx] in data):
+                for keys in commands:
+                    data = self._commands
+                    for idx in range(len(keys)):
+                        if not (isinstance(data, dict) and keys[idx] in data):
+                            _LOGGER.error(
+                                "Missing device IR code for '%s' command.",
+                                keys[idx],
+                            )
+                            return
+                        elif idx + 1 == len(keys):
+                            if not isinstance(data[keys[idx]], (str, list)):
                                 _LOGGER.error(
                                     "Missing device IR code for '%s' command.",
                                     keys[idx],
                                 )
                                 return
-                            elif idx + 1 == len(keys):
-                                if not isinstance(data[keys[idx]], str):
-                                    _LOGGER.error(
-                                        "Missing device IR code for '%s' command.",
-                                        keys[idx],
-                                    )
-                                    return
-                                else:
-                                    await self._controller.send(data[keys[idx]])
-                                    await asyncio.sleep(self._delay)
-                            elif isinstance(data[keys[idx]], dict):
-                                data = data[keys[idx]]
                             else:
-                                _LOGGER.error(
-                                    "Missing device IR code for '%s' command.",
-                                    keys[idx],
-                                )
-                                return
+                                await self._controller.send(data[keys[idx]])
+                                await asyncio.sleep(self._delay)
+                        elif isinstance(data[keys[idx]], dict):
+                            data = data[keys[idx]]
+                        else:
+                            _LOGGER.error(
+                                "Missing device IR code for '%s' command.",
+                                keys[idx],
+                            )
+                            return
 
                 self._state = state
                 self._on_by_remote = False
                 self.async_write_ha_state()
 
             except Exception as e:
-                _LOGGER.exception(
-                    "Exception raised in the in the _send_command '%s'", e
-                )
+                _LOGGER.exception("Exception raised in _send_command '%s'", e)

@@ -1,14 +1,29 @@
 {
   "manufacturer": "Mitsubishi Heavy",
-  "supportedModels": ["SRK50ZS-S"],
+  "supportedModels": [
+    "SRK50ZS-S",
+    "SRK-2824T"
+  ],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",
   "minTemperature": 18,
   "maxTemperature": 30,
   "precision": 1,
-  "operationModes": ["heat_cool", "cool", "heat", "dry", "fan_only"],
-  "fanModes": ["auto", "ultralow", "low", "mid", "high"],
+  "operationModes": [
+    "heat_cool",
+    "cool",
+    "heat",
+    "dry",
+    "fan_only"
+  ],
+  "fanModes": [
+    "auto",
+    "ultralow",
+    "low",
+    "mid",
+    "high"
+  ],
   "commands": {
     "off": "JgA2AWQzDgwOJg4MDgwOJg4MDiYODA4MDiYOJg4mDgwOJg4MDiYOJg4mDgwODA4MDgwOJg4mDgwOJg4MDiYOJg4MDgwODA4mDgwOJg4MDgwOJg4mDiYODA4MDiYOJg4mDiYOJg4mDiYOJg4MDgwODA4MDgwODA4MDiYODA4MDiYOJg4mDiYOJg4MDiYOJg4MDgwODA4MDiYODA4mDiYOJg4mDiYOJg4MDiYODA4MDgwODA4MDgwOJg4mDiYOJg4mDgwODA4mDgwODA4MDgwODA4mDiYODA4mDiYODA4mDiYODA4MDiYODQ0MDiYODA4MDiYOJg4MDiYOJg4mDiYOJg4mDiYOJg4NDQ0NDA4NDQ0NDQ0MDg0NJg4mDiYOJg4mDicNJg4NDQ0NDQ4MDQ0NDA8MDQ0NJg4ADQUAAA==",
     "heat_cool": {

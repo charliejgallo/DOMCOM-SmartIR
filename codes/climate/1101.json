@@ -17,7 +17,8 @@
     "FTXD25DVMA",
     "FTXS35G2V1B",
     "FTXM71UVMA",
-    "FTM09PV2S"
+    "FTM09PV2S",
+    "FTXM35QVMA"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
@@ -25,7 +26,13 @@
   "minTemperature": 18.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["heat_cool", "dry", "cool", "fan_only", "heat"],
+  "operationModes": [
+    "heat_cool",
+    "dry",
+    "cool",
+    "fan_only",
+    "heat"
+  ],
   "fanModes": [
     "auto",
     "night",

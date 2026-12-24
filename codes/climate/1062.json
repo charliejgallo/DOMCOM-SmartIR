@@ -1,14 +1,28 @@
 {
   "manufacturer": "LG",
-  "supportedModels": ["P12RK"],
+  "supportedModels": [
+    "P12RK",
+    "A06AWV"
+  ],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",
   "minTemperature": 18.0,
   "maxTemperature": 30.0,
   "precision": 1.0,
-  "operationModes": ["cool", "heat", "dry", "heat_cool", "fan_only"],
-  "fanModes": ["auto", "low", "mid", "high"],
+  "operationModes": [
+    "cool",
+    "heat",
+    "dry",
+    "heat_cool",
+    "fan_only"
+  ],
+  "fanModes": [
+    "auto",
+    "low",
+    "mid",
+    "high"
+  ],
   "commands": {
     "off": "JgBAAAABJocTMhIQEhASEBIyExASEBIQEjMSMxIQEhASEBIRERESEBIQEhASEBIQEhASMxIQEjISERIQEhASMRMADQUAAAAAAAAAAA==",
     "cool": {

@@ -1,4 +1,13 @@
-docs/*_codes.json
-docs/*_CODES.md
-__pycache__
+__pycache__/
+.DS_Store
+.pytest_cache/
 
+# Local copies made by tools/sync_upstream.py
+/backups/
+
+# The release workflow packs codes/ inside the component; this is the local
+# copy used for manual installs
+/custom_components/smartir/codes/
+
+# Personal device files
+/custom_components/smartir/custom_codes/
