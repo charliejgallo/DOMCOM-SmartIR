@@ -8,7 +8,7 @@ Requires Home Assistant **2026.11** or newer.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
-<!-- ha-marketplace:exclude-end -->](https://my.home-assistant.io/redirect/hacs_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
 ## What this fork adds
 

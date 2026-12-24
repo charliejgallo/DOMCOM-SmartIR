@@ -8,7 +8,7 @@
 
 ## Device codes JSON file
 
-If you decide to modify or create your own device file you need to do it in the `custom_codes/[climate|fan|media_player|/` directory. Any changes inside `codes` directory will be lost upon SmartIR HACS update!
+If you decide to modify or create your own device file you need to do it in the `custom_codes/[climate|fan|media_player|/` directory. Any changes inside `codes` directory will be lost when the integration is updated!
 
 - If you need to modify existing file from the `codes` directory please copy it into `custom_codes` first.
 - If you need to create new device file please choose free for digit file name (not used by existing json file int the `codes/your_class` directory) and create json file with given name in the `custom_codes/your_class`
