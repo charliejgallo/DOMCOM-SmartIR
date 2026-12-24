@@ -8,7 +8,11 @@ import pytest
 
 pytest.importorskip("homeassistant")
 
-from homeassistant.components.infrared import InfraredEmitterEntity  # noqa: E402
+from homeassistant.components.infrared import (  # noqa: E402
+    InfraredEmitterEntity,
+    InfraredReceivedSignal,
+    InfraredReceiverEntity,
+)
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState  # noqa: E402
 from homeassistant.core import State  # noqa: E402
 from homeassistant.const import EntityCategory  # noqa: E402
@@ -27,7 +31,12 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 
 import code_converter as cc  # noqa: E402
 from conftest import ROOT  # noqa: E402
-from custom_components.smartir import library, trial  # noqa: E402
+from custom_components.smartir import (  # noqa: E402
+    config_flow,
+    library,
+    recognize,
+    trial,
+)
 from custom_components.smartir.yaml_import import async_import_yaml  # noqa: E402
 from test_platforms import call, commands, home  # noqa: E402
 
@@ -50,6 +59,17 @@ class Emitter(InfraredEmitterEntity):
 
     async def async_send_command(self, command):
         self.sent.append(command)
+
+
+class Receiver(InfraredReceiverEntity):
+    """A receiver whose signals are given by the test."""
+
+    _attr_name = "Ear"
+    _attr_unique_id = "ear"
+
+    def receive(self, pulses):
+        timings = [p if i % 2 == 0 else -p for i, p in enumerate(pulses)]
+        self._handle_received_signal(InfraredReceivedSignal(timings=timings))
 
 
 async def add_emitter(hass):
@@ -460,6 +480,15 @@ def test_yaml_devices_move_to_the_interface(tmp_path):
             registry.async_update_entity(
                 old.entity_id, name="Sanyo", area_id=area.id, labels={label}
             )
+            # Another one named as its device, which must not keep the area.
+            two = registry.async_get_or_create(
+                "climate",
+                "smartir",
+                "two",
+                suggested_object_id="two",
+                original_name="Two",
+            )
+            registry.async_update_entity(two.entity_id, area_id=area.id)
             last = {"temperature": 25, "fan_mode": "mid", "hvac_mode": "cool"}
             restore_state.async_get(hass).last_states_by_entity_registry_id[old.id] = (
                 restore_state.StoredState(
@@ -500,6 +529,9 @@ def test_yaml_devices_move_to_the_interface(tmp_path):
             assert new.id == old.id
             assert new.config_entry_id == entries["Sanyo"].entry_id
             assert new.labels == {label}
+            two = registry.async_get(two.entity_id)
+            assert two.area_id is None
+            assert dr.async_get(hass).async_get(two.device_id).area_id == area.id
             assert dr.async_get(hass).async_get(new.device_id).area_id == area.id
             state = hass.states.get("climate.my_own_id")
             assert state.attributes["friendly_name"] == "Sanyo"
@@ -594,6 +626,101 @@ def test_trial(tmp_path):
             assert result["description_placeholders"]["error"] == "out of reach"
 
     asyncio.run(run())
+
+
+def test_recognize_the_remote(tmp_path, monkeypatch):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            emitter, _ = await add_emitter(hass)
+            receiver = Receiver()
+            await hass.data["infrared"].async_add_entities([receiver])
+            flows = hass.config_entries.flow
+
+            async def hear(result, *signals):
+                assert result["type"] == "progress"
+                await asyncio.sleep(0.05)
+                for pulses in signals:
+                    receiver.receive(pulses)
+                task = flows._progress[result["flow_id"]]._capture
+                await task
+                await hass.async_block_till_done()
+                return await flows.async_configure(result["flow_id"])
+
+            data = json.loads((ROOT / "codes/climate/1502.json").read_text())
+            encoding = data["commandsEncoding"]
+            cool = data["commands"]["cool"]["low"]
+
+            def remote(code):
+                # A capture is never exact.
+                pulses = cc.decode_to_pulses(code, encoding)
+                return [int(pulse * 1.04) + 20 for pulse in pulses]
+
+            result = await start(
+                hass,
+                menu("climate"),
+                {"infrared_entity": EMITTER},
+                menu("recognize"),
+            )
+            assert result["step_id"] == "recognize"
+            result = await follow(flows, result, {"receiver": receiver.entity_id})
+            result = await hear(result, [500, 500, 500], remote(cool["24"]))
+            assert result["step_id"] == "recognize_found", result
+            assert result["description_placeholders"]["signals"] == "1"
+            result = await follow(flows, result, menu("recognize_again"))
+            result = await hear(result, remote(cool["19"]))
+            assert result["description_placeholders"]["signals"] == "2"
+
+            # A signal of no file does not lose the codes already found.
+            result = await follow(flows, result, menu("recognize_again"))
+            result = await hear(result, [4000, 2000] + [500, 500, 500, 1500] * 40)
+            assert result["step_id"] == "recognize_unknown"
+            monkeypatch.setattr(config_flow, "CAPTURE_SECONDS", 0.1)
+            result = await follow(flows, result, menu("recognize_again"))
+            result = await hear(result)
+            assert result["step_id"] == "recognize_silent"
+            result = await follow(flows, result, menu("recognize_again"))
+            result = await hear(result, [500, 500, 500])
+            assert result["step_id"] == "recognize_unreadable"
+            assert not emitter.sent
+
+            result = await follow(flows, result, menu("recognize_choose"))
+            (key,) = result["data_schema"].schema
+            options = result["data_schema"].schema[key].config["options"]
+            labels = {o["value"]: o["label"] for o in options}
+            assert labels["1502"].startswith("cool · low · 19 → Sanyo 1502")
+            result = await follow(flows, result, {"device_code": "1502"})
+            assert result["step_id"] == "test"
+            assert result["description_placeholders"]["total"] == str(len(options))
+
+            # Closing the window stops listening.
+            result = await follow(flows, result, menu("code_source"), menu("recognize"))
+            result = await follow(flows, result, {"receiver": receiver.entity_id})
+            task = flows._progress[result["flow_id"]]._capture
+            flows.async_abort(result["flow_id"])
+            await asyncio.sleep(0.05)
+            assert task.cancelled()
+
+    asyncio.run(run())
+
+
+def test_signature():
+    def signal(bits, header=(9000, 4500)):
+        pulses = list(header)
+        for bit in bits:
+            pulses += [560, 1690 if bit == "1" else 560]
+        return [*pulses, 560]
+
+    one, two = "10110010" * 4, "01001101" * 4
+    gap = [40000]
+    assert recognize.signature(signal(one)) == (one,)
+    assert recognize.signature(signal(one) + gap + signal(one)) == (one,)
+    frames = signal(one) + gap + signal(two)
+    assert recognize.signature(frames) == (one, two)
+    assert recognize.signature(frames + gap + frames) == (one, two)
+    # The short signal of a key held down does not count.
+    assert recognize.signature(signal(one) + gap + [9000, 2250, 560]) == (one,)
+    assert recognize.signature([560] * 41) is None
+    assert recognize.signature([]) is None
 
 
 def test_every_file_of_the_library_can_be_tried():

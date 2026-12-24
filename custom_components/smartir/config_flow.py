@@ -9,11 +9,14 @@ import voluptuous as vol
 from homeassistant.components.infrared import (
     DOMAIN as INFRARED_DOMAIN,
     async_get_emitters,
+    async_get_receivers,
+    async_subscribe_receiver,
 )
 from homeassistant.config_entries import ConfigFlow, OptionsFlowWithReload
 from homeassistant.const import CONF_DEVICE_CLASS, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import (
     area_registry as ar,
     config_validation as cv,
@@ -35,7 +38,7 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.translation import async_get_translations
 
-from . import code_converter, library, trial
+from . import code_converter, library, recognize, trial
 from .controller import get_controller, get_controller_schema
 from .controller_const import (
     BROADLINK_CONTROLLER,
@@ -84,7 +87,11 @@ DEVICE_TYPES = [CLIMATE, MEDIA_PLAYER, "fan", "light"]
 CONF_ADVANCED = "advanced"
 CONF_MANUAL = "manual"
 CONF_MANUFACTURER = "manufacturer"
+CONF_RECEIVER = "receiver"
 CONF_SOURCE_NAMES = "source_names"
+
+# How long to wait for the remote; the blasters stop learning by then.
+CAPTURE_SECONDS = 30
 
 # Settings that do not hold an entity.
 OTHER_SETTINGS = (
@@ -193,6 +200,15 @@ class DeviceSteps:
     _controller_type: str
     _manufacturer: str
     _error = ""
+
+    # Recognising the remote: the signals that some device file holds, and the
+    # files that hold most of them.
+    _receiver: str
+    _signals: tuple[recognize.Signature, ...] = ()
+    _matches: tuple[recognize.Match, ...] = ()
+    _capture: asyncio.Task | None = None
+    # The codes to go through in the trial, instead of the manufacturer's.
+    _candidates: tuple[library.DeviceFile, ...] = ()
 
     # --- Transmitter ---------------------------------------------------------
 
@@ -313,9 +329,13 @@ class DeviceSteps:
 
     async def async_step_code_source(self, user_input=None):
         """Choose how to look for the code."""
-        return self.async_show_menu(
-            step_id="code_source", menu_options=["manufacturer", "code"]
-        )
+        self._candidates = ()
+        self._signals = ()
+        self._matches = ()
+        options = ["manufacturer", "code"]
+        if async_get_receivers(self.hass):
+            options.insert(0, "recognize")
+        return self.async_show_menu(step_id="code_source", menu_options=options)
 
     async def _async_library(self) -> list[library.DeviceFile]:
         return await self.hass.async_add_executor_job(
@@ -409,6 +429,176 @@ class DeviceSteps:
         self._values[CONF_DEVICE_CODE] = code
         return None
 
+    # --- Recognising the remote ----------------------------------------------
+
+    async def async_step_recognize(self, user_input=None):
+        """Choose the receiver, unless the emitter has one of its own."""
+        receivers = async_get_receivers(self.hass)
+        if user_input is not None:
+            self._receiver = user_input[CONF_RECEIVER]
+            return await self.async_step_recognize_again()
+        registry = er.async_get(self.hass)
+        emitter = registry.async_get(
+            self._current_controller().get(INFRARED_ENTITY) or ""
+        )
+        if emitter and emitter.device_id:
+            for receiver in receivers:
+                entity = registry.async_get(receiver)
+                if entity and entity.device_id == emitter.device_id:
+                    self._receiver = receiver
+                    return await self.async_step_recognize_again()
+        return self.async_show_form(
+            step_id="recognize",
+            last_step=False,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_RECEIVER): EntitySelector(
+                        EntitySelectorConfig(
+                            domain=INFRARED_DOMAIN, include_entities=receivers
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_recognize_again(self, user_input=None):
+        """Wait for a signal of the remote."""
+        self._capture = self.hass.async_create_task(
+            self._async_capture(), "smartir capture"
+        )
+        return await self.async_step_recognize_listen()
+
+    async def async_step_recognize_listen(self, user_input=None):
+        """Show that it is listening until the signal comes or time runs out."""
+        if not self._capture.done():
+            return self.async_show_progress(
+                step_id="recognize_listen",
+                progress_action="listen",
+                progress_task=self._capture,
+            )
+        return self.async_show_progress_done(next_step_id=self._capture.result())
+
+    async def _async_capture(self) -> str:
+        """Receive a signal and look for it; returns the step to show next."""
+        received = asyncio.Queue()
+        try:
+            unsubscribe = async_subscribe_receiver(
+                self.hass, self._receiver, received.put_nowait
+            )
+        except HomeAssistantError as err:
+            self._error = str(err)
+            return "recognize_failed"
+        outcome = "recognize_silent"
+        bits = None
+        try:
+            async with asyncio.timeout(CAPTURE_SECONDS):
+                await self._async_start_learning()
+                while bits is None:
+                    signal = await received.get()
+                    bits = recognize.signature([abs(t) for t in signal.timings])
+                    outcome = "recognize_unreadable"
+        except TimeoutError:
+            return outcome
+        except HomeAssistantError as err:
+            self._error = str(err)
+            return "recognize_failed"
+        finally:
+            unsubscribe()
+
+        signals = (*(known for known in self._signals if known != bits), bits)
+        found = await self.hass.async_add_executor_job(
+            recognize.search, self._device_type, list(signals)
+        )
+        controller = self._values[CONF_CONTROLLER_DATA][CONTROLLER_TYPE]
+        matches = []
+        for match in found:
+            device_data = await async_load_device(
+                self.hass, self._device_type, int(match.file.code)
+            )
+            if device_data and _can_send(device_data, controller):
+                matches.append(match)
+        if not any(match.commands[-1] is not None for match in matches):
+            return "recognize_unknown"
+        self._signals = signals
+        self._matches = tuple(m for m in matches if m.hits == matches[0].hits)
+        return "recognize_found"
+
+    async def _async_start_learning(self) -> None:
+        """Press the button that makes the receiver listen, if it has one."""
+        registry = er.async_get(self.hass)
+        receiver = registry.async_get(self._receiver)
+        if not receiver or not receiver.device_id:
+            return
+        buttons = [
+            entity.entity_id
+            for entity in er.async_entries_for_device(registry, receiver.device_id)
+            if entity.domain == "button" and "learn" in entity.unique_id.lower()
+        ]
+        if len(buttons) == 1:
+            await self.hass.services.async_call(
+                "button", "press", {"entity_id": buttons[0]}, blocking=True
+            )
+
+    def _show_recognized(self, step_id: str):
+        options = ["recognize_again", "code_source"]
+        if self._matches:
+            options.insert(0, "recognize_choose")
+        return self.async_show_menu(
+            step_id=step_id,
+            menu_options=options,
+            description_placeholders={
+                "count": str(len(self._matches)),
+                "signals": str(len(self._signals)),
+                "error": self._error,
+            },
+        )
+
+    async def async_step_recognize_found(self, user_input=None):
+        """Tell how many codes hold the signals."""
+        return self._show_recognized("recognize_found")
+
+    async def async_step_recognize_unknown(self, user_input=None):
+        """Tell that no code holds the last signal."""
+        return self._show_recognized("recognize_unknown")
+
+    async def async_step_recognize_silent(self, user_input=None):
+        """Tell that nothing was received."""
+        return self._show_recognized("recognize_silent")
+
+    async def async_step_recognize_unreadable(self, user_input=None):
+        """Tell that the signal could not be read."""
+        return self._show_recognized("recognize_unreadable")
+
+    async def async_step_recognize_failed(self, user_input=None):
+        """Tell that the receiver does not work."""
+        return self._show_recognized("recognize_failed")
+
+    async def async_step_recognize_choose(self, user_input=None):
+        """Choose one of the codes that hold the signals."""
+        errors = {}
+        if user_input is not None:
+            if not (error := await self._async_check_code(user_input)):
+                self._candidates = tuple(match.file for match in self._matches)
+                return await self.async_step_test()
+            errors[CONF_DEVICE_CODE] = error
+        options = [
+            SelectOptionDict(
+                value=match.file.code,
+                label=f"{match.commands[-1] or '—'} → "
+                f"{match.file.manufacturer} {match.file.label}",
+            )
+            for match in self._matches
+        ]
+        return self.async_show_form(
+            step_id="recognize_choose",
+            last_step=False,
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_DEVICE_CODE): _dropdown(options)}),
+                user_input or {CONF_DEVICE_CODE: options[0]["value"]},
+            ),
+            errors=errors,
+        )
+
     # --- Trial ---------------------------------------------------------------
 
     async def async_step_test(self, user_input=None):
@@ -438,9 +628,11 @@ class DeviceSteps:
         )
 
     async def _async_siblings(self) -> list[library.DeviceFile]:
-        """Return the codes of the same manufacturer as the current one."""
-        files = await self._async_library()
+        """Return the recognised codes, or those of the same manufacturer."""
         code = str(self._values[CONF_DEVICE_CODE])
+        if any(file.code == code for file in self._candidates):
+            return list(self._candidates)
+        files = await self._async_library()
         manufacturer = next(file.manufacturer for file in files if file.code == code)
         return [file for file in files if file.manufacturer == manufacturer]
 
@@ -495,7 +687,7 @@ class DeviceSteps:
         return await self._async_show_test("test_sent")
 
     async def async_step_test_next(self, user_input=None):
-        """Go on to the next code of the manufacturer that can be sent."""
+        """Go on to the next code that can be sent."""
         siblings = [file.code for file in await self._async_siblings()]
         start = siblings.index(str(self._values[CONF_DEVICE_CODE])) + 1
         controller = self._values[CONF_CONTROLLER_DATA][CONTROLLER_TYPE]

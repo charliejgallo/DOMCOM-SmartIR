@@ -34,11 +34,18 @@ class DeviceFile:
 def read_device(device_type: str, code) -> tuple[Path | None, dict | None]:
     """Return the path and the content of a device file."""
     (BASE / CUSTOM / device_type).mkdir(parents=True, exist_ok=True)
+    if path := find_device(device_type, code):
+        return path, DeviceData.read_file_as_json(str(path))
+    return None, None
+
+
+def find_device(device_type: str, code) -> Path | None:
+    """Return the path of a device file."""
     for folder in FOLDERS:
         path = BASE / folder / device_type / f"{code}.json"
         if path.exists():
-            return path, DeviceData.read_file_as_json(str(path))
-    return None, None
+            return path
+    return None
 
 
 def _read_header(path: Path) -> dict:

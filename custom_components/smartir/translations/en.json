@@ -1,5 +1,8 @@
 {
   "config": {
+    "progress": {
+      "listen": "Point the remote at the receiver, very close to it, and press a key once. It listens for 30 seconds.\n\nWith an air conditioner, set the remote to cool at 24° first and look at its screen: you will be able to check that the code says the same."
+    },
     "step": {
       "user": {
         "title": "What do you want to control?",
@@ -17,7 +20,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -28,7 +31,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -39,7 +42,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -50,8 +53,70 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
+        }
+      },
+      "recognize": {
+        "title": "Recognise the remote",
+        "description": "Choose the device that will receive the signal of your remote.",
+        "data": {
+          "receiver": "Infrared receiver"
+        }
+      },
+      "recognize_listen": {
+        "title": "Recognise the remote"
+      },
+      "recognize_choose": {
+        "title": "Recognised codes",
+        "description": "Each code shows what your signal means in it. Choose one that says the same as the screen of your remote. The first ones cover more settings.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "recognize_found": {
+        "title": "Remote recognised",
+        "description": "Codes that hold your signal: **{count}**. Signals captured so far: {signals}.\n\nIf there are many, capture another one with a different temperature or mode to narrow them down.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unknown": {
+        "title": "No code holds this signal",
+        "description": "The signal arrived well, but it is not in the library. Try another key, temperature or mode, or look for the code by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_silent": {
+        "title": "No signal arrived",
+        "description": "Bring the remote closer to the receiver and try again.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "The signal could not be read",
+        "description": "Try again a little closer or farther. Some remotes use a kind of signal that cannot be recognised; look for them by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_failed": {
+        "title": "The receiver does not respond",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
         }
       },
       "emitter": {
@@ -95,6 +160,7 @@
       "code_source": {
         "title": "How do you want to find the code?",
         "menu_options": {
+          "recognize": "Recognise my remote",
           "manufacturer": "By manufacturer and model",
           "code": "I know the number of the code"
         }
@@ -171,6 +237,9 @@
     }
   },
   "options": {
+    "progress": {
+      "listen": "Point the remote at the receiver, very close to it, and press a key once. It listens for 30 seconds.\n\nWith an air conditioner, set the remote to cool at 24° first and look at its screen: you will be able to check that the code says the same."
+    },
     "step": {
       "init": {
         "title": "What do you want to change?",
@@ -187,7 +256,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -198,7 +267,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -209,7 +278,7 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
         }
       },
@@ -220,8 +289,70 @@
           "test_on": "Turn on",
           "test_off": "Turn off",
           "accept": "Use this code",
-          "test_next": "Go to the next code of the manufacturer",
+          "test_next": "Go to the next code",
           "code_source": "Look for another code"
+        }
+      },
+      "recognize": {
+        "title": "Recognise the remote",
+        "description": "Choose the device that will receive the signal of your remote.",
+        "data": {
+          "receiver": "Infrared receiver"
+        }
+      },
+      "recognize_listen": {
+        "title": "Recognise the remote"
+      },
+      "recognize_choose": {
+        "title": "Recognised codes",
+        "description": "Each code shows what your signal means in it. Choose one that says the same as the screen of your remote. The first ones cover more settings.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "recognize_found": {
+        "title": "Remote recognised",
+        "description": "Codes that hold your signal: **{count}**. Signals captured so far: {signals}.\n\nIf there are many, capture another one with a different temperature or mode to narrow them down.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unknown": {
+        "title": "No code holds this signal",
+        "description": "The signal arrived well, but it is not in the library. Try another key, temperature or mode, or look for the code by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_silent": {
+        "title": "No signal arrived",
+        "description": "Bring the remote closer to the receiver and try again.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "The signal could not be read",
+        "description": "Try again a little closer or farther. Some remotes use a kind of signal that cannot be recognised; look for them by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_failed": {
+        "title": "The receiver does not respond",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
         }
       },
       "emitter": {
@@ -265,6 +396,7 @@
       "code_source": {
         "title": "How do you want to find the code?",
         "menu_options": {
+          "recognize": "Recognise my remote",
           "manufacturer": "By manufacturer and model",
           "code": "I know the number of the code"
         }

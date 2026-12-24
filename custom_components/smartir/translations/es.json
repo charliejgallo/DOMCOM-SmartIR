@@ -1,5 +1,8 @@
 {
   "config": {
+    "progress": {
+      "listen": "Apuntá el control al receptor, bien cerca, y apretá una tecla una sola vez. Escucha durante 30 segundos.\n\nSi es un aire, poné antes el control en frío a 24° y mirá su pantalla: después vas a poder comprobar que el código diga lo mismo."
+    },
     "step": {
       "user": {
         "title": "¿Qué querés controlar?",
@@ -17,7 +20,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -28,7 +31,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -39,7 +42,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -50,8 +53,70 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
+        }
+      },
+      "recognize": {
+        "title": "Reconocer el control",
+        "description": "Elegí el equipo que va a recibir la señal de tu control.",
+        "data": {
+          "receiver": "Receptor infrarrojo"
+        }
+      },
+      "recognize_listen": {
+        "title": "Reconocer el control"
+      },
+      "recognize_choose": {
+        "title": "Códigos reconocidos",
+        "description": "Cada código muestra qué significa tu señal en él. Elegí uno que diga lo mismo que la pantalla de tu control. Los primeros cubren más ajustes.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "recognize_found": {
+        "title": "Control reconocido",
+        "description": "Códigos que tienen tu señal: **{count}**. Señales capturadas hasta ahora: {signals}.\n\nSi son muchos, capturá otra con distinta temperatura o modo para achicar la lista.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unknown": {
+        "title": "Ningún código tiene esta señal",
+        "description": "La señal llegó bien, pero no está en la biblioteca. Probá con otra tecla, temperatura o modo, o buscá el código por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_silent": {
+        "title": "No llegó ninguna señal",
+        "description": "Acercá más el control al receptor y probá de nuevo.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "No se pudo leer la señal",
+        "description": "Probá de nuevo un poco más cerca o más lejos. Algunos controles usan un tipo de señal que no se puede reconocer; buscalos por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_failed": {
+        "title": "El receptor no responde",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
         }
       },
       "emitter": {
@@ -95,6 +160,7 @@
       "code_source": {
         "title": "¿Cómo buscamos el código?",
         "menu_options": {
+          "recognize": "Reconocer mi control remoto",
           "manufacturer": "Por marca y modelo",
           "code": "Ya sé el número de código"
         }
@@ -171,6 +237,9 @@
     }
   },
   "options": {
+    "progress": {
+      "listen": "Apuntá el control al receptor, bien cerca, y apretá una tecla una sola vez. Escucha durante 30 segundos.\n\nSi es un aire, poné antes el control en frío a 24° y mirá su pantalla: después vas a poder comprobar que el código diga lo mismo."
+    },
     "step": {
       "init": {
         "title": "¿Qué querés cambiar?",
@@ -187,7 +256,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -198,7 +267,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -209,7 +278,7 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
         }
       },
@@ -220,8 +289,70 @@
           "test_on": "Encender",
           "test_off": "Apagar",
           "accept": "Usar este código",
-          "test_next": "Pasar al código siguiente de la marca",
+          "test_next": "Pasar al código siguiente",
           "code_source": "Buscar otro código"
+        }
+      },
+      "recognize": {
+        "title": "Reconocer el control",
+        "description": "Elegí el equipo que va a recibir la señal de tu control.",
+        "data": {
+          "receiver": "Receptor infrarrojo"
+        }
+      },
+      "recognize_listen": {
+        "title": "Reconocer el control"
+      },
+      "recognize_choose": {
+        "title": "Códigos reconocidos",
+        "description": "Cada código muestra qué significa tu señal en él. Elegí uno que diga lo mismo que la pantalla de tu control. Los primeros cubren más ajustes.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "recognize_found": {
+        "title": "Control reconocido",
+        "description": "Códigos que tienen tu señal: **{count}**. Señales capturadas hasta ahora: {signals}.\n\nSi son muchos, capturá otra con distinta temperatura o modo para achicar la lista.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unknown": {
+        "title": "Ningún código tiene esta señal",
+        "description": "La señal llegó bien, pero no está en la biblioteca. Probá con otra tecla, temperatura o modo, o buscá el código por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_silent": {
+        "title": "No llegó ninguna señal",
+        "description": "Acercá más el control al receptor y probá de nuevo.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "No se pudo leer la señal",
+        "description": "Probá de nuevo un poco más cerca o más lejos. Algunos controles usan un tipo de señal que no se puede reconocer; buscalos por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_failed": {
+        "title": "El receptor no responde",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
         }
       },
       "emitter": {
@@ -265,6 +396,7 @@
       "code_source": {
         "title": "¿Cómo buscamos el código?",
         "menu_options": {
+          "recognize": "Reconocer mi control remoto",
           "manufacturer": "Por marca y modelo",
           "code": "Ya sé el número de código"
         }

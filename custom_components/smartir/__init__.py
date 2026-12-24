@@ -38,6 +38,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     if is_new:
         _set_area(hass, entry)
+    _drop_entity_area(hass, entry)
 
     @callback
     def renamed(event: Event) -> None:
@@ -80,3 +81,23 @@ def _set_area(hass: HomeAssistant, entry: ConfigEntry) -> None:
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if not device.area_id:
             registry.async_update_device(device.id, area_id=area_id)
+
+
+@callback
+def _drop_entity_area(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Leave the area only in the device.
+
+    An entity that comes from YAML keeps the area it had. Home Assistant asks
+    to repair it when the entity goes by the name of its device.
+    """
+    entities = er.async_get(hass)
+    devices = dr.async_get(hass)
+    for entity in er.async_entries_for_config_entry(entities, entry.entry_id):
+        device = devices.async_get(entity.device_id) if entity.device_id else None
+        if (
+            device
+            and entity.area_id
+            and entity.area_id == device.area_id
+            and entity.name is None
+        ):
+            entities.async_update_entity(entity.entity_id, area_id=None)
