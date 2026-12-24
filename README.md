@@ -1,3 +1,20 @@
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <a href="https://domcom.ar"><img src="docs/brand/banner-smartir.svg" width="100%" alt="DOMCOM SmartIR: any IR code, any transmitter"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/charliejgallo/DOMCOM-SmartIR/releases/latest"><img src="https://img.shields.io/github/v/release/charliejgallo/DOMCOM-SmartIR?style=flat-square&color=385492" alt="Latest release"></a>
+  <a href="https://domcom.ar"><img src="https://img.shields.io/badge/web-domcom.ar-385492?style=flat-square" alt="domcom.ar"></a>
+</p>
+
+<p align="center">
+  <a href="#what-this-fork-adds">What this fork adds</a> ·
+  <a href="#supported-transmitters">Supported transmitters</a> ·
+  <a href="#credits">Credits</a>
+</p>
+<!-- ha-marketplace:exclude-end -->
+
 # DOMCOM-SmartIR
 
 Home Assistant integration that controls **climate**, **media player**, **fan** and **light** devices through infrared transmitters, using one library of device codes with *any* supported transmitter.
@@ -238,3 +255,18 @@ python3 -m pytest tests                      # needs homeassistant and pytest
 - The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
 
 Distributed under the [MIT License](LICENSE), like both previous projects.
+
+---
+
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <a href="https://domcom.ar">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/domcom-logo-dark.svg">
+      <img src="docs/brand/domcom-logo-light.svg" width="180" alt="DOMCOM">
+    </picture>
+  </a>
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+Maintained by [DOMCOM](https://domcom.ar): security, home automation and networks.
