@@ -23,6 +23,7 @@ The following are the code files created by the amazing people in the community.
 | 1033.json | Panasonic | CS-UZ34VKE | Broadlink |
 | 1034.json | Panasonic | CS-MKS7NKU, CS-MKS9NKU, CS-MKS12NKU | Broadlink |
 | 1035.json | Panasonic | CW-HU70ZA (tested; remote ACXA75C20160), CW-HU90ZA, CW-HU120ZA, CW-HU180ZA, CW-HU70AA, CW-HU90AA, CW-HU120AA, CW-HU180AA, CW-HZ70AA, CW-HZ90AA, CW-HZ180AA | Broadlink |
+| 1036.json | Panasonic | CS-E24DKR, CU-E24DKR, A75C2616 (Remote) | Broadlink |
 | 1040.json | Ggeneral Electric | Unknown | Broadlink |
 | 1041.json | Ggeneral Electric | AE1PH09IWF, AE0PH09IWO, AE1PH12IWF, AE0PH12IWO, AE4PH18IWF, AE4PH18IWF, AE5PH18IWO | Broadlink |
 | 1042.json | Ggeneral Electric | ASHA09LCC | Broadlink |
@@ -39,6 +40,7 @@ The following are the code files created by the amazing people in the community.
 | 1068.json | LG | AKB74295303 | Broadlink |
 | 1069.json | LG | AKB74295304 | Broadlink |
 | 1070.json | LG | PC09SQ NSJ | Broadlink |
+| 1071.json | LG | CQ18NA0 | UFOR11 |
 | 1080.json | Hitachi | RAC-50HK1 | Broadlink |
 | 1081.json | Hitachi | RAC-10EH1, RAC-18EH1, RAS-10EH1, RAS-10EH3, RAS-18EH1 | Broadlink |
 | 1082.json | Hitachi | RAS-25YHA, RAS-35YHA | Broadlink |
@@ -50,7 +52,9 @@ The following are the code files created by the amazing people in the community.
 | 1088.json | Hitachi | RAF-25REX, RAF-35REX, RAF-50REX | Broadlink |
 | 1089.json | Hitachi | RAK-35RXE | Broadlink |
 | 1090.json | Hitachi | RAK-50RPE | Broadlink |
+| 1091.json | Hitachi | HSPE2700FCINV, HSPE3200FCINV, HSPE5400FCINV, HSPE6400FCINV | Broadlink |
 | 1092.json | Hitachi | RAS-E14HB | Broadlink |
+| 1093.json | Hitachi | RMC324EAD | Broadlink |
 | 1100.json | Daikin | FTXS25CVMB, FTXS35CVMB, FTXS60BVMB, FVXS25BVMB | Broadlink |
 | 1101.json | Daikin | FTXS20LVMA, FTXS25LVMA, FTXS35LVMA, FTXS46LVMA, FTXS50LVMA, FTXS60LVMA, FTXS71LVMA, FTXS85LVMA, FTXS95LVMA, FVXS50FV1B, FTXL35J2V1B, FTXM25UVMA, FTXM35UVMA, FTXD25DVMA, FTXS35G2V1B, FTXM71UVMA, FTM09PV2S, FTXM35QVMA | Broadlink |
 | 1102.json | Daikin | FTV20AXV14 | Broadlink |
@@ -71,6 +75,7 @@ The following are the code files created by the amazing people in the community.
 | 1117.json | Daikin | DTXF35TVMA, FTX18UVJU, FTX24UVJU | Broadlink |
 | 1118.json | Daikin | ARC452A21, FTXS09LVJU, FTXS12LVJU, FTXS15LVJU, FTXS18LVJU, FTXS24LVJU | Broadlink |
 | 1119.json | Daikin | FTXS60FVMA | Broadlink |
+| 1120.json | Mitsubishi Electric | MSZ-GL25VGD, MSZ-GL35VGD, MSZ-GL42VGD, MSZ-GL50VGD, MSZ-GL60VGD, MSZ-GL71VGD, MSZ-GL80VGD | Broadlink |
 | 1121.json | Mitsubishi Electric | MSZ-GA35VA | Broadlink |
 | 1122.json | Mitsubishi | MSZ-AP50VGKD, MSZ-AP60VGKD | Broadlink |
 | 1123.json | Mitsubishi Electric | SRK25ZSX-SRC25ZSX | Broadlink |
@@ -83,6 +88,7 @@ The following are the code files created by the amazing people in the community.
 | 1130.json | Mitsubishi Electric | MS-SGD18VC | Broadlink |
 | 1131.json | Mitsubishi Electric | PAR-FL32MA | Broadlink |
 | 1132.json | Mitsubishi Electric | MSC-A12YV | Broadlink |
+| 1133.json | Mitsubishi Electric Starmex | MSXY-FN10VE, MSXY-FN07VE, MSXY-FN13VE, MSXY-FN18VE | Broadlink |
 | 1134.json | Mitsubishi Electric | MG-GN18VF, MS-GN18VF, MS-GN13VF | Broadlink |
 | 1135.json | Mitsubishi | MSZ-GE60VAD, MSZ-GE71VAD, MSZ-GE80VAD | Broadlink |
 | 1136.json | Mitsubishi Electric | MSXY-FP10VG, MSXY-FP13VG, MSXY-FP18VG | Broadlink |
@@ -118,8 +124,10 @@ The following are the code files created by the amazing people in the community.
 | 1241.json | Consul | CBV12CBBNA, CBY12DBBNA | Broadlink |
 | 1260.json | Toshiba | RAS-13NKV-E / RAS-13NAV-E, RAS-13NKV-A / RAS-13NAV-A, RAS-16NKV-E / RAS-16NAV-E, RAS-16NKV-A / RAS-16NAV-A, RAS-M10SKV-E | Broadlink |
 | 1261.json |  Toshiba | WH-TA05NE, WH-TA11EJ | Broadlink |
+| 1262.json | Toshiba | RAC-PD0812CRRU, RAC-PD1013CWRU, RAC-PD1213CWRU, RAC-PD1414CWRU | Broadlink |
 | 1263.json | Toshiba | RAS-B07J2KVSG-E, RAS-B10J2KVSG-E, RAS-B13J2KVSG-E, RAS-B10SKVP-E, RAS-B07J2KVG-E | Broadlink |
 | 1264.json | Toshiba | RAS-13SKVR-A | Broadlink |
+| 1265.json | Toshiba | RAS-25SKVP2-ND, RAS-35SKVP2-ND | Broadlink |
 | 1266.json | Toshiba | RAS-M10PKVP-E, RAS-M13PKVP-E, RAS-M16PKVP-E, RAS-M18PKVP-E, RAS-M10PKVP-ND, RAS-M13PKVP-ND, RAS-M16PKVP-ND, RAS-M18PKVP-ND | ZHA |
 | 1280.json | Fujitsu | AR-RBE1E | Broadlink |
 | 1281.json | Fujitsu | Unknown | Broadlink |
@@ -135,9 +143,13 @@ The following are the code files created by the amazing people in the community.
 | 1291.json | Fujitsu | AR-REF1E | Broadlink |
 | 1292.json | Fujitsu | ASYG18LF, AR-RY12 | Broadlink |
 | 1293.json | Fujitsu | ASYG07LM, ASYG09LM, AR-REB1E | Broadlink |
+| 1294.json | Fujitsu | AR-RY4 | Broadlink |
+| 1295.json | Fujitsu | AR-REG1U, ASMG18CMCA | Broadlink |
 | 1296.json | Fujitsu | AR-RY4 | Broadlink |
 | 1297.json | Fujitsu | AR-RY13 | Broadlink |
 | 1298.json | Fujitsu | ASTG18LVCB | Broadlink |
+| 1299.json | Fujitsu | AR-JE4 | Broadlink |
+| 1300.json | Sharp | AY-B22DM | Broadlink |
 | 1301.json | Sharp | AY-X13BE | Broadlink |
 | 1302.json | Sharp | AY-XP30EJ | Broadlink |
 | 1320.json | Haier | Unknown | Broadlink |
@@ -165,8 +177,9 @@ The following are the code files created by the amazing people in the community.
 | 1390.json | Midea | RG52C1/BGE (Remote) | Broadlink |
 | 1391.json | Midea | RG58E3/BGEF | Broadlink |
 | 1392.json | Midea | MPD-12CRN7 | Broadlink |
+| 1393.json | Midea | MPPHB-09CRN7-QB6-N | Broadlink |
 | 1394.json | Midea | RG70C/BGEF (Remote) | Broadlink |
-| 1395.json | Midea | RG57A6/BGEF (Remote) | Broadlink |
+| 1395.json | Midea | RG57A6/BGEF (Remote), MSAB-07HRN8-C (RG10B(B)/BGEF remote) | Broadlink |
 | 1396.json | Midea | MI2-56GDN1 | Broadlink |
 | 1397.json | Midea | RG51G5/CEU1 | Broadlink |
 | 1400.json | Samsung | Unknown | Broadlink |
@@ -175,10 +188,14 @@ The following are the code files created by the amazing people in the community.
 | 1403.json | Samsung | AR**TXHZ*** | Broadlink |
 | 1404.json | Samsung | AR**TSHZ**** | Broadlink |
 | 1405.json | Samsung | AR**TSHQBURN | Broadlink |
+| 1406.json | Samsung | AQV12PWD | Xiaomi |
+| 1407.json | Samsung | AR**NXWS*** | Broadlink |
 | 1408.json | Samsung | AR18HSFSAWKNEU Ver.01 | Broadlink |
 | 1409.json | Samsung | AR12NXFPEWQN | Broadlink |
-| 1410.json | Samsung | RG10A/BGEF (Remote) | Broadlink |
+| 1410.json | Samsung | RG10A/BGEF (Remote), Senville SENA/09HF/IQ | Broadlink |
 | 1411.json | Samsung | ARxxKSF | Broadlink |
+| 1412.json | Samsung | AR18MQFRCWQNTV | Broadlink |
+| 1413.json | Samsung | Unknown | Broadlink |
 | 1420.json | Sintech | KFR-34GW | Broadlink |
 | 1440.json | Akai | Unknown | Broadlink |
 | 1441.json | Akai | TEM-26CHSAAK5, TEM-70CHSAAK5, TEM-26CHSAKA5, TEM-35CHSAKA, TEM-50CHSAKA, TEM-35CHSABH, TEM-35CHSF | Broadlink |
@@ -192,8 +209,10 @@ The following are the code files created by the amazing people in the community.
 | 1521.json | Hisense | Unknown | Broadlink |
 | 1522.json | Hisense | DGR11R2, DC35YD01G, DG11L1-12 | Broadlink |
 | 1523.json | Hisense | RCH-RZY1-0 | Broadlink |
+| 1524.json | Hisense | DG11J1-99 | Broadlink |
 | 1540.json | Whirlpool | SPIS412L | Broadlink |
 | 1542.json | Whirlpool | SPIS412L | Broadlink |
+| 1543.json | Whirlpool | ISH-35XC3 (KK34A-1) | Broadlink |
 | 1560.json | Tadiran | WIND 3P | Broadlink |
 | 1580.json | Chigo | Unknown | Broadlink |
 | 1581.json | Chigo | ZH/TY-01 | Broadlink |
@@ -235,9 +254,11 @@ The following are the code files created by the amazing people in the community.
 | 1704.json | Electrolux | EPI12LEIWI | Broadlink |
 | 1705.json | Electrolux | EXP34U338W / YK-H/531E | ZHA |
 | 1706.json | Electrolux | EXP35U538CW | Broadlink |
+| 1720.json | Erisson | EC-S07T2 | Broadlink |
 | 1740.json | Kelvinator | KSV25HRG | Broadlink |
 | 1741.json | Kelvinator | KSV26CRC, KSV26HRC, KSV35CRC, KSV35HRC, KSV53HRC, KSV62HRC, KSV70CRC, KCV70HRC, KSV80HRC | Broadlink |
 | 1760.json | Daitsu | DS12U-RV | Broadlink |
+| 1761.json | Daitsu | DS-9KIDT | Broadlink |
 | 1762.json | Daitsu | ASD9KI-DT | Broadlink |
 | 1763.json | Daitsu | DOS12KIDB | Broadlink |
 | 1764.json | Daitsu | DS-12KIDC(WD) | Broadlink |
@@ -249,6 +270,7 @@ The following are the code files created by the amazing people in the community.
 | 1820.json | Riello | WSI XN, RAR-3U4 | Broadlink |
 | 1832.json | Midea | Dreo DR-HAC001, Midea U-Shaped AC, MVP-30-HP-230-25, MVP-36-HP-230-25, EZPRO-24-HP-23016, EZPRO-12-HP-11516, Midea RG10F2(D2)/BGEFU1 (remote), Midea RG10B(B)/BGEF (remote), Midea/Dreo RG10B(K1)/BGEFU1 (remote) | Broadlink |
 | 1840.json | Hualing | KFR-45GW/JNV, KFR-45G/JNV | Broadlink |
+| 1850.json | Dahatsu | DMH-18 | ZHA |
 | 1860.json | Simbio | Unknown | Broadlink |
 | 1880.json | Saunier Duval | 1 | Broadlink |
 | 1881.json | Hermann Saunier Duval | Genia Fan | Broadlink |
@@ -261,6 +283,7 @@ The following are the code files created by the amazing people in the community.
 | 1942.json | Electra | Electra Classic | Broadlink |
 | 1943.json | Electra | Unknown | Broadlink |
 | 1944.json | Electra | Electra Platinum Plus Inverter | Broadlink |
+| 1945.json | Electra | Electra | Broadlink |
 | 1946.json | Electra | RC-3 | Broadlink |
 | 1947.json | Electra | Electra | Broadlink |
 | 1948.json | Electra | Classic 10 | Broadlink |
@@ -297,10 +320,12 @@ The following are the code files created by the amazing people in the community.
 | 2301.json | Zanussi | ZACS/I-07 HPF/A17/N1 | Broadlink |
 | 2320.json | Whynter | ARC-08WB, ARC-10WB, ARC-126MD, ARC-126MDB, ARC-148MS | Broadlink |
 | 2321.json | Whynter | ARC-12S, ARC-12SD, ARC-122DS, ARC-14S, ARC-141BG, ARC-143MX, ARC-101CW | Broadlink |
+| 2322.json | Whynter | ARC-14S | Broadlink |
 | 2340.json | Vortex | VOR-12C3/407 | Broadlink |
 | 2360.json | Flouu | Unknown | Broadlink |
 | 2380.json | BAXI | Unknow | Broadlink |
 | 2400.json | Yamatsu | YAM-12KDA, AUS-07C53R013L24 | Broadlink |
+| 2420.json | VS | Unknown | Broadlink |
 | 2440.json | Vaillant | ClimaVair VAI 8-025 | Broadlink |
 | 2460.json | FanWorld | FW6-3000 | Broadlink |
 | 2480.json | Rotenso | Ukura, Maze (remote) | Broadlink |
@@ -350,12 +375,17 @@ The following are the code files created by the amazing people in the community.
 | 3140.json | Argo | Ulisse13 | Broadlink |
 | 3160.json | AquaThermal | LM AURI-12 | Broadlink |
 | 3180.json | Devanti | WAC-05C-WH | Broadlink |
+| 3200.json | Friedrich | CP12G10B | Broadlink |
 | 3220.json | Mundoclima | MUPR-09-H9A, MUPR-12-H9A, MUPR-18-H9A, MUPR-24-H9A, MUPR-09-H5A, MUPR-12-H5A, MUPR-18-H5A, MUPR-24-H5A | Broadlink |
 | 3240.json | Casper | SC-09FS32 | Broadlink |
 | 3241.json | Casper | GC-09IS35 | Broadlink |
+| 3260.json | ChangHong | KFR-35GW/DHR(W1-H)+2 | Xiaomi |
+| 3280.json | Sigma | SGS32H13NE | Broadlink |
 | 3300.json | PARKAIR | DI-A | Broadlink |
 | 3320.json | Chunlan | KFR-25GW/VW (CH-9) | Broadlink |
+| 3340.json | Wide | WDS12ECO | Broadlink |
 | 3360.json | Kaden | KS09, KS12, KS18, KS24, KS28 | Broadlink |
+| 3380.json | Zephir | DualSplit | Broadlink |
 | 3400.json | Black + Decker | 810900349A, BPACT14WT | Broadlink |
 | 3420.json | FlinQ | FQC8151 | Broadlink |
 | 3440.json | Winia | WRW07CSW, WRW11CSW | Broadlink |
@@ -370,13 +400,18 @@ The following are the code files created by the amazing people in the community.
 | 3620.json | ECA | ECA | Broadlink |
 | 3640.json | Olimpia Splendid | Unico (LCD remote, 11-byte IR protocol) | Broadlink |
 | 3641.json | Olimpia Splendid | Unico Master (short 71-bit IR protocol) | Broadlink |
+| 3660.json | Teco | Teco AC | Broadlink |
+| 3680.json | Kaysun | RG10B(D)/BGEF (Remote) | Broadlink |
+| 3700.json | Fedders | FSF12TC1W | Broadlink |
 | 4060.json | LG | G09LH | Xiaomi |
 | 4100.json | Daikin | FTXS25CVMB, FTXS35CVMB, FTXS60BVMB, FVXS25BVMB | Xiaomi |
+| 4124.json | Mitsubishi Electric | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP20VG, MSZ-AP25VGD | Xiaomi |
 | 4129.json | Mitsubishi Electric | DXK18Z1-S | Xiaomi |
 | 4180.json | Gree | Unknown | Xiaomi |
 | 4181.json | Gree | YB1FA | Xiaomi |
 | 4285.json | Fujitsu | AR-RCE1E | Xiaomi |
 | 4380.json | Midea | MCD-24HRN1-Q1 | Xiaomi |
+| 4381.json | Midea | RG70C1/BGEF | Xiaomi |
 | 4580.json | Chigo | Unknown | Xiaomi |
 | 4581.json | Chigo | ZH/LW-03 | Xiaomi |
 | 4800.json | TechnoLux | KFR-25GW/F | Xiaomi |
@@ -390,6 +425,7 @@ The following are the code files created by the amazing people in the community.
 | 5127.json | Daikin | ATXB50CV1B, GS02 (Remote) | Broadlink |
 | 5140.json | Mitsubishi Electric | MSC-A12WV | Broadlink |
 | 5520.json | Hisense | AS-07UR4SYDD815G | LOOKin |
+| 6666.json | Vaillant | ClimaVair VAI 8-035 | ESPHome |
 | 6667.json | Fujitsu | AR-REG1U, ASMG18CMCA | Broadlink |
 | 6668.json | Mitsubishi Electric | Remote SG15H | Broadlink |
 | 6686.json | Mitsubishi Heavy | SRK20ZSA-W, SRK25ZSA-W, SRK35ZSA-W, SRK50ZSA-W, SRK35ZS-W | UFOR11 |
@@ -401,11 +437,14 @@ The following are the code files created by the amazing people in the community.
 | 7124.json | Mitsubishi | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP20VG, MSZ-AP25VGD | ESPHome |
 | 7260.json | Toshiba | RAS-18NKV-E / RAS-18NAV-E | ESPHome |
 | 7285.json | Fujitsu | AR-RCE1E | ESPHome |
+| 7286.json | Fujitsu | AR-DB1 | ESPHome |
+| 7290.json | FUJITSU | AR-JE8 | ESPHome |
 | 7300.json | SHARP | AH-AP9GMY | ESPHome |
 | 7386.json | Midea | KFR-32GW | ESPHome |
 | 7401.json | Yamato | M-HW12 | ESPHome |
 | 7523.json | Hisense | DGR11R2 | ESPHome |
 | 7740.json | Kelvinator | KSV25HWH | ESPHome |
+| 7741.json | Family | 12WIFI | Broadlink |
 | 8200.json | Mitsubishi Electric | MSZ-HR25VF, MSZ-HR35VF | Broadlink |
 | 8201.json | Mitsubishi Electric | MSY-GE13VA, MSY-GE15VA, MSY-GE15VE | Broadlink |
 | 8202.json | Haier | HSU12Xc7-W, 2XC7-G | Broadlink |
@@ -413,5 +452,20 @@ The following are the code files created by the amazing people in the community.
 | 8204.json | Electrolux | EXP34U338HW | Broadlink |
 | 8205.json | Cooper & Hunter | CH-S07XN7T, CH-S09XN7T, CH-S12XN7T, CH-S18XN7T, CH-S24XN7T, CH-S30XN7T, YAP1F | Broadlink |
 | 8206.json | Silvercrest | SMK 7000 B2 | Broadlink |
+| 8207.json | Electrolux | YAR1FB1 | ZHA |
+| 8208.json | Fujitsu General | AR-AB10 | Broadlink |
+| 8209.json | Mitsubishi Electric | MSZ-AP25VDG2, MSZ-AP25VDKG2, MSZ-AP35VDG2, MSZ-AP35VDKG2, MSZ-AP42VDG2, MSZ-AP42VDKG2, MSZ-AP50VDG2, MSZ-AP50VDKG2 | Broadlink |
+| 8210.json | Mitsubishi Electric | MSZ-FH Remote SG15C | Broadlink |
+| 8211.json | Midea | RG10B(D1)/BGEFU1 (Remote) | Broadlink |
+| 8212.json | Beko | BPEU 120 | Broadlink |
+| 8213.json | DeLonghi | PAC EM93 Silent | Broadlink |
+| 8214.json | Mitsubishi Electric | MSZ-GA25VA, MSZ-GA35VA | Broadlink |
+| 8215.json | Fujitsu | Unknown | Broadlink |
+| 8216.json | Fujitsu | AR-REW1E | Broadlink |
 | 8700.json | Kolin | KAG-145RSINV | ESPHome |
+| 8701.json | Trane | MAMHWUN18A1N0AA | Broadlink |
 | 8720.json | Viomi | KF-26GW/Y4PF5-A5 | ESPHome |
+| 9021.json | Galletti | WI12H, AYWI12H | Broadlink |
+| 9028.json | Daikin | FTV28PV1L9, FTV28PV1L9-3WM-G1 | Broadlink |
+| 9180.json | Fujitsu | ASTG18KMTC, ASTG22KMTC, ASTG24KMTC | Broadlink |
+| 9260.json | Toshiba | RAS-13NKV-E / RAS-13NAV-E, RAS-13NKV-A / RAS-13NAV-A, RAS-16NKV-E / RAS-16NAV-E, RAS-16NKV-A / RAS-16NAV-A, RAS-M10SKV-E | UFOR11 |
