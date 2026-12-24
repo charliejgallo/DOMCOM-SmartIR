@@ -37,6 +37,12 @@ _BROADLINK_FROM_US = 269.0 / 8192.0
 # First byte of an infrared packet; 0xB2/0xD7 and others are radio frequency.
 _BROADLINK_IR_HEADER = b"\x26"
 
+# Pronto gives the carrier period in units of this many microseconds.
+_PRONTO_UNIT = 0.241246
+
+# The stored formats other than Pronto do not record the carrier.
+DEFAULT_CARRIER = 38000
+
 
 # --- base64 ------------------------------------------------------------------
 
@@ -172,7 +178,7 @@ def _pronto_to_pulses(code: str) -> list:
     if len(words) != 4 + 2 * (words[2] + words[3]):
         raise ValueError("Pronto length does not match its preamble")
     # Carrier period in microseconds.
-    period = words[1] * 0.241246
+    period = words[1] * _PRONTO_UNIT
     return [int(round(word * period)) for word in words[4:]]
 
 
@@ -180,7 +186,7 @@ def _pulses_to_pronto(pulses: list) -> str:
     # Learned-code format, sent once, on the usual 38 kHz carrier (0x006D).
     # The stored formats other than Pronto do not record the carrier.
     carrier = 0x6D
-    period = carrier * 0.241246
+    period = carrier * _PRONTO_UNIT
     words = [min(max(int(round(p / period)), 1), 0xFFFF) for p in pulses]
     if len(words) % 2:
         words.append(0xFFFF)  # Pronto needs mark/space pairs: close with a gap
@@ -270,6 +276,14 @@ def decode_to_pulses(command, encoding: str) -> list:
     if encoding not in _DECODERS:
         raise ValueError("Unsupported source encoding '%s'" % encoding)
     return _DECODERS[encoding](command)
+
+
+def carrier_frequency(command, encoding: str) -> int:
+    """Return the carrier of a stored command, in hertz."""
+    if effective_encoding(command, encoding) != ENC_PRONTO:
+        return DEFAULT_CARRIER
+    period = int(re.split(r"[\s,]+", command.strip())[1], 16) * _PRONTO_UNIT
+    return round(1_000_000 / period)
 
 
 def encode_from_pulses(pulses: list, encoding: str):

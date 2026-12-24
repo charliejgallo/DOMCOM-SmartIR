@@ -85,3 +85,8 @@ def test_labels_of_the_library():
                 assert found == cc.ENC_TUYA, path
             elif controller in ("Xiaomi", "MQTT"):
                 assert found == cc.ENC_RAW, path
+
+
+def test_carrier_is_kept():
+    assert cc.carrier_frequency("0000 0073 0001 0000 0010 0010", cc.ENC_PRONTO) == 36045
+    assert cc.carrier_frequency(json.dumps(SIGNAL), cc.ENC_RAW) == 38000

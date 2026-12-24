@@ -1,0 +1,519 @@
+{
+  "config": {
+    "progress": {
+      "listen": "Point the remote at the receiver, very close to it, and press a key once. It listens for 30 seconds.\n\nWith an air conditioner, set the remote to cool at 24° first and look at its screen: you will be able to check that the code says the same."
+    },
+    "step": {
+      "user": {
+        "title": "What do you want to control?",
+        "menu_options": {
+          "climate": "Air conditioner",
+          "media_player": "TV or audio",
+          "fan": "Fan",
+          "light": "Light"
+        }
+      },
+      "test": {
+        "title": "Try it before saving",
+        "description": "Point the emitter at the equipment and send a signal.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_sent": {
+        "title": "Try it before saving",
+        "description": "**Signal sent.** Did the equipment respond?\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_missing": {
+        "title": "Try it before saving",
+        "description": "This device file has no signal for that. Try the other one.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_failed": {
+        "title": "Try it before saving",
+        "description": "**The signal could not be sent:** {error}\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "recognize": {
+        "title": "Recognise the remote",
+        "description": "Choose the device that will receive the signal of your remote.",
+        "data": {
+          "receiver": "Infrared receiver"
+        }
+      },
+      "recognize_listen": {
+        "title": "Recognise the remote"
+      },
+      "recognize_choose": {
+        "title": "Recognised codes",
+        "description": "Each code shows what your signal means in it. Choose one that says the same as the screen of your remote. The first ones cover more settings.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "recognize_found": {
+        "title": "Remote recognised",
+        "description": "Codes that hold your signal: **{count}**. Signals captured so far: {signals}.\n\nIf there are many, capture another one with a different temperature or mode to narrow them down.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unknown": {
+        "title": "No code holds this signal",
+        "description": "The signal arrived well, but it is not in the library. Try another key, temperature or mode, or look for the code by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_silent": {
+        "title": "No signal arrived",
+        "description": "Bring the remote closer to the receiver and try again.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "The signal could not be read",
+        "description": "Try again a little closer or farther. Some remotes use a kind of signal that cannot be recognised; look for them by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_failed": {
+        "title": "The receiver does not respond",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "emitter": {
+        "title": "Where is the signal sent from?",
+        "description": "These are the infrared emitters Home Assistant already knows.",
+        "data": {
+          "infrared_entity": "Infrared emitter",
+          "manual": "My transmitter is not in the list"
+        },
+        "data_description": {
+          "infrared_entity": "The device that points at the equipment.",
+          "manual": "Configure it by hand instead, as in YAML."
+        }
+      },
+      "controller": {
+        "title": "Transmitter",
+        "data": {
+          "controller_type": "Type"
+        }
+      },
+      "controller_data": {
+        "title": "{controller} transmitter",
+        "data": {
+          "remote_entity": "Remote entity",
+          "num_repeats": "Repeats",
+          "delay_secs": "Delay between repeats",
+          "mqtt_topic": "MQTT topic",
+          "remote_host": "IP address",
+          "esphome_service": "ESPHome action",
+          "zha_ieee": "IEEE address",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Cluster type",
+          "zha_command": "Command",
+          "zha_command_type": "Command type"
+        },
+        "data_description": {
+          "mqtt_topic": "For example: zigbee2mqtt/MyBlaster/set"
+        }
+      },
+      "code_source": {
+        "title": "How do you want to find the code?",
+        "menu_options": {
+          "recognize": "Recognise my remote",
+          "manufacturer": "By manufacturer and model",
+          "code": "I know the number of the code"
+        }
+      },
+      "manufacturer": {
+        "title": "Manufacturer",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "If your model is not listed, try the codes one by one: many models share the same remote.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "code": {
+        "title": "Number of the code",
+        "data": {
+          "device_code": "Code"
+        },
+        "data_description": {
+          "device_code": "From the library or your own, saved in custom_codes."
+        }
+      },
+      "details": {
+        "title": "Last details",
+        "data": {
+          "name": "Name",
+          "temperature_sensor": "Temperature sensor",
+          "humidity_sensor": "Humidity sensor",
+          "power_sensor": "Power sensor",
+          "device_class": "Kind of device"
+        },
+        "data_description": {
+          "temperature_sensor": "The sensors are optional. The suggested ones belong to the emitter or to its area.",
+          "power_sensor": "Optional. Tells when the equipment is turned on or off with its own remote."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "modes": "Modes to show",
+              "min_temp": "Minimum temperature",
+              "max_temp": "Maximum temperature",
+              "delay": "Delay between signals",
+              "power_sensor_delay": "Delay of the power check",
+              "power_sensor_restore_state": "Keep the settings after using the remote",
+              "source_names": "Source names"
+            },
+            "data_description": {
+              "modes": "Remove the ones your equipment does not have.",
+              "delay": "Raise it if the equipment misses some of them.",
+              "power_sensor_delay": "How long to wait before checking the power sensor.",
+              "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
+              "source_names": "New name of each source; an empty one hides it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Choose an emitter, or mark that it is not in the list",
+      "invalid_controller": "Some value is not valid for this transmitter",
+      "manufacturer_required": "Choose a manufacturer from the list",
+      "code_not_a_number": "Enter only the number",
+      "code_not_found": "There is no device file with that number",
+      "code_invalid": "The device file has errors; the log says which",
+      "code_incompatible": "This code cannot be sent by the chosen transmitter",
+      "invalid_source_names": "Write each source name as \"old: new\"",
+      "modes_required": "Leave at least one mode",
+      "invalid_temperatures": "The minimum temperature must be lower than the maximum",
+      "name_required": "Enter a name"
+    },
+    "abort": {
+      "already_configured": "This device is already set up",
+      "invalid_code": "The device file is missing or has errors",
+      "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
+    }
+  },
+  "options": {
+    "progress": {
+      "listen": "Point the remote at the receiver, very close to it, and press a key once. It listens for 30 seconds.\n\nWith an air conditioner, set the remote to cool at 24° first and look at its screen: you will be able to check that the code says the same."
+    },
+    "step": {
+      "init": {
+        "title": "What do you want to change?",
+        "menu_options": {
+          "settings": "Sensors and settings",
+          "code_source": "Code",
+          "emitter": "Emitter"
+        }
+      },
+      "test": {
+        "title": "Try it before saving",
+        "description": "Point the emitter at the equipment and send a signal.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_sent": {
+        "title": "Try it before saving",
+        "description": "**Signal sent.** Did the equipment respond?\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_missing": {
+        "title": "Try it before saving",
+        "description": "This device file has no signal for that. Try the other one.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "test_failed": {
+        "title": "Try it before saving",
+        "description": "**The signal could not be sent:** {error}\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
+        "menu_options": {
+          "test_on": "Turn on",
+          "test_off": "Turn off",
+          "accept": "Use this code",
+          "test_next": "Go to the next code",
+          "code_source": "Look for another code"
+        }
+      },
+      "recognize": {
+        "title": "Recognise the remote",
+        "description": "Choose the device that will receive the signal of your remote.",
+        "data": {
+          "receiver": "Infrared receiver"
+        }
+      },
+      "recognize_listen": {
+        "title": "Recognise the remote"
+      },
+      "recognize_choose": {
+        "title": "Recognised codes",
+        "description": "Each code shows what your signal means in it. Choose one that says the same as the screen of your remote. The first ones cover more settings.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "recognize_found": {
+        "title": "Remote recognised",
+        "description": "Codes that hold your signal: **{count}**. Signals captured so far: {signals}.\n\nIf there are many, capture another one with a different temperature or mode to narrow them down.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unknown": {
+        "title": "No code holds this signal",
+        "description": "The signal arrived well, but it is not in the library. Try another key, temperature or mode, or look for the code by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_silent": {
+        "title": "No signal arrived",
+        "description": "Bring the remote closer to the receiver and try again.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "The signal could not be read",
+        "description": "Try again a little closer or farther. Some remotes use a kind of signal that cannot be recognised; look for them by manufacturer.",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "recognize_failed": {
+        "title": "The receiver does not respond",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "See the codes",
+          "recognize_again": "Capture another signal",
+          "code_source": "Look for it another way"
+        }
+      },
+      "emitter": {
+        "title": "Where is the signal sent from?",
+        "description": "These are the infrared emitters Home Assistant already knows.",
+        "data": {
+          "infrared_entity": "Infrared emitter",
+          "manual": "My transmitter is not in the list"
+        },
+        "data_description": {
+          "infrared_entity": "The device that points at the equipment.",
+          "manual": "Configure it by hand instead, as in YAML."
+        }
+      },
+      "controller": {
+        "title": "Transmitter",
+        "data": {
+          "controller_type": "Type"
+        }
+      },
+      "controller_data": {
+        "title": "{controller} transmitter",
+        "data": {
+          "remote_entity": "Remote entity",
+          "num_repeats": "Repeats",
+          "delay_secs": "Delay between repeats",
+          "mqtt_topic": "MQTT topic",
+          "remote_host": "IP address",
+          "esphome_service": "ESPHome action",
+          "zha_ieee": "IEEE address",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Cluster type",
+          "zha_command": "Command",
+          "zha_command_type": "Command type"
+        },
+        "data_description": {
+          "mqtt_topic": "For example: zigbee2mqtt/MyBlaster/set"
+        }
+      },
+      "code_source": {
+        "title": "How do you want to find the code?",
+        "menu_options": {
+          "recognize": "Recognise my remote",
+          "manufacturer": "By manufacturer and model",
+          "code": "I know the number of the code"
+        }
+      },
+      "manufacturer": {
+        "title": "Manufacturer",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "If your model is not listed, try the codes one by one: many models share the same remote.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "code": {
+        "title": "Number of the code",
+        "data": {
+          "device_code": "Code"
+        },
+        "data_description": {
+          "device_code": "From the library or your own, saved in custom_codes."
+        }
+      },
+      "settings": {
+        "title": "Sensors and settings",
+        "data": {
+          "temperature_sensor": "Temperature sensor",
+          "humidity_sensor": "Humidity sensor",
+          "power_sensor": "Power sensor",
+          "device_class": "Kind of device"
+        },
+        "data_description": {
+          "temperature_sensor": "The sensors are optional. The suggested ones belong to the emitter or to its area.",
+          "power_sensor": "Optional. Tells when the equipment is turned on or off with its own remote."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "modes": "Modes to show",
+              "min_temp": "Minimum temperature",
+              "max_temp": "Maximum temperature",
+              "delay": "Delay between signals",
+              "power_sensor_delay": "Delay of the power check",
+              "power_sensor_restore_state": "Keep the settings after using the remote",
+              "source_names": "Source names"
+            },
+            "data_description": {
+              "modes": "Remove the ones your equipment does not have.",
+              "delay": "Raise it if the equipment misses some of them.",
+              "power_sensor_delay": "How long to wait before checking the power sensor.",
+              "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
+              "source_names": "New name of each source; an empty one hides it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Choose an emitter, or mark that it is not in the list",
+      "invalid_controller": "Some value is not valid for this transmitter",
+      "manufacturer_required": "Choose a manufacturer from the list",
+      "code_not_a_number": "Enter only the number",
+      "code_not_found": "There is no device file with that number",
+      "code_invalid": "The device file has errors; the log says which",
+      "code_incompatible": "This code cannot be sent by the chosen transmitter",
+      "invalid_source_names": "Write each source name as \"old: new\"",
+      "modes_required": "Leave at least one mode",
+      "invalid_temperatures": "The minimum temperature must be lower than the maximum"
+    },
+    "abort": {
+      "already_configured": "This device is already set up",
+      "invalid_code": "The device file is missing or has errors",
+      "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
+    }
+  },
+  "selector": {
+    "hvac_mode": {
+      "options": {
+        "cool": "Cool",
+        "heat": "Heat",
+        "dry": "Dry",
+        "fan_only": "Fan only",
+        "auto": "Auto",
+        "heat_cool": "Heat/cool"
+      }
+    },
+    "media_player_class": {
+      "options": {
+        "tv": "TV",
+        "speaker": "Speaker",
+        "receiver": "Receiver"
+      }
+    }
+  },
+  "issues": {
+    "yaml_imported": {
+      "title": "SmartIR devices can be removed from YAML",
+      "description": "These devices are now set up from the interface, with the same names, identifiers and settings:\n\n{devices}\n\nWhat YAML says about them is no longer used. Remove their `platform: smartir` blocks from your configuration files and restart Home Assistant."
+    },
+    "yaml_without_id": {
+      "title": "SmartIR devices without an identifier in YAML",
+      "description": "These devices have no `unique_id`, so they keep working from YAML and cannot be edited from the interface:\n\n{devices}\n\nAdd a different `unique_id` to each one and restart Home Assistant to move them."
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "The device file {code}.json is missing or has errors"
+    }
+  }
+}

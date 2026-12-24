@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.0.0-beta.1 (2026-12-24)
+
+Experimental: used with air conditioners and Tuya blasters in Zigbee2MQTT, and
+not yet tested on real TVs, fans, lights or other emitters. Make a backup before updating.
+
+- Devices are added, edited and removed from the Home Assistant interface,
+  without editing YAML or restarting. The codes can be searched by manufacturer
+  and tried, one after another, before saving. If there is an infrared receiver,
+  the remote itself can be recognised.
+- The modes and the temperatures shown for an air conditioner can be limited, for
+  codes that offer more than the equipment has, such as heating.
+- Devices set up in YAML move to the interface on their own, with their names,
+  identifiers and settings; a repair notice tells when their YAML can go. The
+  ones without a `unique_id` keep working from YAML.
+- Codes can be sent through any infrared emitter entity of Home Assistant
+  (`controller_type: Infrared` in YAML).
+- The temperature and humidity sensors of the room are suggested.
+- Devices added from the interface keep working when their emitter or their
+  sensors are renamed.
+
 ## 2.0.2 (2026-12-24)
 
 - Icon of the integration.

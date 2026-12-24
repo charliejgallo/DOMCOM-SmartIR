@@ -1,0 +1,519 @@
+{
+  "config": {
+    "progress": {
+      "listen": "Apuntá el control al receptor, bien cerca, y apretá una tecla una sola vez. Escucha durante 30 segundos.\n\nSi es un aire, poné antes el control en frío a 24° y mirá su pantalla: después vas a poder comprobar que el código diga lo mismo."
+    },
+    "step": {
+      "user": {
+        "title": "¿Qué querés controlar?",
+        "menu_options": {
+          "climate": "Aire acondicionado",
+          "media_player": "TV o audio",
+          "fan": "Ventilador",
+          "light": "Luz"
+        }
+      },
+      "test": {
+        "title": "Probalo antes de guardar",
+        "description": "Apuntá el emisor al equipo y mandá una señal.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_sent": {
+        "title": "Probalo antes de guardar",
+        "description": "**Señal enviada.** ¿Respondió el equipo?\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_missing": {
+        "title": "Probalo antes de guardar",
+        "description": "Este código no tiene esa señal. Probá con la otra.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_failed": {
+        "title": "Probalo antes de guardar",
+        "description": "**No se pudo mandar la señal:** {error}\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "recognize": {
+        "title": "Reconocer el control",
+        "description": "Elegí el equipo que va a recibir la señal de tu control.",
+        "data": {
+          "receiver": "Receptor infrarrojo"
+        }
+      },
+      "recognize_listen": {
+        "title": "Reconocer el control"
+      },
+      "recognize_choose": {
+        "title": "Códigos reconocidos",
+        "description": "Cada código muestra qué significa tu señal en él. Elegí uno que diga lo mismo que la pantalla de tu control. Los primeros cubren más ajustes.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "recognize_found": {
+        "title": "Control reconocido",
+        "description": "Códigos que tienen tu señal: **{count}**. Señales capturadas hasta ahora: {signals}.\n\nSi son muchos, capturá otra con distinta temperatura o modo para achicar la lista.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unknown": {
+        "title": "Ningún código tiene esta señal",
+        "description": "La señal llegó bien, pero no está en la biblioteca. Probá con otra tecla, temperatura o modo, o buscá el código por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_silent": {
+        "title": "No llegó ninguna señal",
+        "description": "Acercá más el control al receptor y probá de nuevo.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "No se pudo leer la señal",
+        "description": "Probá de nuevo un poco más cerca o más lejos. Algunos controles usan un tipo de señal que no se puede reconocer; buscalos por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_failed": {
+        "title": "El receptor no responde",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "emitter": {
+        "title": "¿Desde dónde se manda la señal?",
+        "description": "Estos son los emisores infrarrojos que Home Assistant ya conoce.",
+        "data": {
+          "infrared_entity": "Emisor infrarrojo",
+          "manual": "Mi emisor no está en la lista"
+        },
+        "data_description": {
+          "infrared_entity": "El que apunta al equipo.",
+          "manual": "Configurarlo a mano, como en YAML."
+        }
+      },
+      "controller": {
+        "title": "Emisor",
+        "data": {
+          "controller_type": "Tipo"
+        }
+      },
+      "controller_data": {
+        "title": "Emisor {controller}",
+        "data": {
+          "remote_entity": "Entidad de control remoto",
+          "num_repeats": "Repeticiones",
+          "delay_secs": "Pausa entre repeticiones",
+          "mqtt_topic": "Topic MQTT",
+          "remote_host": "Dirección IP",
+          "esphome_service": "Acción de ESPHome",
+          "zha_ieee": "Dirección IEEE",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Tipo de cluster",
+          "zha_command": "Comando",
+          "zha_command_type": "Tipo de comando"
+        },
+        "data_description": {
+          "mqtt_topic": "Por ejemplo: zigbee2mqtt/MiEmisor/set"
+        }
+      },
+      "code_source": {
+        "title": "¿Cómo buscamos el código?",
+        "menu_options": {
+          "recognize": "Reconocer mi control remoto",
+          "manufacturer": "Por marca y modelo",
+          "code": "Ya sé el número de código"
+        }
+      },
+      "manufacturer": {
+        "title": "Marca",
+        "data": {
+          "manufacturer": "Marca"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "Si tu modelo no aparece, probá los códigos uno por uno: muchos modelos usan el mismo control.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "code": {
+        "title": "Número de código",
+        "data": {
+          "device_code": "Código"
+        },
+        "data_description": {
+          "device_code": "De la biblioteca o propio, guardado en custom_codes."
+        }
+      },
+      "details": {
+        "title": "Últimos datos",
+        "data": {
+          "name": "Nombre",
+          "temperature_sensor": "Sensor de temperatura",
+          "humidity_sensor": "Sensor de humedad",
+          "power_sensor": "Sensor de encendido",
+          "device_class": "Tipo de equipo"
+        },
+        "data_description": {
+          "temperature_sensor": "Los sensores son opcionales. Los sugeridos son los del emisor o los de su área.",
+          "power_sensor": "Opcional. Avisa si el equipo se prende o se apaga con su control."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Configuración avanzada",
+            "data": {
+              "modes": "Modos que se muestran",
+              "min_temp": "Temperatura mínima",
+              "max_temp": "Temperatura máxima",
+              "delay": "Pausa entre señales",
+              "power_sensor_delay": "Espera para verificar el encendido",
+              "power_sensor_restore_state": "Conservar los ajustes al usar el control",
+              "source_names": "Nombres de las fuentes"
+            },
+            "data_description": {
+              "modes": "Sacá los que tu equipo no tiene.",
+              "delay": "Subila si el equipo pierde alguna.",
+              "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
+              "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
+              "source_names": "Nombre nuevo de cada fuente; vacío la oculta."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Elegí un emisor o marcá que no está en la lista",
+      "invalid_controller": "Algún dato no es válido para este emisor",
+      "manufacturer_required": "Elegí una marca de la lista",
+      "code_not_a_number": "Escribí solo el número",
+      "code_not_found": "No hay ningún archivo con ese número",
+      "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
+      "code_incompatible": "El emisor elegido no puede mandar este código",
+      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\"",
+      "modes_required": "Dejá al menos un modo",
+      "invalid_temperatures": "La temperatura mínima tiene que ser menor que la máxima",
+      "name_required": "Escribí un nombre"
+    },
+    "abort": {
+      "already_configured": "Este equipo ya está configurado",
+      "invalid_code": "El archivo del código no existe o tiene errores",
+      "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
+    }
+  },
+  "options": {
+    "progress": {
+      "listen": "Apuntá el control al receptor, bien cerca, y apretá una tecla una sola vez. Escucha durante 30 segundos.\n\nSi es un aire, poné antes el control en frío a 24° y mirá su pantalla: después vas a poder comprobar que el código diga lo mismo."
+    },
+    "step": {
+      "init": {
+        "title": "¿Qué querés cambiar?",
+        "menu_options": {
+          "settings": "Sensores y ajustes",
+          "code_source": "Código",
+          "emitter": "Emisor"
+        }
+      },
+      "test": {
+        "title": "Probalo antes de guardar",
+        "description": "Apuntá el emisor al equipo y mandá una señal.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_sent": {
+        "title": "Probalo antes de guardar",
+        "description": "**Señal enviada.** ¿Respondió el equipo?\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_missing": {
+        "title": "Probalo antes de guardar",
+        "description": "Este código no tiene esa señal. Probá con la otra.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "test_failed": {
+        "title": "Probalo antes de guardar",
+        "description": "**No se pudo mandar la señal:** {error}\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
+        "menu_options": {
+          "test_on": "Encender",
+          "test_off": "Apagar",
+          "accept": "Usar este código",
+          "test_next": "Pasar al código siguiente",
+          "code_source": "Buscar otro código"
+        }
+      },
+      "recognize": {
+        "title": "Reconocer el control",
+        "description": "Elegí el equipo que va a recibir la señal de tu control.",
+        "data": {
+          "receiver": "Receptor infrarrojo"
+        }
+      },
+      "recognize_listen": {
+        "title": "Reconocer el control"
+      },
+      "recognize_choose": {
+        "title": "Códigos reconocidos",
+        "description": "Cada código muestra qué significa tu señal en él. Elegí uno que diga lo mismo que la pantalla de tu control. Los primeros cubren más ajustes.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "recognize_found": {
+        "title": "Control reconocido",
+        "description": "Códigos que tienen tu señal: **{count}**. Señales capturadas hasta ahora: {signals}.\n\nSi son muchos, capturá otra con distinta temperatura o modo para achicar la lista.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unknown": {
+        "title": "Ningún código tiene esta señal",
+        "description": "La señal llegó bien, pero no está en la biblioteca. Probá con otra tecla, temperatura o modo, o buscá el código por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_silent": {
+        "title": "No llegó ninguna señal",
+        "description": "Acercá más el control al receptor y probá de nuevo.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_unreadable": {
+        "title": "No se pudo leer la señal",
+        "description": "Probá de nuevo un poco más cerca o más lejos. Algunos controles usan un tipo de señal que no se puede reconocer; buscalos por marca.",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "recognize_failed": {
+        "title": "El receptor no responde",
+        "description": "{error}",
+        "menu_options": {
+          "recognize_choose": "Ver los códigos",
+          "recognize_again": "Capturar otra señal",
+          "code_source": "Buscarlo de otra forma"
+        }
+      },
+      "emitter": {
+        "title": "¿Desde dónde se manda la señal?",
+        "description": "Estos son los emisores infrarrojos que Home Assistant ya conoce.",
+        "data": {
+          "infrared_entity": "Emisor infrarrojo",
+          "manual": "Mi emisor no está en la lista"
+        },
+        "data_description": {
+          "infrared_entity": "El que apunta al equipo.",
+          "manual": "Configurarlo a mano, como en YAML."
+        }
+      },
+      "controller": {
+        "title": "Emisor",
+        "data": {
+          "controller_type": "Tipo"
+        }
+      },
+      "controller_data": {
+        "title": "Emisor {controller}",
+        "data": {
+          "remote_entity": "Entidad de control remoto",
+          "num_repeats": "Repeticiones",
+          "delay_secs": "Pausa entre repeticiones",
+          "mqtt_topic": "Topic MQTT",
+          "remote_host": "Dirección IP",
+          "esphome_service": "Acción de ESPHome",
+          "zha_ieee": "Dirección IEEE",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Tipo de cluster",
+          "zha_command": "Comando",
+          "zha_command_type": "Tipo de comando"
+        },
+        "data_description": {
+          "mqtt_topic": "Por ejemplo: zigbee2mqtt/MiEmisor/set"
+        }
+      },
+      "code_source": {
+        "title": "¿Cómo buscamos el código?",
+        "menu_options": {
+          "recognize": "Reconocer mi control remoto",
+          "manufacturer": "Por marca y modelo",
+          "code": "Ya sé el número de código"
+        }
+      },
+      "manufacturer": {
+        "title": "Marca",
+        "data": {
+          "manufacturer": "Marca"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "Si tu modelo no aparece, probá los códigos uno por uno: muchos modelos usan el mismo control.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "code": {
+        "title": "Número de código",
+        "data": {
+          "device_code": "Código"
+        },
+        "data_description": {
+          "device_code": "De la biblioteca o propio, guardado en custom_codes."
+        }
+      },
+      "settings": {
+        "title": "Sensores y ajustes",
+        "data": {
+          "temperature_sensor": "Sensor de temperatura",
+          "humidity_sensor": "Sensor de humedad",
+          "power_sensor": "Sensor de encendido",
+          "device_class": "Tipo de equipo"
+        },
+        "data_description": {
+          "temperature_sensor": "Los sensores son opcionales. Los sugeridos son los del emisor o los de su área.",
+          "power_sensor": "Opcional. Avisa si el equipo se prende o se apaga con su control."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Configuración avanzada",
+            "data": {
+              "modes": "Modos que se muestran",
+              "min_temp": "Temperatura mínima",
+              "max_temp": "Temperatura máxima",
+              "delay": "Pausa entre señales",
+              "power_sensor_delay": "Espera para verificar el encendido",
+              "power_sensor_restore_state": "Conservar los ajustes al usar el control",
+              "source_names": "Nombres de las fuentes"
+            },
+            "data_description": {
+              "modes": "Sacá los que tu equipo no tiene.",
+              "delay": "Subila si el equipo pierde alguna.",
+              "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
+              "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
+              "source_names": "Nombre nuevo de cada fuente; vacío la oculta."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Elegí un emisor o marcá que no está en la lista",
+      "invalid_controller": "Algún dato no es válido para este emisor",
+      "manufacturer_required": "Elegí una marca de la lista",
+      "code_not_a_number": "Escribí solo el número",
+      "code_not_found": "No hay ningún archivo con ese número",
+      "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
+      "code_incompatible": "El emisor elegido no puede mandar este código",
+      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\"",
+      "modes_required": "Dejá al menos un modo",
+      "invalid_temperatures": "La temperatura mínima tiene que ser menor que la máxima"
+    },
+    "abort": {
+      "already_configured": "Este equipo ya está configurado",
+      "invalid_code": "El archivo del código no existe o tiene errores",
+      "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
+    }
+  },
+  "selector": {
+    "hvac_mode": {
+      "options": {
+        "cool": "Frío",
+        "heat": "Calor",
+        "dry": "Deshumidificar",
+        "fan_only": "Solo ventilador",
+        "auto": "Automático",
+        "heat_cool": "Frío/calor"
+      }
+    },
+    "media_player_class": {
+      "options": {
+        "tv": "TV",
+        "speaker": "Parlante",
+        "receiver": "Receptor"
+      }
+    }
+  },
+  "issues": {
+    "yaml_imported": {
+      "title": "Ya podés sacar equipos de SmartIR del YAML",
+      "description": "Estos equipos ahora se manejan desde la interfaz, con los mismos nombres, identificadores y ajustes:\n\n{devices}\n\nLo que diga el YAML sobre ellos ya no se usa. Borrá sus bloques `platform: smartir` de los archivos de configuración y reiniciá Home Assistant."
+    },
+    "yaml_without_id": {
+      "title": "Equipos de SmartIR sin identificador en el YAML",
+      "description": "Estos equipos no tienen `unique_id`, así que siguen funcionando desde el YAML y no se pueden editar desde la interfaz:\n\n{devices}\n\nAgregale a cada uno un `unique_id` distinto y reiniciá Home Assistant para pasarlos."
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "El archivo {code}.json no existe o tiene errores"
+    }
+  }
+}

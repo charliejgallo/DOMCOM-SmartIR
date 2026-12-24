@@ -1,5 +1,7 @@
 # SmartIR Light
 
+> The easiest way to add lights is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
+
 Find your device's brand code [here](LIGHT_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/light` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
@@ -31,6 +33,19 @@ light:
       delay_secs: 0.5
       num_repeats: 1
     power_sensor: binary_sensor.bedroom_light_power
+```
+
+### Example (using any infrared emitter of Home Assistant)
+
+```yaml
+light:
+  - platform: smartir
+    name: Bedroom light
+    unique_id: bedroom_light
+    device_code: 1000
+    controller_data:
+      controller_type: Infrared
+      infrared_entity: infrared.bedroom_blaster
 ```
 
 ## Example (using xiaomi controller)

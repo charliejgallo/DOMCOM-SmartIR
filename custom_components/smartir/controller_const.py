@@ -15,6 +15,8 @@ LOOKIN_CONTROLLER = "LOOKin"
 ESPHOME_CONTROLLER = "ESPHome"
 ZHA_CONTROLLER = "ZHA"
 UFOR11_CONTROLLER = "UFOR11"
+# Any infrared emitter entity of Home Assistant; it takes the bare timings.
+INFRARED_CONTROLLER = "Infrared"
 
 # Native wire format each controller transmits in. The source code stored in a
 # device file (its `commandsEncoding`) is converted to this before sending, so
@@ -27,6 +29,7 @@ CONTROLLER_NATIVE_ENCODING = {
     ESPHOME_CONTROLLER: ENC_RAW,
     ZHA_CONTROLLER: ENC_TUYA,
     UFOR11_CONTROLLER: ENC_TUYA,
+    INFRARED_CONTROLLER: ENC_RAW,
 }
 
 # With universal conversion every controller accepts every known source
@@ -37,6 +40,7 @@ CONTROLLER_SUPPORT = {
 
 CONTROLLER_CONF = {
     "CONTROLLER_TYPE": "controller_type",
+    "INFRARED_ENTITY": "infrared_entity",
     "REMOTE_ENTITY": "remote_entity",
     "NUM_REPEATS": "num_repeats",
     "DELAY_SECS": "delay_secs",

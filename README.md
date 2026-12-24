@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="#what-this-fork-adds">What this fork adds</a> ·
+  <a href="#guide-to-version-30">Guide to 3.0</a> ·
   <a href="#supported-transmitters">Supported transmitters</a> ·
   <a href="#credits">Credits</a>
 </p>
@@ -23,22 +24,179 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 
 Requires Home Assistant **2026.11** or newer.
 
+> [!WARNING]
+> **Version 3.0, set up from the interface, is experimental.** It has been used with air conditioners and Tuya blasters in Zigbee2MQTT; TVs, fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
+>
+> It is published as a pre-release, so the Marketplace installs 2.0.2, configured in YAML, unless you [ask for the pre-release](#installing-the-pre-release).
+
 <!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
 ## What this fork adds
 
+- **Set up from the interface.** Devices are added, changed and removed in *Settings > Devices & services*, without YAML or restarts. You can try a code before saving it.
+- **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
+- **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
 - **More devices.** The library joins the files of both previous projects: 508 device files (411 climate, 61 media player, 27 fan, 9 light).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files, and bring new devices from the original project.
 
+## Guide to version 3.0
+
+- [Before you start](#before-you-start)
+- [Adding a device](#adding-a-device)
+- [Recognising the remote](#recognising-the-remote)
+- [Trying the code](#trying-the-code)
+- [Name, sensors and advanced settings](#name-sensors-and-advanced-settings)
+- [Modes and temperatures](#modes-and-temperatures)
+- [Changing or removing a device](#changing-or-removing-a-device)
+- [Moving from YAML](#moving-from-yaml)
+- [When something does not work](#when-something-does-not-work)
+
+### Before you start
+
+Version 3.0 has to be [installed as a pre-release](#installing-the-pre-release).
+
+You need something that sends infrared, already working in Home Assistant and pointing at the equipment. The easiest are the ones that appear as an [infrared emitter](https://www.home-assistant.io/integrations/infrared/), such as a Tuya blaster in Zigbee2MQTT. The [others](#supported-transmitters) are set up by hand in the same screens.
+
+Put the emitter in its area (*Living room*, for example): the name and the sensors of the new device are suggested from it.
+
+### Adding a device
+
+[![Open your Home Assistant and start setting up DOMCOM-SmartIR](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=smartir)
+
+Or go to *Settings > Devices & services > Add integration* and choose **DOMCOM-SmartIR**.
+
+**1. Choose what you want to control.** Each device is added separately.
+
+<img src="docs/images/interface-type.png" width="410" alt="What do you want to control: air conditioner, TV or audio, fan, light">
+
+**2. Choose the emitter.** The list has every infrared emitter Home Assistant knows. If yours is missing, turn on *My transmitter is not in the list* and fill in its settings, the same ones YAML uses.
+
+<img src="docs/images/interface-emitter.png" width="410" alt="Choosing the infrared emitter of the living room">
+
+**3. Choose how to find the code.** The code is the number of the file that holds the signals of your equipment.
+
+<img src="docs/images/interface-source.png" width="410" alt="How do you want to find the code: recognise my remote, by manufacturer and model, by number">
+
+- **Recognise my remote** compares a signal of your remote with the whole library. It only appears if Home Assistant has an infrared receiver. See [below](#recognising-the-remote).
+- **By manufacturer and model** lets you type part of the name to find the brand, and then lists its codes. If your model is not there, try the others of the brand: many models share a remote.
+- **I know the number of the code** is for a number you already have, also one of [your own files](#device-codes).
+
+<img src="docs/images/interface-manufacturer.png" width="410" alt="Searching for a manufacturer by typing part of its name">
+
+**4. Try it** and, when it works, give it a name. Both steps are explained below.
+
+<img src="docs/images/interface-result.png" width="410" alt="The finished air conditioner: 24 degrees, cooling, with the temperature and humidity of the room">
+
+### Recognising the remote
+
+If the emitter you chose has a receiver too, that is the one it uses. Otherwise it asks which one. The remote does not have to be near the equipment: you can take it to any receiver, by choosing the emitter of that device.
+
+1. Set the remote to a state you can recognise, for example *cool* at 24°.
+2. Choose **Recognise my remote**. If the receiver has a button to learn codes, it is pressed for you.
+3. Bring the remote close to the receiver and press a key once, within 30 seconds. An air conditioner remote sends its whole state with any key, so the fan key is a good one: it leaves the mode and the temperature as they were.
+
+<p>
+  <img src="docs/images/interface-listening.png" width="410" alt="Waiting for a signal of the remote">
+  <img src="docs/images/interface-found.png" width="410" alt="Remote recognised: three codes hold the signal">
+</p>
+
+4. Choose **See the codes**. Each one shows what your signal means in it. Pick one that says the same as the screen of your remote; the ones that cover more settings go first.
+
+<img src="docs/images/interface-codes.png" width="640" alt="Three recognised codes, each with the mode, fan speed and temperature of the signal">
+
+**Why there are several.** Many brands use the same protocol, so one signal can be in dozens of files: a Midea appears in about 40, also of other brands. To choose among them:
+
+- **Capture another signal** with a different mode, fan speed or temperature. Only the codes that hold most of your signals stay in the list.
+- Compare the fan speeds. The same signal may be *low* in one file and *level 2* in another.
+- Try them one after another. *Go to the next code* moves only through the recognised ones.
+
+Some remotes, mostly of TVs and fans, use a kind of signal that cannot be recognised. Look for those by manufacturer.
+
+### Trying the code
+
+Nothing is saved yet. The screen says which code it is and what *Turn on* is going to send.
+
+<img src="docs/images/interface-sent.png" width="410" alt="Signal sent: turn on, turn off, use this code, go to the next code">
+
+- **Turn on** and **Turn off** send the real signal at that moment.
+- **Go to the next code** when the equipment does not respond.
+- **Use this code** when it does, or to skip the trial.
+
+Turning on and off is not the whole test, because several codes may share those signals. After saving, try the modes and the fan speeds; you can change the code later without losing the device.
+
+### Name, sensors and advanced settings
+
+For an air conditioner, the temperature and humidity sensors are suggested when it is clear which ones belong to the emitter or to its area. You can choose others or leave them empty.
+
+<img src="docs/images/interface-details.png" width="410" alt="Name, temperature sensor, humidity sensor and power sensor">
+
+| Setting | What it is for |
+| ------- | -------------- |
+| Temperature sensor, humidity sensor | Shown as the current temperature and humidity of the air conditioner |
+| Power sensor | Infrared has no answer: with a sensor of the consumption, for example, Home Assistant knows when the equipment was turned on or off with its own remote |
+| Modes to show, minimum and maximum temperature | [Limit what an air conditioner offers](#modes-and-temperatures) |
+| Delay between signals | Raise it if the equipment misses some of them |
+| Delay of the power check | How long to wait before looking at the power sensor |
+| Keep the settings after using the remote | Whether to show the last known settings when it was turned on with the remote |
+| Source names | For TVs and audio: a new name for each source, or an empty one to hide it |
+
+### Modes and temperatures
+
+A code often has more than your equipment, such as heating in a unit that only cools. Open *Advanced settings* to remove modes and to change the lowest and highest temperature Home Assistant shows.
+
+<img src="docs/images/interface-advanced.png" width="410" alt="Advanced settings with the heat mode removed">
+
+This does not change the code: mark the mode again and it comes back.
+
+### Changing or removing a device
+
+In *Settings > Devices & services > DOMCOM-SmartIR*, the gear of each device changes its sensors and settings, its code or its emitter. Changes apply at once, without restarting. To remove it, use its three-dot menu.
+
+<img src="docs/images/interface-devices.png" width="640" alt="Devices of DOMCOM-SmartIR, each with its gear">
+
+<img src="docs/images/interface-change.png" width="410" alt="What do you want to change: sensors and settings, code, emitter">
+
+You can rename the emitter or the sensors: the device keeps working.
+
+### Moving from YAML
+
+Devices set up in YAML move to the interface on their own the first time you start version 3.0. They keep their name, entity, area, history and settings, so your dashboards and automations do not change.
+
+<img src="docs/images/interface-repair.png" width="410" alt="Notice: SmartIR devices can be removed from YAML">
+
+1. A notice in *Settings > Repairs* lists the devices that moved. What YAML says about them is no longer used.
+2. Use them for some days. To be able to go back to 2.0.2, keep your YAML until you are sure.
+3. Remove their `platform: smartir` blocks and restart Home Assistant. The notice goes away.
+
+- A device needs a `unique_id` to move. Without one it keeps working from YAML, and another notice says so. Add a different one to each device and restart.
+- A Tuya blaster set up with `UFOR11` starts using its infrared emitter, when there is no doubt about which one it is. If not, it keeps its topic.
+
+You can still write devices in YAML; the variables are described for [climate](docs/CLIMATE.md), [media player](docs/MEDIA_PLAYER.md), [fan](docs/FAN.md) and [light](docs/LIGHT.md). Those with a `unique_id` move as well.
+
+### When something does not work
+
+| What happens | What to do |
+| ------------ | ---------- |
+| *Recognise my remote* does not appear | Home Assistant has no infrared receiver. Search by manufacturer, or use the [IR code finder](#ir-code-finder) |
+| *No signal arrived* | Bring the remote closer, a few centimetres away, and press the key after the circle appears |
+| *No code holds this signal* | Try another mode or temperature. If none is found, [make a file](#air-conditioner-file-generator) for your air conditioner |
+| *The signal could not be read* | Try from a little farther. If it repeats, the remote uses a signal that cannot be recognised |
+| The signal is sent but the equipment does not respond | Check that the emitter points at it, and go to the next code |
+| *This code cannot be sent by the chosen transmitter* | It is a radio code or an own format of another device. Choose another code |
+| It turns on, but some mode or speed is wrong | Change the code, or remove that mode in *Advanced settings* |
+
+If it still fails, [open an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues) with the version, the emitter, the code, what you expected and what happened, and the [debug log](#debug-logging).
+
 ## Supported transmitters
 
 | `controller_type` | Device | Sent as |
 | ----------------- | ------ | ------- |
+| `Infrared` | Any [infrared emitter](https://www.home-assistant.io/integrations/infrared/) entity of Home Assistant | Raw |
 | `Broadlink` | [Broadlink](https://www.home-assistant.io/integrations/broadlink/) remotes | Base64 |
 | `UFOR11` | Tuya ZS06 / Moes UFO-R11 through [Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/UFO-R11.html) | Tuya |
 | `ZHA` | Tuya IR blasters through [ZHA](https://www.home-assistant.io/integrations/zha/) (may need a quirk) | Tuya |
@@ -47,7 +205,7 @@ Requires Home Assistant **2026.11** or newer.
 | `Xiaomi` | [Xiaomi IR Remote](https://www.home-assistant.io/integrations/remote.xiaomi_miio/) | Pronto |
 | `LOOKin` | [LOOK.in Remote](http://look-in.club/devices/remote) | Pronto |
 
-The transmitter is chosen only by `controller_type` in your configuration; the `supportedController` of the device file does not matter.
+The `supportedController` of the device file does not matter: the transmitter is the one you choose. In the interface, the emitters of the first row are the ones listed, and the others are set up by hand. In YAML it is the `controller_type`:
 
 ```yaml
 climate:
@@ -57,8 +215,8 @@ climate:
     device_code: 1832 # a file with Broadlink codes
     temperature_sensor: sensor.living_room_temperature
     controller_data:
-      controller_type: UFOR11 # sent by a Tuya blaster
-      mqtt_topic: zigbee2mqtt/living_room_blaster/set
+      controller_type: Infrared # sent by any emitter
+      infrared_entity: infrared.living_room_blaster
 ```
 
 ### Limits of the conversion
@@ -84,9 +242,20 @@ Since Home Assistant 2026.11, HACS is built in as the [Marketplace](https://www.
 
 1. Press the button. As this repository is not in the catalog, Home Assistant offers to add it as a custom repository. This needs an administrator and a GitHub account connected to the Marketplace.
 2. Install it and restart Home Assistant.
-3. Add your devices to `configuration.yaml`, as described in [Platform setup instructions](#platform-setup-instructions). This integration is configured in YAML, so it does not appear under *Add integration*.
+3. Add your devices: [from the interface](#adding-a-device) with version 3.0, or in YAML with 2.0.2.
 
-Without the button: in the Marketplace, choose *Add from link* and paste `https://github.com/charliejgallo/DOMCOM-SmartIR`.
+#### Installing the pre-release
+
+Version 3.0 is not offered until you ask for it:
+
+1. Install DOMCOM-SmartIR as above.
+2. In *Settings > Devices & services > Marketplace*, open the device *DOMCOM-SmartIR*.
+3. Enable its **Pre-release** entity, which comes disabled, and turn on the switch.
+4. Install the update that appears in *Settings > Updates* and restart Home Assistant.
+
+#### Without the button
+
+In the Marketplace, choose *Add from link* and paste `https://github.com/charliejgallo/DOMCOM-SmartIR`.
 
 New versions appear under *Settings > Updates*. Updating keeps your `custom_codes`.
 
@@ -137,18 +306,15 @@ Download `smartir.zip` from the latest release and unpack it in `custom_componen
 
 The files in `codes` are replaced on every update. Put your own in `custom_codes/<climate|fan|media_player|light>/<number>.json`: that directory is kept, and it is read first, so it can also replace a file of the library. The format is described in [Codes syntax](docs/CODES_SYNTAX.md).
 
-## Platform setup instructions
+## Debug logging
 
-Click on the links below for instructions on how to configure each platform.
+In *Settings > Devices & services > DOMCOM-SmartIR*, choose *Enable debug logging* in the three-dot menu, reproduce the problem and disable it: Home Assistant downloads the log. Look through it before sharing it.
 
-- [Climate platform](docs/CLIMATE.md)
-- [Media Player platform](docs/MEDIA_PLAYER.md)
-- [Fan platform](docs/FAN.md)
-- [Light platform](docs/LIGHT.md)
+For devices in YAML, add this to `configuration.yaml`:
 
-## Debug logging ##
-In case of any issues, especially if you are going to open the issue, enable debug logging first and reproduce your isse.
-```
+```yaml
+logger:
+  logs:
     custom_components.smartir.climate: debug
     custom_components.smartir.fan: debug
     custom_components.smartir.media_player: debug
@@ -161,7 +327,7 @@ The `tools` directory helps you find, create and convert device files. You need 
 
 | I want to... | Tool |
 | ------------ | ---- |
-| know which device file matches my remote | [IR code finder](#ir-code-finder) |
+| know which device file matches my remote, without a receiver in Home Assistant | [IR code finder](#ir-code-finder) |
 | make a file for an air conditioner that is not in the library | [Air conditioner file generator](#air-conditioner-file-generator) |
 | rewrite a file in the format of another transmitter | [Device file converter](#device-file-converter) |
 | bring new devices from the original SmartIR | [Upstream sync](#upstream-sync) |
@@ -182,7 +348,7 @@ Paste a captured code and it looks for the same signal in the whole library, wha
 
 1. Set the remote to a known state, for example *cool, 24 °C, low fan*, and capture it.
 2. Paste the code and press **Search**. The format is detected on its own; searching all classes takes some seconds, less if you choose one.
-3. Prefer a file whose **Command** matches the state you captured. The file number is your `device_code`; click the row to see all its models.
+3. Prefer a file whose **Command** matches the state you captured. The file number is the code of your device; click the row to see all its models.
 4. Repeat with another state before deciding. Several files can share one signal and differ in the rest.
 
 **Hits** is how many commands of that file resemble your code. With no results, lower **Min. similarity**: the protocol may still be the same. `tools/ir_code_finder.py` is the same tool in a desktop window (needs Tk).
@@ -201,7 +367,7 @@ An air conditioner remote sends its complete state every time, so a file needs o
 2. Press **Make the capture plan** and capture the states it lists.
 3. Fill in the verification captures too. They are not used to learn, only to check the result.
 4. Press **Verify and generate JSON** and download the file.
-5. Save it as `custom_codes/climate/<number>.json` and use that number as `device_code`.
+5. Save it as `custom_codes/climate/<number>.json` and use that number when adding the device.
 
 ![Result of the generator with the verification passed](docs/images/ac-generator-result.png)
 
@@ -231,7 +397,7 @@ For maintainers. It compares the original project with this library, validates e
 
 ## Coming from another SmartIR
 
-From litinoveweedle/SmartIR the configuration and the device files are the same.
+From litinoveweedle/SmartIR the configuration and the device files are the same, and your devices [move to the interface](#moving-from-yaml).
 
 From the original smartHomeHub/SmartIR:
 
@@ -244,7 +410,7 @@ From the original smartHomeHub/SmartIR:
 ```bash
 python3 test_device_data.py codes/*/*.json   # validate the device files
 cp -R codes custom_components/smartir/       # the component reads its codes from there (ignored by git)
-python3 -m pytest tests                      # needs homeassistant and pytest
+python3 -m pytest tests                      # needs homeassistant, infrared-protocols and pytest
 ```
 
 ## Credits

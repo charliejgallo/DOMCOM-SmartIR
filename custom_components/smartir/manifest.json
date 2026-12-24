@@ -3,11 +3,13 @@
   "name": "DOMCOM-SmartIR",
   "categories": ["climate.heat_pumps_air_conditioning", "climate.fans_ventilation", "media_entertainment"],
   "codeowners": ["@charliejgallo"],
+  "config_flow": true,
   "connectivity": ["infrared"],
-  "dependencies": [],
+  "dependencies": ["infrared"],
   "documentation": "https://github.com/charliejgallo/DOMCOM-SmartIR",
+  "integration_type": "device",
   "iot_class": "assumed_state",
   "issue_tracker": "https://github.com/charliejgallo/DOMCOM-SmartIR/issues",
   "requirements": [],
-  "version": "2.0.2"
+  "version": "3.0.0-beta.1"
 }
