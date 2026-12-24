@@ -39,6 +39,12 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.translation import async_get_translations
 
 from . import code_converter, library, recognize, trial
+from .climate import (
+    CONF_HIDDEN_MODES,
+    CONF_MAX_TEMP,
+    CONF_MIN_TEMP,
+    temperature_limits,
+)
 from .controller import get_controller, get_controller_schema
 from .controller_const import (
     BROADLINK_CONTROLLER,
@@ -88,6 +94,7 @@ CONF_ADVANCED = "advanced"
 CONF_MANUAL = "manual"
 CONF_MANUFACTURER = "manufacturer"
 CONF_RECEIVER = "receiver"
+CONF_MODES = "modes"
 CONF_SOURCE_NAMES = "source_names"
 
 # How long to wait for the remote; the blasters stop learning by then.
@@ -706,7 +713,73 @@ class DeviceSteps:
 
     # --- Other settings ------------------------------------------------------
 
-    def _settings_fields(self) -> dict:
+    async def _async_climate_fields(self) -> dict:
+        """Return the fields that narrow down what an air conditioner shows.
+
+        Many codes hold more than the equipment does, such as heating.
+        """
+        device_data = await self._async_device_data()
+        modes = device_data["operationModes"]
+        hidden = self._values.get(CONF_HIDDEN_MODES, ())
+        unit = self.hass.config.units.temperature_unit
+        _, step, lowest, highest = temperature_limits(device_data, unit)
+        limits = (
+            self._values.get(CONF_MIN_TEMP, lowest),
+            self._values.get(CONF_MAX_TEMP, highest),
+        )
+        if not lowest <= limits[0] < limits[1] <= highest:
+            limits = (lowest, highest)
+        degrees = NumberSelector(
+            NumberSelectorConfig(
+                min=lowest,
+                max=highest,
+                step=step,
+                mode=NumberSelectorMode.BOX,
+                unit_of_measurement=unit,
+            )
+        )
+        shown = [mode for mode in modes if mode not in hidden] or modes
+        return {
+            vol.Required(CONF_MODES, default=shown): SelectSelector(
+                SelectSelectorConfig(
+                    options=modes,
+                    multiple=True,
+                    mode=SelectSelectorMode.LIST,
+                    translation_key="hvac_mode",
+                )
+            ),
+            vol.Required(CONF_MIN_TEMP, default=limits[0]): degrees,
+            vol.Required(CONF_MAX_TEMP, default=limits[1]): degrees,
+        }
+
+    async def _async_device_data(self) -> dict:
+        return await async_load_device(
+            self.hass, self._device_type, self._values[CONF_DEVICE_CODE]
+        )
+
+    async def _async_keep_climate(self, values: dict) -> str | None:
+        """Turn the fields into settings, only for what differs from the code."""
+        device_data = await self._async_device_data()
+        shown = values.pop(CONF_MODES)
+        limits = (values.pop(CONF_MIN_TEMP), values.pop(CONF_MAX_TEMP))
+        if not shown:
+            return "modes_required"
+        if limits[0] >= limits[1]:
+            return "invalid_temperatures"
+        unit = self.hass.config.units.temperature_unit
+        _, _, lowest, highest = temperature_limits(device_data, unit)
+        for key in (CONF_HIDDEN_MODES, CONF_MIN_TEMP, CONF_MAX_TEMP):
+            self._values.pop(key, None)
+        modes = device_data["operationModes"]
+        if hidden := [mode for mode in modes if mode not in shown]:
+            values[CONF_HIDDEN_MODES] = hidden
+        if limits[0] != lowest:
+            values[CONF_MIN_TEMP] = limits[0]
+        if limits[1] != highest:
+            values[CONF_MAX_TEMP] = limits[1]
+        return None
+
+    async def _async_settings_fields(self) -> dict:
         """Return the fields of the settings of this kind of device."""
         fields = {}
         if self._device_type == CLIMATE:
@@ -729,7 +802,10 @@ class DeviceSteps:
             EntitySelectorConfig(domain=["binary_sensor", "input_boolean", "switch"])
         )
 
-        advanced = {
+        advanced = {}
+        if self._device_type == CLIMATE:
+            advanced |= await self._async_climate_fields()
+        advanced |= {
             vol.Required(CONF_DELAY, default=DEFAULT_DELAY): _number(0, 0.1, "s"),
             vol.Required(
                 CONF_POWER_SENSOR_DELAY, default=DEFAULT_POWER_SENSOR_DELAY
@@ -745,12 +821,15 @@ class DeviceSteps:
         )
         return fields
 
-    def _keep_settings(self, user_input: dict) -> dict[str, str]:
+    async def _async_keep_settings(self, user_input: dict) -> dict[str, str]:
         """Keep the settings; a field left empty removes the old value."""
         values = {**user_input, **user_input[CONF_ADVANCED]}
         del values[CONF_ADVANCED]
         if not isinstance(values.get(CONF_SOURCE_NAMES) or {}, dict):
             return {"base": "invalid_source_names"}
+        if self._device_type == CLIMATE:
+            if error := await self._async_keep_climate(values):
+                return {"base": error}
         for key in (*ENTITY_SETTINGS, CONF_SOURCE_NAMES):
             self._values.pop(key, None)
             if not values.get(key):
@@ -855,7 +934,7 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
             values = dict(user_input)
             if not (name := values.pop(CONF_NAME).strip()):
                 errors[CONF_NAME] = "name_required"
-            elif not (errors := self._keep_settings(values)):
+            elif not (errors := await self._async_keep_settings(values)):
                 return self.async_create_entry(
                     title=name,
                     data={CONF_DEVICE_TYPE: self._device_type},
@@ -870,7 +949,10 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
             step_id="details",
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema(
-                    {vol.Required(CONF_NAME): TextSelector(), **self._settings_fields()}
+                    {
+                        vol.Required(CONF_NAME): TextSelector(),
+                        **await self._async_settings_fields(),
+                    }
                 ),
                 user_input or suggested,
             ),
@@ -914,13 +996,13 @@ class SmartIROptionsFlow(DeviceSteps, OptionsFlowWithReload):
         """Change the sensors and the advanced settings."""
         errors = {}
         if user_input is not None:
-            if not (errors := self._keep_settings(user_input)):
+            if not (errors := await self._async_keep_settings(user_input)):
                 return self.async_create_entry(data=self._values)
         current = to_entity_ids(self.hass, self._values, ENTITY_SETTINGS)
         return self.async_show_form(
             step_id="settings",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(self._settings_fields()),
+                vol.Schema(await self._async_settings_fields()),
                 user_input or {**current, CONF_ADVANCED: current},
             ),
             errors=errors,

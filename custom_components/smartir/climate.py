@@ -44,6 +44,10 @@ DEFAULT_NAME = "SmartIR Climate"
 CONF_TEMPERATURE_SENSOR = "temperature_sensor"
 CONF_HUMIDITY_SENSOR = "humidity_sensor"
 
+CONF_HIDDEN_MODES = "hidden_modes"
+CONF_MIN_TEMP = "min_temp"
+CONF_MAX_TEMP = "max_temp"
+
 PRECISION_DOUBLE = 2
 
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
@@ -114,60 +118,22 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
         else:
             self._precision = PRECISION_TENTHS
 
-        # device temperature units
-        if device_data["temperatureUnit"] == "F":
-            self._data_temperature_unit = UnitOfTemperature.FAHRENHEIT
-        elif device_data["temperatureUnit"] == "K":
-            self._data_temperature_unit = UnitOfTemperature.KELVIN
-        elif device_data["temperatureUnit"] == "C":
-            self._data_temperature_unit = UnitOfTemperature.CELSIUS
-
-        # target temperature steps
-        self._data_temp_step = device_data["precision"]
-        if self._data_temperature_unit in [
-            UnitOfTemperature.CELSIUS,
-            UnitOfTemperature.KELVIN,
-        ]:
-            if self._ha_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-                if self._data_temp_step == PRECISION_TENTHS:
-                    self._temp_step = PRECISION_HALVES
-                elif self._data_temp_step == PRECISION_HALVES:
-                    self._temp_step = PRECISION_WHOLE
-                else:
-                    self._temp_step = PRECISION_DOUBLE
-            else:
-                self._temp_step = self._data_temp_step
-        elif self._data_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            if self._ha_temperature_unit in [
-                UnitOfTemperature.CELSIUS,
-                UnitOfTemperature.KELVIN,
-            ]:
-                if self._data_temp_step == PRECISION_DOUBLE:
-                    self._temp_step = PRECISION_WHOLE
-                elif self._data_temp_step == PRECISION_WHOLE:
-                    self._temp_step = PRECISION_HALVES
-                else:
-                    self._temp_step = PRECISION_TENTHS
-            else:
-                self._temp_step = self._data_temp_step
-
-        # min & max temperatures
-        self._min_temperature = convert_temp(
-            device_data["minTemperature"],
-            self._data_temperature_unit,
-            self._ha_temperature_unit,
-            self._temp_step,
+        # device temperature units, and steps and limits of the target temperature
+        self._data_temperature_unit, self._temp_step, lowest, highest = (
+            temperature_limits(device_data, self._ha_temperature_unit)
         )
-        self._max_temperature = convert_temp(
-            device_data["maxTemperature"],
-            self._data_temperature_unit,
-            self._ha_temperature_unit,
-            self._temp_step,
-        )
+        self._min_temperature, self._max_temperature = lowest, highest
+        chosen = (config.get(CONF_MIN_TEMP, lowest), config.get(CONF_MAX_TEMP, highest))
+        # Ignored when they do not suit the code, which may have changed.
+        if lowest <= chosen[0] < chosen[1] <= highest:
+            self._min_temperature, self._max_temperature = chosen
         self._target_temperature = self._min_temperature
 
         # hvac_modes
-        self._hvac_modes = [*device_data["operationModes"], HVACMode.OFF]
+        hidden = config.get(CONF_HIDDEN_MODES, ())
+        modes = device_data["operationModes"]
+        shown = [mode for mode in modes if mode not in hidden] or modes
+        self._hvac_modes = [*shown, HVACMode.OFF]
         # last mode used, kept while the device is off
         self._hvac_mode = self._hvac_modes[0]
 
@@ -218,12 +184,10 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                 self._swing_mode = last_state.attributes.get("swing_mode")
 
             temperature = last_state.attributes.get("temperature")
-            if (
-                temperature is not None
-                and temperature >= self._min_temperature
-                and temperature <= self._max_temperature
-            ):
-                self._target_temperature = temperature
+            if temperature is not None:
+                self._target_temperature = min(
+                    max(temperature, self._min_temperature), self._max_temperature
+                )
 
         if self._temperature_sensor:
             self.async_on_remove(
@@ -810,6 +774,52 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                 self._current_humidity = float(state.state)
         except ValueError as ex:
             _LOGGER.error("Unable to update from humidity sensor: %s", ex)
+
+
+def temperature_limits(device_data: dict, ha_unit: str) -> tuple:
+    """Return the unit of a device file, and its step and limits in ``ha_unit``."""
+    # device temperature units
+    if device_data["temperatureUnit"] == "F":
+        data_unit = UnitOfTemperature.FAHRENHEIT
+    elif device_data["temperatureUnit"] == "K":
+        data_unit = UnitOfTemperature.KELVIN
+    elif device_data["temperatureUnit"] == "C":
+        data_unit = UnitOfTemperature.CELSIUS
+
+    # target temperature steps
+    data_step = device_data["precision"]
+    if data_unit in [
+        UnitOfTemperature.CELSIUS,
+        UnitOfTemperature.KELVIN,
+    ]:
+        if ha_unit == UnitOfTemperature.FAHRENHEIT:
+            if data_step == PRECISION_TENTHS:
+                step = PRECISION_HALVES
+            elif data_step == PRECISION_HALVES:
+                step = PRECISION_WHOLE
+            else:
+                step = PRECISION_DOUBLE
+        else:
+            step = data_step
+    elif data_unit == UnitOfTemperature.FAHRENHEIT:
+        if ha_unit in [
+            UnitOfTemperature.CELSIUS,
+            UnitOfTemperature.KELVIN,
+        ]:
+            if data_step == PRECISION_DOUBLE:
+                step = PRECISION_WHOLE
+            elif data_step == PRECISION_WHOLE:
+                step = PRECISION_HALVES
+            else:
+                step = PRECISION_TENTHS
+        else:
+            step = data_step
+
+    limits = [
+        convert_temp(device_data[key], data_unit, ha_unit, step)
+        for key in ("minTemperature", "maxTemperature")
+    ]
+    return data_unit, step, *limits
 
 
 def convert_temp(temperature: Number, from_unit: str, to_unit: str, precision: Number):

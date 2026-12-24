@@ -204,12 +204,16 @@
           "advanced": {
             "name": "Advanced settings",
             "data": {
+              "modes": "Modes to show",
+              "min_temp": "Minimum temperature",
+              "max_temp": "Maximum temperature",
               "delay": "Delay between signals",
               "power_sensor_delay": "Delay of the power check",
               "power_sensor_restore_state": "Keep the settings after using the remote",
               "source_names": "Source names"
             },
             "data_description": {
+              "modes": "Remove the ones your equipment does not have.",
               "delay": "Raise it if the equipment misses some of them.",
               "power_sensor_delay": "How long to wait before checking the power sensor.",
               "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
@@ -228,6 +232,8 @@
       "code_invalid": "The device file has errors; the log says which",
       "code_incompatible": "This code cannot be sent by the chosen transmitter",
       "invalid_source_names": "Write each source name as \"old: new\"",
+      "modes_required": "Leave at least one mode",
+      "invalid_temperatures": "The minimum temperature must be lower than the maximum",
       "name_required": "Enter a name"
     },
     "abort": {
@@ -439,12 +445,16 @@
           "advanced": {
             "name": "Advanced settings",
             "data": {
+              "modes": "Modes to show",
+              "min_temp": "Minimum temperature",
+              "max_temp": "Maximum temperature",
               "delay": "Delay between signals",
               "power_sensor_delay": "Delay of the power check",
               "power_sensor_restore_state": "Keep the settings after using the remote",
               "source_names": "Source names"
             },
             "data_description": {
+              "modes": "Remove the ones your equipment does not have.",
               "delay": "Raise it if the equipment misses some of them.",
               "power_sensor_delay": "How long to wait before checking the power sensor.",
               "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
@@ -462,7 +472,9 @@
       "code_not_found": "There is no device file with that number",
       "code_invalid": "The device file has errors; the log says which",
       "code_incompatible": "This code cannot be sent by the chosen transmitter",
-      "invalid_source_names": "Write each source name as \"old: new\""
+      "invalid_source_names": "Write each source name as \"old: new\"",
+      "modes_required": "Leave at least one mode",
+      "invalid_temperatures": "The minimum temperature must be lower than the maximum"
     },
     "abort": {
       "already_configured": "This device is already set up",
@@ -471,6 +483,16 @@
     }
   },
   "selector": {
+    "hvac_mode": {
+      "options": {
+        "cool": "Cool",
+        "heat": "Heat",
+        "dry": "Dry",
+        "fan_only": "Fan only",
+        "auto": "Auto",
+        "heat_cool": "Heat/cool"
+      }
+    },
     "media_player_class": {
       "options": {
         "tv": "TV",

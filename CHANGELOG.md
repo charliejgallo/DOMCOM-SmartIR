@@ -6,6 +6,8 @@
   without editing YAML or restarting. The codes can be searched by manufacturer
   and tried, one after another, before saving. If there is an infrared receiver,
   the remote itself can be recognised.
+- The modes and the temperatures shown for an air conditioner can be limited, for
+  codes that offer more than the equipment has, such as heating.
 - Devices set up in YAML move to the interface on their own, with their names,
   identifiers and settings; a repair notice tells when their YAML can go. The
   ones without a `unique_id` keep working from YAML.

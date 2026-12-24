@@ -703,6 +703,53 @@ def test_recognize_the_remote(tmp_path, monkeypatch):
     asyncio.run(run())
 
 
+def test_modes_and_temperatures(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            await add_emitter(hass)
+            entry, _ = await add_climate(hass)
+            entity = "climate.aire_quincho"
+            before = hass.states.get(entity).attributes
+            assert before["hvac_modes"] == ["cool", "dry", "fan_only", "off"]
+            plain = dict(entry.options)
+            await call(hass, entity, "set_temperature", temperature=30, hvac_mode="dry")
+
+            async def change(**values):
+                return await edit(
+                    hass,
+                    entry,
+                    menu("settings"),
+                    {"advanced": {**ADVANCED, **values}},
+                )
+
+            result = await change(modes=[])
+            assert result["errors"] == {"base": "modes_required"}
+            result = await change(min_temp=25, max_temp=20)
+            assert result["errors"] == {"base": "invalid_temperatures"}
+            assert entry.options == plain
+
+            await change(modes=["cool", "fan_only"], min_temp=20, max_temp=28)
+            assert entry.options["hidden_modes"] == ["dry"]
+            after = hass.states.get(entity).attributes
+            assert after["hvac_modes"] == ["cool", "fan_only", "off"]
+            assert (after["min_temp"], after["max_temp"]) == (20, 28)
+            # What it was set to is no longer offered.
+            assert after["temperature"] == 28
+            assert after["hvac_mode"] == "cool"
+
+            # The form shows them, and going back leaves nothing behind.
+            form = await edit(hass, entry, menu("settings"))
+            fields = form["data_schema"].schema["advanced"].schema.schema
+            shown = {str(key): key.default() for key in fields if key.default}
+            assert shown["modes"] == ["cool", "fan_only"]
+            assert (shown["min_temp"], shown["max_temp"]) == (20, 28)
+            limits = {"min_temp": before["min_temp"], "max_temp": before["max_temp"]}
+            await change(modes=["cool", "dry", "fan_only"], **limits)
+            assert entry.options == plain
+
+    asyncio.run(run())
+
+
 def test_signature():
     def signal(bits, header=(9000, 4500)):
         pulses = list(header)

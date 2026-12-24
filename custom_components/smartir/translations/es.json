@@ -204,12 +204,16 @@
           "advanced": {
             "name": "Configuración avanzada",
             "data": {
+              "modes": "Modos que se muestran",
+              "min_temp": "Temperatura mínima",
+              "max_temp": "Temperatura máxima",
               "delay": "Pausa entre señales",
               "power_sensor_delay": "Espera para verificar el encendido",
               "power_sensor_restore_state": "Conservar los ajustes al usar el control",
               "source_names": "Nombres de las fuentes"
             },
             "data_description": {
+              "modes": "Sacá los que tu equipo no tiene.",
               "delay": "Subila si el equipo pierde alguna.",
               "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
               "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
@@ -228,6 +232,8 @@
       "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
       "code_incompatible": "El emisor elegido no puede mandar este código",
       "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\"",
+      "modes_required": "Dejá al menos un modo",
+      "invalid_temperatures": "La temperatura mínima tiene que ser menor que la máxima",
       "name_required": "Escribí un nombre"
     },
     "abort": {
@@ -439,12 +445,16 @@
           "advanced": {
             "name": "Configuración avanzada",
             "data": {
+              "modes": "Modos que se muestran",
+              "min_temp": "Temperatura mínima",
+              "max_temp": "Temperatura máxima",
               "delay": "Pausa entre señales",
               "power_sensor_delay": "Espera para verificar el encendido",
               "power_sensor_restore_state": "Conservar los ajustes al usar el control",
               "source_names": "Nombres de las fuentes"
             },
             "data_description": {
+              "modes": "Sacá los que tu equipo no tiene.",
               "delay": "Subila si el equipo pierde alguna.",
               "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
               "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
@@ -462,7 +472,9 @@
       "code_not_found": "No hay ningún archivo con ese número",
       "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
       "code_incompatible": "El emisor elegido no puede mandar este código",
-      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\""
+      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\"",
+      "modes_required": "Dejá al menos un modo",
+      "invalid_temperatures": "La temperatura mínima tiene que ser menor que la máxima"
     },
     "abort": {
       "already_configured": "Este equipo ya está configurado",
@@ -471,6 +483,16 @@
     }
   },
   "selector": {
+    "hvac_mode": {
+      "options": {
+        "cool": "Frío",
+        "heat": "Calor",
+        "dry": "Deshumidificar",
+        "fan_only": "Solo ventilador",
+        "auto": "Automático",
+        "heat_cool": "Frío/calor"
+      }
+    },
     "media_player_class": {
       "options": {
         "tv": "TV",
