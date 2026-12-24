@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (unreleased)
+
+- Devices are added, edited and removed from the Home Assistant interface,
+  without editing YAML or restarting. The codes can be searched by manufacturer.
+- Codes can be sent through any infrared emitter entity of Home Assistant
+  (`controller_type: Infrared` in YAML).
+- The temperature and humidity sensors of the room are suggested.
+- Devices added from the interface keep working when their emitter or their
+  sensors are renamed.
+
 ## 2.0.2 (2026-12-24)
 
 - Icon of the integration.

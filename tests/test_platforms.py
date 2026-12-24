@@ -24,13 +24,14 @@ BROADLINK = {"controller_type": "Broadlink", "remote_entity": "remote.test"}
 
 
 @contextlib.asynccontextmanager
-async def device(config_dir, platform, code, controller=BLASTER, **config):
-    """Run one SmartIR entity; yields (hass, entity id, service calls)."""
+async def home(config_dir):
+    """Run Home Assistant with SmartIR available; yields (hass, service calls)."""
     component = config_dir / "custom_components" / "smartir"
     component.mkdir(parents=True)
     source = ROOT / "custom_components" / "smartir"
     for path in [*source.glob("*.py"), source / "manifest.json"]:
         (component / path.name).symlink_to(path)
+    (component / "translations").symlink_to(source / "translations")
     (component / "codes").symlink_to(ROOT / "codes")
 
     hass = core.HomeAssistant(str(config_dir))
@@ -46,23 +47,30 @@ async def device(config_dir, platform, code, controller=BLASTER, **config):
 
     hass.services.async_register("mqtt", "publish", record)
     hass.services.async_register("remote", "send_command", record)
-    hass.states.async_set("sensor.room", "27.5")
-    hass.states.async_set("binary_sensor.power", "off")
-    entity = {
-        "platform": "smartir",
-        "name": "Test",
-        "unique_id": "test",
-        "device_code": code,
-        "delay": 0.001,
-        "controller_data": controller,
-        **config,
-    }
     try:
+        yield hass, calls
+    finally:
+        await hass.async_stop(force=True)
+
+
+@contextlib.asynccontextmanager
+async def device(config_dir, platform, code, controller=BLASTER, **config):
+    """Run one entity set up in YAML; yields (hass, entity id, service calls)."""
+    async with home(config_dir) as (hass, calls):
+        hass.states.async_set("sensor.room", "27.5")
+        hass.states.async_set("binary_sensor.power", "off")
+        entity = {
+            "platform": "smartir",
+            "name": "Test",
+            "unique_id": "test",
+            "device_code": code,
+            "delay": 0.001,
+            "controller_data": controller,
+            **config,
+        }
         assert await async_setup_component(hass, platform, {platform: [entity]})
         await hass.async_block_till_done()
         yield hass, f"{platform}.test", calls
-    finally:
-        await hass.async_stop(force=True)
 
 
 async def call(hass, entity_id, service, **data):

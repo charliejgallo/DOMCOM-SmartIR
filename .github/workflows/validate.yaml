@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - run: pip install homeassistant pytest
+      - run: pip install homeassistant infrared-protocols pytest
       - name: "Validate every device file"
         run: python3 test_device_data.py codes/*/*.json
       - name: "Put the codes where the component reads them"

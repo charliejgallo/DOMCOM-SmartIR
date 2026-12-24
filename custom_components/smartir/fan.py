@@ -20,6 +20,7 @@ from homeassistant.util.percentage import (
     ordered_list_item_to_percentage,
     percentage_to_ordered_list_item,
 )
+from .entry import entry_config
 from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
 
 _LOGGER = logging.getLogger(__name__)
@@ -52,6 +53,13 @@ async def async_setup_platform(
         return
 
     async_add_entities([SmartIRFan(hass, config, device_data)])
+
+
+async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
+    """Set up a device added from the interface."""
+    async_add_entities(
+        [SmartIRFan(hass, entry_config(hass, entry), entry.runtime_data)]
+    )
 
 
 class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
@@ -199,7 +207,6 @@ class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
     async def _send_command(self, state, speed, direction, oscillate):
         """Send the codes for the requested settings and update the state."""
         async with self._temp_lock:
-
             if self._power_sensor and self._state != state:
                 self._async_power_sensor_check_schedule(state)
 

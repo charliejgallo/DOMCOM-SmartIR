@@ -1,0 +1,263 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "What do you want to control?",
+        "menu_options": {
+          "climate": "Air conditioner",
+          "media_player": "TV or audio",
+          "fan": "Fan",
+          "light": "Light"
+        }
+      },
+      "emitter": {
+        "title": "Where is the signal sent from?",
+        "description": "These are the infrared emitters Home Assistant already knows.",
+        "data": {
+          "infrared_entity": "Infrared emitter",
+          "manual": "My transmitter is not in the list"
+        },
+        "data_description": {
+          "infrared_entity": "The device that points at the equipment.",
+          "manual": "Configure it by hand instead, as in YAML."
+        }
+      },
+      "controller": {
+        "title": "Transmitter",
+        "data": {
+          "controller_type": "Type"
+        }
+      },
+      "controller_data": {
+        "title": "{controller} transmitter",
+        "data": {
+          "remote_entity": "Remote entity",
+          "num_repeats": "Repeats",
+          "delay_secs": "Delay between repeats",
+          "mqtt_topic": "MQTT topic",
+          "remote_host": "IP address",
+          "esphome_service": "ESPHome action",
+          "zha_ieee": "IEEE address",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Cluster type",
+          "zha_command": "Command",
+          "zha_command_type": "Command type"
+        },
+        "data_description": {
+          "mqtt_topic": "For example: zigbee2mqtt/MyBlaster/set"
+        }
+      },
+      "code_source": {
+        "title": "How do you want to find the code?",
+        "menu_options": {
+          "manufacturer": "By manufacturer and model",
+          "code": "I know the number of the code"
+        }
+      },
+      "manufacturer": {
+        "title": "Manufacturer",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "If your model is not listed, try the codes one by one: many models share the same remote.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "code": {
+        "title": "Number of the code",
+        "data": {
+          "device_code": "Code"
+        },
+        "data_description": {
+          "device_code": "From the library or your own, saved in custom_codes."
+        }
+      },
+      "details": {
+        "title": "Last details",
+        "data": {
+          "name": "Name",
+          "temperature_sensor": "Temperature sensor",
+          "humidity_sensor": "Humidity sensor",
+          "power_sensor": "Power sensor",
+          "device_class": "Kind of device"
+        },
+        "data_description": {
+          "temperature_sensor": "The sensors are optional. The suggested ones belong to the emitter or to its area.",
+          "power_sensor": "Optional. Tells when the equipment is turned on or off with its own remote."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "delay": "Delay between signals",
+              "power_sensor_delay": "Delay of the power check",
+              "power_sensor_restore_state": "Keep the settings after using the remote",
+              "source_names": "Source names"
+            },
+            "data_description": {
+              "delay": "Raise it if the equipment misses some of them.",
+              "power_sensor_delay": "How long to wait before checking the power sensor.",
+              "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
+              "source_names": "New name of each source; an empty one hides it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Choose an emitter, or mark that it is not in the list",
+      "invalid_controller": "Some value is not valid for this transmitter",
+      "manufacturer_required": "Choose a manufacturer from the list",
+      "code_not_a_number": "Enter only the number",
+      "code_not_found": "There is no device file with that number",
+      "code_invalid": "The device file has errors; the log says which",
+      "code_incompatible": "This code cannot be sent by the chosen transmitter",
+      "invalid_source_names": "Write each source name as \"old: new\"",
+      "name_required": "Enter a name"
+    },
+    "abort": {
+      "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What do you want to change?",
+        "menu_options": {
+          "settings": "Sensors and settings",
+          "code_source": "Code",
+          "emitter": "Emitter"
+        }
+      },
+      "emitter": {
+        "title": "Where is the signal sent from?",
+        "description": "These are the infrared emitters Home Assistant already knows.",
+        "data": {
+          "infrared_entity": "Infrared emitter",
+          "manual": "My transmitter is not in the list"
+        },
+        "data_description": {
+          "infrared_entity": "The device that points at the equipment.",
+          "manual": "Configure it by hand instead, as in YAML."
+        }
+      },
+      "controller": {
+        "title": "Transmitter",
+        "data": {
+          "controller_type": "Type"
+        }
+      },
+      "controller_data": {
+        "title": "{controller} transmitter",
+        "data": {
+          "remote_entity": "Remote entity",
+          "num_repeats": "Repeats",
+          "delay_secs": "Delay between repeats",
+          "mqtt_topic": "MQTT topic",
+          "remote_host": "IP address",
+          "esphome_service": "ESPHome action",
+          "zha_ieee": "IEEE address",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Cluster type",
+          "zha_command": "Command",
+          "zha_command_type": "Command type"
+        },
+        "data_description": {
+          "mqtt_topic": "For example: zigbee2mqtt/MyBlaster/set"
+        }
+      },
+      "code_source": {
+        "title": "How do you want to find the code?",
+        "menu_options": {
+          "manufacturer": "By manufacturer and model",
+          "code": "I know the number of the code"
+        }
+      },
+      "manufacturer": {
+        "title": "Manufacturer",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "If your model is not listed, try the codes one by one: many models share the same remote.",
+        "data": {
+          "device_code": "Code"
+        }
+      },
+      "code": {
+        "title": "Number of the code",
+        "data": {
+          "device_code": "Code"
+        },
+        "data_description": {
+          "device_code": "From the library or your own, saved in custom_codes."
+        }
+      },
+      "settings": {
+        "title": "Sensors and settings",
+        "data": {
+          "temperature_sensor": "Temperature sensor",
+          "humidity_sensor": "Humidity sensor",
+          "power_sensor": "Power sensor",
+          "device_class": "Kind of device"
+        },
+        "data_description": {
+          "temperature_sensor": "The sensors are optional. The suggested ones belong to the emitter or to its area.",
+          "power_sensor": "Optional. Tells when the equipment is turned on or off with its own remote."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "delay": "Delay between signals",
+              "power_sensor_delay": "Delay of the power check",
+              "power_sensor_restore_state": "Keep the settings after using the remote",
+              "source_names": "Source names"
+            },
+            "data_description": {
+              "delay": "Raise it if the equipment misses some of them.",
+              "power_sensor_delay": "How long to wait before checking the power sensor.",
+              "power_sensor_restore_state": "When the equipment was turned on with its remote, show the last known settings.",
+              "source_names": "New name of each source; an empty one hides it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Choose an emitter, or mark that it is not in the list",
+      "invalid_controller": "Some value is not valid for this transmitter",
+      "manufacturer_required": "Choose a manufacturer from the list",
+      "code_not_a_number": "Enter only the number",
+      "code_not_found": "There is no device file with that number",
+      "code_invalid": "The device file has errors; the log says which",
+      "code_incompatible": "This code cannot be sent by the chosen transmitter",
+      "invalid_source_names": "Write each source name as \"old: new\""
+    },
+    "abort": {
+      "incompatible_code": "That transmitter cannot send the code of this device. Choose another code first."
+    }
+  },
+  "selector": {
+    "media_player_class": {
+      "options": {
+        "tv": "TV",
+        "speaker": "Speaker",
+        "receiver": "Receiver"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "The device file {code}.json is missing or has errors"
+    }
+  }
+}

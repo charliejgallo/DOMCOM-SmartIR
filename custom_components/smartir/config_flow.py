@@ -1,0 +1,570 @@
+"""Adding and editing devices from the Home Assistant interface."""
+
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.components.infrared import (
+    DOMAIN as INFRARED_DOMAIN,
+    async_get_emitters,
+)
+from homeassistant.config_entries import ConfigFlow, OptionsFlowWithReload
+from homeassistant.const import CONF_DEVICE_CLASS, CONF_NAME
+from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
+from homeassistant.helpers import area_registry as ar, config_validation as cv
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    ObjectSelector,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+)
+from homeassistant.helpers.translation import async_get_translations
+
+from . import code_converter, library
+from .controller import get_controller_schema
+from .controller_const import (
+    BROADLINK_CONTROLLER,
+    CONTROLLER_CONF,
+    CONTROLLER_NATIVE_ENCODING,
+    ESPHOME_CONTROLLER,
+    INFRARED_CONTROLLER,
+    LOOKIN_CONTROLLER,
+    MQTT_CONTROLLER,
+    UFOR11_CONTROLLER,
+    XIAOMI_CONTROLLER,
+    ZHA_CONTROLLER,
+)
+from .entry import (
+    CONF_DEVICE_TYPE,
+    CONF_HUMIDITY_SENSOR,
+    CONF_TEMPERATURE_SENSOR,
+    DOMAIN,
+    ENTITY_CONTROLLER_KEYS,
+    ENTITY_SETTINGS,
+    async_load_device,
+    entity_area,
+    suggest_sensors,
+    to_entity_ids,
+    to_stored,
+)
+from .smartir_entity import (
+    CONF_CONTROLLER_DATA,
+    CONF_DELAY,
+    CONF_DEVICE_CODE,
+    CONF_POWER_SENSOR,
+    CONF_POWER_SENSOR_DELAY,
+    CONF_POWER_SENSOR_RESTORE_STATE,
+    DEFAULT_DELAY,
+    DEFAULT_POWER_SENSOR_DELAY,
+)
+
+CLIMATE = "climate"
+MEDIA_PLAYER = "media_player"
+DEVICE_TYPES = [CLIMATE, MEDIA_PLAYER, "fan", "light"]
+
+CONF_ADVANCED = "advanced"
+CONF_MANUAL = "manual"
+CONF_MANUFACTURER = "manufacturer"
+CONF_SOURCE_NAMES = "source_names"
+
+CONTROLLER_TYPE = CONTROLLER_CONF["CONTROLLER_TYPE"]
+INFRARED_ENTITY = CONTROLLER_CONF["INFRARED_ENTITY"]
+
+
+def _number(minimum: float, step: float, unit: str | None = None) -> NumberSelector:
+    config = NumberSelectorConfig(min=minimum, step=step, mode=NumberSelectorMode.BOX)
+    if unit:
+        config["unit_of_measurement"] = unit
+    return NumberSelector(config)
+
+
+def _dropdown(options: list, key: str | None = None) -> SelectSelector:
+    config = SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+    if key:
+        config["translation_key"] = key
+    return SelectSelector(config)
+
+
+REMOTE = EntitySelector(EntitySelectorConfig(domain="remote"))
+WHOLE = _number(0, 1)
+# The fields of each transmitter; the ones marked False may be left empty.
+CONTROLLER_FIELDS = {
+    BROADLINK_CONTROLLER: {
+        "REMOTE_ENTITY": (REMOTE, True),
+        "NUM_REPEATS": (WHOLE, False),
+        "DELAY_SECS": (_number(0, 0.1, "s"), False),
+    },
+    XIAOMI_CONTROLLER: {"REMOTE_ENTITY": (REMOTE, True)},
+    MQTT_CONTROLLER: {"MQTT_TOPIC": (TextSelector(), True)},
+    UFOR11_CONTROLLER: {"MQTT_TOPIC": (TextSelector(), True)},
+    LOOKIN_CONTROLLER: {"REMOTE_HOST": (TextSelector(), True)},
+    ESPHOME_CONTROLLER: {"ESPHOME_SERVICE": (TextSelector(), True)},
+    ZHA_CONTROLLER: {
+        "ZHA_IEEE": (TextSelector(), True),
+        "ZHA_ENDPOINT_ID": (WHOLE, True),
+        "ZHA_CLUSTER_ID": (WHOLE, True),
+        "ZHA_CLUSTER_TYPE": (TextSelector(), True),
+        "ZHA_COMMAND": (WHOLE, True),
+        "ZHA_COMMAND_TYPE": (TextSelector(), True),
+    },
+}
+WHOLE_NUMBERS = {
+    CONTROLLER_CONF[key]
+    for fields in CONTROLLER_FIELDS.values()
+    for key, (selector, _) in fields.items()
+    if selector is WHOLE
+}
+
+
+def _whole(values: dict, keys) -> dict:
+    """Undo the floats the number fields return."""
+    return {key: int(value) if key in keys else value for key, value in values.items()}
+
+
+def _first_command(commands) -> Any:
+    """Return any one of the codes of a device file."""
+    if isinstance(commands, dict):
+        commands = list(commands.values())
+    if isinstance(commands, list):
+        return next(
+            (found for item in commands if (found := _first_command(item))), None
+        )
+    return commands
+
+
+def _can_send(device_data: dict, controller: str) -> bool:
+    """Whether the codes of a file can go out through a transmitter.
+
+    Radio codes, for instance, only work with the Broadlink they were learned
+    with, and some Xiaomi and MQTT files hold formats of their own.
+    """
+    encoding = device_data["commandsEncoding"]
+    if controller in (MQTT_CONTROLLER, XIAOMI_CONTROLLER):
+        return True
+    try:
+        code_converter.convert(
+            _first_command(device_data["commands"]),
+            encoding,
+            CONTROLLER_NATIVE_ENCODING[controller],
+        )
+    except Exception:  # noqa: BLE001 - whatever the reason, it cannot be sent
+        return False
+    return True
+
+
+class DeviceSteps:
+    """The steps shared by adding a device and by editing it.
+
+    ``_values`` collects the settings. Each group of steps ends in
+    ``_async_controller_done`` or ``_async_code_done``.
+    """
+
+    _device_type: str
+    _values: dict[str, Any]
+    _controller_type: str
+    _manufacturer: str
+    # Whether choosing the transmitter or the code ends the flow.
+    _saves_at_once = True
+
+    # --- Transmitter ---------------------------------------------------------
+
+    async def async_step_emitter(self, user_input=None):
+        """Choose one of the infrared emitters Home Assistant knows."""
+        emitters = async_get_emitters(self.hass)
+        if not emitters:
+            return await self.async_step_controller()
+
+        errors = {}
+        if user_input is not None:
+            if user_input.get(CONF_MANUAL):
+                return await self.async_step_controller()
+            if emitter := user_input.get(INFRARED_ENTITY):
+                return await self._async_set_controller(
+                    {CONTROLLER_TYPE: INFRARED_CONTROLLER, INFRARED_ENTITY: emitter},
+                    "emitter",
+                )
+            errors[INFRARED_ENTITY] = "emitter_required"
+
+        schema = vol.Schema(
+            {
+                vol.Optional(INFRARED_ENTITY): EntitySelector(
+                    EntitySelectorConfig(
+                        domain=INFRARED_DOMAIN, include_entities=emitters
+                    )
+                ),
+                vol.Optional(CONF_MANUAL, default=False): BooleanSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="emitter",
+            last_step=self._saves_at_once,
+            data_schema=self.add_suggested_values_to_schema(
+                schema, user_input or self._current_controller()
+            ),
+            errors=errors,
+        )
+
+    async def async_step_controller(self, user_input=None):
+        """Choose the kind of transmitter, to configure it by hand."""
+        if user_input is not None:
+            self._controller_type = user_input[CONTROLLER_TYPE]
+            return await self.async_step_controller_data()
+        return self.async_show_form(
+            step_id="controller",
+            last_step=False,
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(
+                    {
+                        vol.Required(CONTROLLER_TYPE): _dropdown(
+                            [
+                                SelectOptionDict(value=name, label=name)
+                                for name in CONTROLLER_FIELDS
+                            ]
+                        )
+                    }
+                ),
+                self._current_controller(),
+            ),
+        )
+
+    async def async_step_controller_data(self, user_input=None):
+        """Fill in the settings of a transmitter configured by hand."""
+        errors = {}
+        if user_input is not None:
+            data = {
+                CONTROLLER_TYPE: self._controller_type,
+                **_whole(user_input, WHOLE_NUMBERS),
+            }
+            try:
+                get_controller_schema(vol, cv)(data)
+            except vol.Invalid:
+                errors["base"] = "invalid_controller"
+            else:
+                return await self._async_set_controller(data, "controller_data")
+
+        schema = vol.Schema(
+            {
+                (vol.Required if required else vol.Optional)(
+                    CONTROLLER_CONF[key]
+                ): selector
+                for key, (selector, required) in CONTROLLER_FIELDS[
+                    self._controller_type
+                ].items()
+            }
+        )
+        return self.async_show_form(
+            step_id="controller_data",
+            last_step=self._saves_at_once,
+            data_schema=self.add_suggested_values_to_schema(
+                schema, user_input or self._current_controller()
+            ),
+            description_placeholders={"controller": self._controller_type},
+            errors=errors,
+        )
+
+    def _current_controller(self) -> dict:
+        return to_entity_ids(
+            self.hass,
+            self._values.get(CONF_CONTROLLER_DATA, {}),
+            ENTITY_CONTROLLER_KEYS,
+        )
+
+    async def _async_set_controller(self, data: dict, step_id: str):
+        """Keep the transmitter, if it can send the code already chosen."""
+        code = self._values.get(CONF_DEVICE_CODE)
+        if code is not None:
+            device_data = await async_load_device(self.hass, self._device_type, code)
+            if device_data and not _can_send(device_data, data[CONTROLLER_TYPE]):
+                return self.async_abort(reason="incompatible_code")
+        self._values[CONF_CONTROLLER_DATA] = to_stored(
+            self.hass, data, ENTITY_CONTROLLER_KEYS
+        )
+        return await self._async_controller_done()
+
+    # --- Code ----------------------------------------------------------------
+
+    async def async_step_code_source(self, user_input=None):
+        """Choose how to look for the code."""
+        return self.async_show_menu(
+            step_id="code_source", menu_options=["manufacturer", "code"]
+        )
+
+    async def _async_library(self) -> list[library.DeviceFile]:
+        return await self.hass.async_add_executor_job(
+            library.list_devices, self._device_type
+        )
+
+    async def async_step_manufacturer(self, user_input=None):
+        """Choose the manufacturer."""
+        names = list(
+            dict.fromkeys(file.manufacturer for file in await self._async_library())
+        )
+        errors = {}
+        if user_input is not None:
+            text = user_input.get(CONF_MANUFACTURER, "").strip().lower()
+            if found := next((name for name in names if name.lower() == text), None):
+                self._manufacturer = found
+                return await self.async_step_model()
+            errors[CONF_MANUFACTURER] = "manufacturer_required"
+        # Accepting custom values is what gives the list a search box. It is
+        # optional so that the first manufacturer does not come preselected.
+        selector = SelectSelector(
+            SelectSelectorConfig(
+                options=names, mode=SelectSelectorMode.DROPDOWN, custom_value=True
+            )
+        )
+        return self.async_show_form(
+            step_id="manufacturer",
+            last_step=False,
+            data_schema=vol.Schema({vol.Optional(CONF_MANUFACTURER): selector}),
+            errors=errors,
+        )
+
+    async def async_step_model(self, user_input=None):
+        """Choose one of the codes of the manufacturer."""
+        errors = {}
+        if user_input is not None:
+            if not (error := await self._async_check_code(user_input)):
+                return await self._async_code_done()
+            errors[CONF_DEVICE_CODE] = error
+        options = [
+            SelectOptionDict(value=file.code, label=file.label)
+            for file in await self._async_library()
+            if file.manufacturer == self._manufacturer
+        ]
+        return self.async_show_form(
+            step_id="model",
+            last_step=self._saves_at_once,
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_DEVICE_CODE): _dropdown(options)}),
+                user_input,
+            ),
+            description_placeholders={"manufacturer": self._manufacturer},
+            errors=errors,
+        )
+
+    async def async_step_code(self, user_input=None):
+        """Type the number of a code, also one of the user's own."""
+        errors = {}
+        if user_input is not None:
+            if not (error := await self._async_check_code(user_input)):
+                return await self._async_code_done()
+            errors[CONF_DEVICE_CODE] = error
+        current = self._values.get(CONF_DEVICE_CODE)
+        return self.async_show_form(
+            step_id="code",
+            last_step=self._saves_at_once,
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_DEVICE_CODE): TextSelector()}),
+                user_input or ({CONF_DEVICE_CODE: str(current)} if current else {}),
+            ),
+            errors=errors,
+        )
+
+    async def _async_check_code(self, user_input: dict) -> str | None:
+        """Keep the code if it works with the transmitter, or return the error."""
+        text = user_input[CONF_DEVICE_CODE].strip()
+        if not (text.isascii() and text.isdigit()):
+            return "code_not_a_number"
+        code = int(text)
+        path, _ = await self.hass.async_add_executor_job(
+            library.read_device, self._device_type, code
+        )
+        if path is None:
+            return "code_not_found"
+        device_data = await async_load_device(self.hass, self._device_type, code)
+        if device_data is None:
+            return "code_invalid"
+        controller = self._values[CONF_CONTROLLER_DATA][CONTROLLER_TYPE]
+        if not _can_send(device_data, controller):
+            return "code_incompatible"
+        self._values[CONF_DEVICE_CODE] = code
+        return None
+
+    # --- Other settings ------------------------------------------------------
+
+    def _settings_fields(self) -> dict:
+        """Return the fields of the settings of this kind of device."""
+        fields = {}
+        if self._device_type == CLIMATE:
+            for key, device_class in (
+                (CONF_TEMPERATURE_SENSOR, "temperature"),
+                (CONF_HUMIDITY_SENSOR, "humidity"),
+            ):
+                fields[vol.Optional(key)] = EntitySelector(
+                    EntitySelectorConfig(domain="sensor", device_class=device_class)
+                )
+        if self._device_type == MEDIA_PLAYER:
+            fields[vol.Required(CONF_DEVICE_CLASS, default="tv")] = _dropdown(
+                ["tv", "speaker", "receiver"], "media_player_class"
+            )
+        fields[vol.Optional(CONF_POWER_SENSOR)] = EntitySelector(
+            EntitySelectorConfig(domain=["binary_sensor", "input_boolean", "switch"])
+        )
+
+        advanced = {
+            vol.Required(CONF_DELAY, default=DEFAULT_DELAY): _number(0, 0.1, "s"),
+            vol.Required(
+                CONF_POWER_SENSOR_DELAY, default=DEFAULT_POWER_SENSOR_DELAY
+            ): _number(0, 1, "s"),
+            vol.Required(
+                CONF_POWER_SENSOR_RESTORE_STATE, default=True
+            ): BooleanSelector(),
+        }
+        if self._device_type == MEDIA_PLAYER:
+            advanced[vol.Optional(CONF_SOURCE_NAMES)] = ObjectSelector()
+        fields[vol.Required(CONF_ADVANCED)] = section(
+            vol.Schema(advanced), {"collapsed": True}
+        )
+        return fields
+
+    def _keep_settings(self, user_input: dict) -> dict[str, str]:
+        """Keep the settings; a field left empty removes the old value."""
+        values = {**user_input, **user_input[CONF_ADVANCED]}
+        del values[CONF_ADVANCED]
+        if not isinstance(values.get(CONF_SOURCE_NAMES) or {}, dict):
+            return {"base": "invalid_source_names"}
+        for key in (*ENTITY_SETTINGS, CONF_SOURCE_NAMES):
+            self._values.pop(key, None)
+            if not values.get(key):
+                values.pop(key, None)
+        self._values.update(
+            to_stored(
+                self.hass, _whole(values, (CONF_POWER_SENSOR_DELAY,)), ENTITY_SETTINGS
+            )
+        )
+        return {}
+
+
+class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
+    """Add a device."""
+
+    VERSION = 1
+    _saves_at_once = False
+
+    def __init__(self) -> None:
+        """Start without settings."""
+        self._values = {}
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        """Return the flow that edits a device."""
+        return SmartIROptionsFlow(config_entry)
+
+    async def async_step_user(self, user_input=None):
+        """Choose the kind of device."""
+        return self.async_show_menu(step_id="user", menu_options=DEVICE_TYPES)
+
+    async def _async_start(self, device_type: str):
+        self._device_type = device_type
+        return await self.async_step_emitter()
+
+    async def async_step_climate(self, user_input=None):
+        """Add an air conditioner."""
+        return await self._async_start(CLIMATE)
+
+    async def async_step_media_player(self, user_input=None):
+        """Add a TV or an audio device."""
+        return await self._async_start(MEDIA_PLAYER)
+
+    async def async_step_fan(self, user_input=None):
+        """Add a fan."""
+        return await self._async_start("fan")
+
+    async def async_step_light(self, user_input=None):
+        """Add a light."""
+        return await self._async_start("light")
+
+    async def _async_controller_done(self):
+        return await self.async_step_code_source()
+
+    async def _async_code_done(self):
+        return await self.async_step_details()
+
+    async def async_step_details(self, user_input=None):
+        """Name the device and choose its sensors."""
+        errors = {}
+        if user_input is not None:
+            values = dict(user_input)
+            if not (name := values.pop(CONF_NAME).strip()):
+                errors[CONF_NAME] = "name_required"
+            elif not (errors := self._keep_settings(values)):
+                return self.async_create_entry(
+                    title=name,
+                    data={CONF_DEVICE_TYPE: self._device_type},
+                    options=self._values,
+                )
+
+        emitter = self._current_controller().get(INFRARED_ENTITY)
+        suggested = {CONF_NAME: await self._async_suggested_name(emitter)}
+        if self._device_type == CLIMATE:
+            suggested |= suggest_sensors(self.hass, emitter)
+        return self.async_show_form(
+            step_id="details",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(
+                    {vol.Required(CONF_NAME): TextSelector(), **self._settings_fields()}
+                ),
+                user_input or suggested,
+            ),
+            errors=errors,
+        )
+
+    async def _async_suggested_name(self, emitter: str | None) -> str:
+        """Return the kind of device, with the area of the emitter."""
+        texts = await async_get_translations(
+            self.hass, self.hass.config.language, "config", {DOMAIN}
+        )
+        name = texts[
+            f"component.{DOMAIN}.config.step.user.menu_options.{self._device_type}"
+        ]
+        area_id = entity_area(self.hass, emitter)
+        area = ar.async_get(self.hass).async_get_area(area_id) if area_id else None
+        return f"{name} {area.name}" if area else name
+
+
+class SmartIROptionsFlow(DeviceSteps, OptionsFlowWithReload):
+    """Edit a device."""
+
+    def __init__(self, config_entry) -> None:
+        """Start from the current settings."""
+        self._device_type = config_entry.data[CONF_DEVICE_TYPE]
+        self._values = dict(config_entry.options)
+
+    async def async_step_init(self, user_input=None):
+        """Choose what to change."""
+        return self.async_show_menu(
+            step_id="init", menu_options=["settings", "code_source", "emitter"]
+        )
+
+    async def _async_controller_done(self):
+        return self.async_create_entry(data=self._values)
+
+    async def _async_code_done(self):
+        return self.async_create_entry(data=self._values)
+
+    async def async_step_settings(self, user_input=None):
+        """Change the sensors and the advanced settings."""
+        errors = {}
+        if user_input is not None:
+            if not (errors := self._keep_settings(user_input)):
+                return self.async_create_entry(data=self._values)
+        current = to_entity_ids(self.hass, self._values, ENTITY_SETTINGS)
+        return self.async_show_form(
+            step_id="settings",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(self._settings_fields()),
+                user_input or {**current, CONF_ADVANCED: current},
+            ),
+            errors=errors,
+        )

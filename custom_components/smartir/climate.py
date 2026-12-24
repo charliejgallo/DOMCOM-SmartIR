@@ -33,6 +33,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import TemperatureConverter
 from .smartir_helpers import closest_match_value
+from .entry import entry_config
 from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
 
 _LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,13 @@ async def async_setup_platform(
         return
 
     async_add_entities([SmartIRClimate(hass, config, device_data)])
+
+
+async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
+    """Set up a device added from the interface."""
+    async_add_entities(
+        [SmartIRClimate(hass, entry_config(hass, entry), entry.runtime_data)]
+    )
 
 
 class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):

@@ -18,6 +18,7 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from .smartir_helpers import closest_match_index
+from .entry import entry_config
 from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,6 +57,13 @@ async def async_setup_platform(
         return
 
     async_add_entities([SmartIRLight(hass, config, device_data)])
+
+
+async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
+    """Set up a device added from the interface."""
+    async_add_entities(
+        [SmartIRLight(hass, entry_config(hass, entry), entry.runtime_data)]
+    )
 
 
 class SmartIRLight(SmartIR, LightEntity, RestoreEntity):

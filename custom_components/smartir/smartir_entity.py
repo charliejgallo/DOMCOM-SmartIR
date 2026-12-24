@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-import os.path
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, Event, EventStateChangedData, callback
@@ -17,6 +16,7 @@ from homeassistant.helpers.event import async_track_state_change_event, async_ca
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
+from . import library
 from .device_data import DeviceData
 from .controller import get_controller, get_controller_schema
 
@@ -25,6 +25,7 @@ _LOGGER = logging.getLogger(__name__)
 DEFAULT_DELAY = 0.5
 DEFAULT_POWER_SENSOR_DELAY = 10
 
+CONF_DEVICE_INFO = "device_info"
 CONF_UNIQUE_ID = "unique_id"
 CONF_DEVICE_CODE = "device_code"
 CONF_CONTROLLER_DATA = "controller_data"
@@ -54,27 +55,18 @@ async def load_device_data_file(config, device_class, check_data, hass):
     ``custom_codes`` is looked up before the ``codes`` shipped with SmartIR.
     Returns None when the file is missing or invalid.
     """
-    file_name = f"{config.get(CONF_DEVICE_CODE)}.json"
-
-    def _read():
-        base = os.path.dirname(os.path.abspath(__file__))
-        custom_dir = os.path.join(base, "custom_codes", device_class)
-        os.makedirs(custom_dir, exist_ok=True)
-        for directory in (custom_dir, os.path.join(base, "codes", device_class)):
-            path = os.path.join(directory, file_name)
-            if os.path.exists(path):
-                return path, DeviceData.read_file_as_json(path)
-        return None, None
-
-    path, device_data = await hass.async_add_executor_job(_read)
+    code = config.get(CONF_DEVICE_CODE)
+    path, device_data = await hass.async_add_executor_job(
+        library.read_device, device_class, code
+    )
     if path is None:
         _LOGGER.error(
-            "The %s device JSON file '%s' does not exist!", device_class, file_name
+            "The %s device JSON file '%s.json' does not exist!", device_class, code
         )
         return None
 
     _LOGGER.debug("Loaded %s device JSON file '%s'.", device_class, path)
-    if await DeviceData.check_file(file_name, device_data, device_class, check_data):
+    if await DeviceData.check_file(path.name, device_data, device_class, check_data):
         return device_data
     return None
 
@@ -100,6 +92,9 @@ class SmartIR:
         self._support_flags = 0
         self._unique_id = config.get(CONF_UNIQUE_ID)
         self._name = config.get(CONF_NAME)
+        # Devices added from the interface; the entity takes the device's name.
+        self._attr_device_info = config.get(CONF_DEVICE_INFO)
+        self._attr_has_entity_name = self._attr_device_info is not None
         self._device_code = config.get(CONF_DEVICE_CODE)
         self._controller_data = config.get(CONF_CONTROLLER_DATA)
         self._delay = config.get(CONF_DELAY)

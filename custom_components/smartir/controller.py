@@ -5,8 +5,10 @@ import functools
 import ipaddress
 import json
 
+from infrared_protocols.commands import Command as InfraredCommand
 import requests
 
+from homeassistant.components.infrared import async_send_command
 from homeassistant.const import ATTR_ENTITY_ID
 
 from . import code_converter
@@ -19,6 +21,7 @@ from .controller_const import (
     ESPHOME_CONTROLLER,
     ZHA_CONTROLLER,
     UFOR11_CONTROLLER,
+    INFRARED_CONTROLLER,
     CONTROLLER_NATIVE_ENCODING,
     CONTROLLER_CONF,
 )
@@ -27,7 +30,7 @@ LOOKIN_TIMEOUT = 10
 
 
 def get_controller(hass, encoding, controller_data):
-    """Return a controller for the physical device configured in YAML.
+    """Return a controller for the configured physical device.
 
     The transmitter comes from the configuration's ``controller_type``;
     ``encoding`` is the format the codes are stored in inside the device file.
@@ -42,6 +45,7 @@ def get_controller(hass, encoding, controller_data):
         ESPHOME_CONTROLLER: ESPHomeController,
         ZHA_CONTROLLER: ZHAController,
         UFOR11_CONTROLLER: UFOR11Controller,
+        INFRARED_CONTROLLER: InfraredController,
     }
 
     controller = controller_data[CONTROLLER_CONF["CONTROLLER_TYPE"]]
@@ -54,6 +58,14 @@ def get_controller(hass, encoding, controller_data):
 def get_controller_schema(vol, cv):
     """Return a controller schema."""
     schema = vol.Any(
+        vol.Schema(
+            {
+                vol.Required(CONTROLLER_CONF["CONTROLLER_TYPE"]): vol.Equal(
+                    INFRARED_CONTROLLER
+                ),
+                vol.Required(CONTROLLER_CONF["INFRARED_ENTITY"]): cv.entity_id_or_uuid,
+            }
+        ),
         vol.Schema(
             {
                 vol.Required(CONTROLLER_CONF["CONTROLLER_TYPE"]): vol.Equal(
@@ -274,3 +286,32 @@ class UFOR11Controller(MQTTController):
         """Send a single stored command."""
         # Not a generic topic: the payload is always a Tuya code.
         await self._publish(json.dumps({"ir_code_to_send": self._to_native(command)}))
+
+
+class TimingsCommand(InfraredCommand):
+    """A stored code, as Home Assistant hands it to an infrared emitter."""
+
+    def __init__(self, timings, modulation):
+        """Initialize the command."""
+        super().__init__(modulation=modulation)
+        self._timings = timings
+
+    def get_raw_timings(self):
+        """Return the durations: marks are positive and spaces negative."""
+        return self._timings
+
+
+class InfraredController(AbstractController):
+    """Sends through an infrared emitter entity of Home Assistant."""
+
+    async def _send_one(self, command):
+        """Send a single stored command."""
+        pulses = code_converter.decode_to_pulses(command, self._encoding)
+        timings = [p if i % 2 == 0 else -p for i, p in enumerate(pulses)]
+        await async_send_command(
+            self.hass,
+            self._conf("INFRARED_ENTITY"),
+            TimingsCommand(
+                timings, code_converter.carrier_frequency(command, self._encoding)
+            ),
+        )

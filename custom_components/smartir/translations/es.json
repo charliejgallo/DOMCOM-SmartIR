@@ -1,0 +1,263 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "¿Qué querés controlar?",
+        "menu_options": {
+          "climate": "Aire acondicionado",
+          "media_player": "TV o audio",
+          "fan": "Ventilador",
+          "light": "Luz"
+        }
+      },
+      "emitter": {
+        "title": "¿Desde dónde se manda la señal?",
+        "description": "Estos son los emisores infrarrojos que Home Assistant ya conoce.",
+        "data": {
+          "infrared_entity": "Emisor infrarrojo",
+          "manual": "Mi emisor no está en la lista"
+        },
+        "data_description": {
+          "infrared_entity": "El que apunta al equipo.",
+          "manual": "Configurarlo a mano, como en YAML."
+        }
+      },
+      "controller": {
+        "title": "Emisor",
+        "data": {
+          "controller_type": "Tipo"
+        }
+      },
+      "controller_data": {
+        "title": "Emisor {controller}",
+        "data": {
+          "remote_entity": "Entidad de control remoto",
+          "num_repeats": "Repeticiones",
+          "delay_secs": "Pausa entre repeticiones",
+          "mqtt_topic": "Topic MQTT",
+          "remote_host": "Dirección IP",
+          "esphome_service": "Acción de ESPHome",
+          "zha_ieee": "Dirección IEEE",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Tipo de cluster",
+          "zha_command": "Comando",
+          "zha_command_type": "Tipo de comando"
+        },
+        "data_description": {
+          "mqtt_topic": "Por ejemplo: zigbee2mqtt/MiEmisor/set"
+        }
+      },
+      "code_source": {
+        "title": "¿Cómo buscamos el código?",
+        "menu_options": {
+          "manufacturer": "Por marca y modelo",
+          "code": "Ya sé el número de código"
+        }
+      },
+      "manufacturer": {
+        "title": "Marca",
+        "data": {
+          "manufacturer": "Marca"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "Si tu modelo no aparece, probá los códigos uno por uno: muchos modelos usan el mismo control.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "code": {
+        "title": "Número de código",
+        "data": {
+          "device_code": "Código"
+        },
+        "data_description": {
+          "device_code": "De la biblioteca o propio, guardado en custom_codes."
+        }
+      },
+      "details": {
+        "title": "Últimos datos",
+        "data": {
+          "name": "Nombre",
+          "temperature_sensor": "Sensor de temperatura",
+          "humidity_sensor": "Sensor de humedad",
+          "power_sensor": "Sensor de encendido",
+          "device_class": "Tipo de equipo"
+        },
+        "data_description": {
+          "temperature_sensor": "Los sensores son opcionales. Los sugeridos son los del emisor o los de su área.",
+          "power_sensor": "Opcional. Avisa si el equipo se prende o se apaga con su control."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Configuración avanzada",
+            "data": {
+              "delay": "Pausa entre señales",
+              "power_sensor_delay": "Espera para verificar el encendido",
+              "power_sensor_restore_state": "Conservar los ajustes al usar el control",
+              "source_names": "Nombres de las fuentes"
+            },
+            "data_description": {
+              "delay": "Subila si el equipo pierde alguna.",
+              "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
+              "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
+              "source_names": "Nombre nuevo de cada fuente; vacío la oculta."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Elegí un emisor o marcá que no está en la lista",
+      "invalid_controller": "Algún dato no es válido para este emisor",
+      "manufacturer_required": "Elegí una marca de la lista",
+      "code_not_a_number": "Escribí solo el número",
+      "code_not_found": "No hay ningún archivo con ese número",
+      "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
+      "code_incompatible": "El emisor elegido no puede mandar este código",
+      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\"",
+      "name_required": "Escribí un nombre"
+    },
+    "abort": {
+      "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "¿Qué querés cambiar?",
+        "menu_options": {
+          "settings": "Sensores y ajustes",
+          "code_source": "Código",
+          "emitter": "Emisor"
+        }
+      },
+      "emitter": {
+        "title": "¿Desde dónde se manda la señal?",
+        "description": "Estos son los emisores infrarrojos que Home Assistant ya conoce.",
+        "data": {
+          "infrared_entity": "Emisor infrarrojo",
+          "manual": "Mi emisor no está en la lista"
+        },
+        "data_description": {
+          "infrared_entity": "El que apunta al equipo.",
+          "manual": "Configurarlo a mano, como en YAML."
+        }
+      },
+      "controller": {
+        "title": "Emisor",
+        "data": {
+          "controller_type": "Tipo"
+        }
+      },
+      "controller_data": {
+        "title": "Emisor {controller}",
+        "data": {
+          "remote_entity": "Entidad de control remoto",
+          "num_repeats": "Repeticiones",
+          "delay_secs": "Pausa entre repeticiones",
+          "mqtt_topic": "Topic MQTT",
+          "remote_host": "Dirección IP",
+          "esphome_service": "Acción de ESPHome",
+          "zha_ieee": "Dirección IEEE",
+          "zha_endpoint_id": "Endpoint",
+          "zha_cluster_id": "Cluster",
+          "zha_cluster_type": "Tipo de cluster",
+          "zha_command": "Comando",
+          "zha_command_type": "Tipo de comando"
+        },
+        "data_description": {
+          "mqtt_topic": "Por ejemplo: zigbee2mqtt/MiEmisor/set"
+        }
+      },
+      "code_source": {
+        "title": "¿Cómo buscamos el código?",
+        "menu_options": {
+          "manufacturer": "Por marca y modelo",
+          "code": "Ya sé el número de código"
+        }
+      },
+      "manufacturer": {
+        "title": "Marca",
+        "data": {
+          "manufacturer": "Marca"
+        }
+      },
+      "model": {
+        "title": "{manufacturer}",
+        "description": "Si tu modelo no aparece, probá los códigos uno por uno: muchos modelos usan el mismo control.",
+        "data": {
+          "device_code": "Código"
+        }
+      },
+      "code": {
+        "title": "Número de código",
+        "data": {
+          "device_code": "Código"
+        },
+        "data_description": {
+          "device_code": "De la biblioteca o propio, guardado en custom_codes."
+        }
+      },
+      "settings": {
+        "title": "Sensores y ajustes",
+        "data": {
+          "temperature_sensor": "Sensor de temperatura",
+          "humidity_sensor": "Sensor de humedad",
+          "power_sensor": "Sensor de encendido",
+          "device_class": "Tipo de equipo"
+        },
+        "data_description": {
+          "temperature_sensor": "Los sensores son opcionales. Los sugeridos son los del emisor o los de su área.",
+          "power_sensor": "Opcional. Avisa si el equipo se prende o se apaga con su control."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Configuración avanzada",
+            "data": {
+              "delay": "Pausa entre señales",
+              "power_sensor_delay": "Espera para verificar el encendido",
+              "power_sensor_restore_state": "Conservar los ajustes al usar el control",
+              "source_names": "Nombres de las fuentes"
+            },
+            "data_description": {
+              "delay": "Subila si el equipo pierde alguna.",
+              "power_sensor_delay": "Cuánto esperar antes de mirar el sensor de encendido.",
+              "power_sensor_restore_state": "Si el equipo se prendió con su control, mostrar los últimos ajustes conocidos.",
+              "source_names": "Nombre nuevo de cada fuente; vacío la oculta."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "emitter_required": "Elegí un emisor o marcá que no está en la lista",
+      "invalid_controller": "Algún dato no es válido para este emisor",
+      "manufacturer_required": "Elegí una marca de la lista",
+      "code_not_a_number": "Escribí solo el número",
+      "code_not_found": "No hay ningún archivo con ese número",
+      "code_invalid": "El archivo del código tiene errores; el registro dice cuáles",
+      "code_incompatible": "El emisor elegido no puede mandar este código",
+      "invalid_source_names": "Escribí cada fuente como \"anterior: nuevo\""
+    },
+    "abort": {
+      "incompatible_code": "Ese emisor no puede mandar el código de este equipo. Elegí primero otro código."
+    }
+  },
+  "selector": {
+    "media_player_class": {
+      "options": {
+        "tv": "TV",
+        "speaker": "Parlante",
+        "receiver": "Receptor"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "El archivo {code}.json no existe o tiene errores"
+    }
+  }
+}

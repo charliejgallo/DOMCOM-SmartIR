@@ -1,0 +1,399 @@
+"""Tests of the devices added and edited from the interface."""
+
+import asyncio
+import json
+from types import MappingProxyType
+
+import pytest
+
+pytest.importorskip("homeassistant")
+
+from homeassistant.components.infrared import InfraredEmitterEntity  # noqa: E402
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState  # noqa: E402
+from homeassistant.const import EntityCategory  # noqa: E402
+from homeassistant.helpers import (  # noqa: E402
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+)
+from homeassistant.helpers.data_entry_flow import FlowManagerIndexView  # noqa: E402
+from homeassistant.setup import async_setup_component  # noqa: E402
+
+import code_converter as cc  # noqa: E402
+from conftest import ROOT  # noqa: E402
+from custom_components.smartir import library  # noqa: E402
+from test_platforms import call, commands, home  # noqa: E402
+
+EMITTER = "infrared.blaster"
+ADVANCED = {
+    "delay": 0,
+    "power_sensor_delay": 10,
+    "power_sensor_restore_state": True,
+}
+
+
+class Emitter(InfraredEmitterEntity):
+    """An emitter that keeps what it is asked to send."""
+
+    _attr_name = "Blaster"
+    _attr_unique_id = "blaster"
+
+    def __init__(self):
+        self.sent = []
+
+    async def async_send_command(self, command):
+        self.sent.append(command)
+
+
+async def add_emitter(hass):
+    """Add an emitter in the area Quincho."""
+    assert await async_setup_component(hass, "infrared", {})
+    emitter = Emitter()
+    await hass.data["infrared"].async_add_entities([emitter])
+    area = ar.async_get(hass).async_create("Quincho")
+    er.async_get(hass).async_update_entity(EMITTER, area_id=area.id)
+    await hass.async_block_till_done()
+    return emitter, area.id
+
+
+def add_sensors(hass, name, area_id, *kinds, **options):
+    """Add a device with one sensor per kind; returns their entity ids."""
+    source = ConfigEntry(
+        version=1,
+        minor_version=1,
+        domain="other",
+        title="Other",
+        data={},
+        options={},
+        source="user",
+        unique_id=name,
+        discovery_keys=MappingProxyType({}),
+        subentries_data=(),
+    )
+    hass.config_entries._entries[source.entry_id] = source
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={("other", name)}
+    )
+    dr.async_get(hass).async_update_device(device.id, area_id=area_id)
+    return [
+        er.async_get(hass)
+        .async_get_or_create(
+            "sensor",
+            "other",
+            f"{name}_{kind}",
+            suggested_object_id=f"{name}_{kind}",
+            original_device_class=kind,
+            device_id=device.id,
+            config_entry=source,
+            **options,
+        )
+        .entity_id
+        for kind in kinds
+    ]
+
+
+async def follow(flows, result, *steps):
+    """Answer the steps of a flow, checking that the interface can draw them."""
+    for step in steps:
+        result = await flows.async_configure(result["flow_id"], step)
+        if result["type"] == "form":
+            json.dumps(FlowManagerIndexView(flows)._prepare_result_json(result))
+    return result
+
+
+def menu(step):
+    """Return the answer that picks an option of a menu."""
+    return {"next_step_id": step}
+
+
+def suggested(result):
+    """Return the values a form proposes."""
+    return {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
+
+
+async def start(hass, *steps):
+    """Start adding a device."""
+    flows = hass.config_entries.flow
+    result = await flows.async_init("smartir", context={"source": "user"})
+    assert result["type"] == "menu"
+    return await follow(flows, result, *steps)
+
+
+async def edit(hass, entry, *steps):
+    """Edit a device."""
+    flows = hass.config_entries.options
+    result = await follow(flows, await flows.async_init(entry.entry_id), *steps)
+    await hass.async_block_till_done()
+    return result
+
+
+async def add_climate(hass, **settings):
+    """Add the Sanyo of the library; returns its entry and the last form."""
+    form = await start(
+        hass,
+        menu("climate"),
+        {"infrared_entity": EMITTER},
+        menu("manufacturer"),
+        {"manufacturer": "Sanyo"},
+        {"device_code": "1502"},
+    )
+    assert form["step_id"] == "details", form
+    result = await follow(
+        hass.config_entries.flow,
+        form,
+        {"name": "Aire Quincho", "advanced": ADVANCED, **settings},
+    )
+    assert result["type"] == "create_entry", result
+    await hass.async_block_till_done()
+    return result["result"], form
+
+
+def test_add_use_and_remove(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            emitter, area_id = await add_emitter(hass)
+            sensors = add_sensors(hass, "room", area_id, "temperature", "humidity")
+            hass.states.async_set(sensors[0], "27.5", {"unit_of_measurement": "°C"})
+            entry, form = await add_climate(
+                hass, temperature_sensor=sensors[0], humidity_sensor=sensors[1]
+            )
+            assert suggested(form) == {
+                "name": "Air conditioner Quincho",
+                "temperature_sensor": sensors[0],
+                "humidity_sensor": sensors[1],
+            }
+            entity = "climate.aire_quincho"
+            state = hass.states.get(entity)
+            assert state.attributes["friendly_name"] == "Aire Quincho"
+            assert state.attributes["current_temperature"] == 27.5
+            (device,) = dr.async_entries_for_config_entry(
+                dr.async_get(hass), entry.entry_id
+            )
+            assert (device.name, device.area_id) == ("Aire Quincho", area_id)
+
+            await call(
+                hass, entity, "set_temperature", temperature=24, hvac_mode="cool"
+            )
+            path = ROOT / "codes" / "climate" / "1502.json"
+            encoding = json.loads(path.read_text())["commandsEncoding"]
+            fan = state.attributes["fan_mode"]
+            code = commands("climate", 1502)["cool"][fan]["24"]
+            timings = emitter.sent[-1].get_raw_timings()
+            assert [abs(t) for t in timings] == cc.decode_to_pulses(code, encoding)
+            assert all((t > 0) == (i % 2 == 0) for i, t in enumerate(timings))
+            assert emitter.sent[-1].modulation == 38000
+
+            # Renaming the sensor or the emitter does not break the device.
+            registry = er.async_get(hass)
+            registry.async_update_entity(sensors[0], new_entity_id="sensor.patio")
+            registry.async_update_entity(EMITTER, new_entity_id="infrared.patio")
+            hass.states.async_set("sensor.patio", "30", {"unit_of_measurement": "°C"})
+            await asyncio.sleep(0.1)
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.LOADED
+            assert hass.states.get(entity).attributes["current_temperature"] == 30
+            emitter.sent.clear()
+            await call(hass, entity, "turn_off")
+            assert emitter.sent
+
+            assert await hass.config_entries.async_remove(entry.entry_id)
+            await hass.async_block_till_done()
+            assert hass.states.get(entity) is None
+
+    asyncio.run(run())
+
+
+def test_edit(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, calls):
+            _, area_id = await add_emitter(hass)
+            sensors = add_sensors(hass, "room", area_id, "temperature", "humidity")
+            entry, _ = await add_climate(hass, temperature_sensor=sensors[0])
+
+            form = await edit(hass, entry, menu("settings"))
+            assert suggested(form)["temperature_sensor"] == sensors[0]
+            await follow(
+                hass.config_entries.options,
+                form,
+                {
+                    "humidity_sensor": sensors[1],
+                    "advanced": {**ADVANCED, "power_sensor_delay": 20},
+                },
+            )
+            assert "temperature_sensor" not in entry.options
+            assert entry.options["power_sensor_delay"] == 20
+
+            result = await edit(
+                hass, entry, menu("code_source"), menu("code"), {"device_code": "1832"}
+            )
+            assert result["type"] == "create_entry"
+            assert (
+                hass.states.get("climate.aire_quincho").attributes["device_code"]
+                == 1832
+            )
+            assert "humidity_sensor" in entry.options
+
+            topic = "zigbee2mqtt/blaster/set"
+            await edit(
+                hass,
+                entry,
+                menu("emitter"),
+                {"manual": True},
+                {"controller_type": "UFOR11"},
+                {"mqtt_topic": topic},
+            )
+            await call(hass, "climate.aire_quincho", "turn_on")
+            assert calls[-1]["topic"] == topic
+
+    asyncio.run(run())
+
+
+def test_errors(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            await add_emitter(hass)
+            flows = hass.config_entries.flow
+            form = await start(hass, menu("fan"), {})
+            assert form["errors"] == {"infrared_entity": "emitter_required"}
+            brand = await start(
+                hass,
+                menu("fan"),
+                {"infrared_entity": EMITTER},
+                menu("manufacturer"),
+                {"manufacturer": "Nobody"},
+            )
+            assert brand["errors"] == {"manufacturer": "manufacturer_required"}
+            assert (await follow(flows, brand, {"manufacturer": "argo"}))[
+                "step_id"
+            ] == "model"
+            form = await follow(flows, form, {"infrared_entity": EMITTER}, menu("code"))
+            # Radio codes can only be sent by a Broadlink.
+            radio = next(
+                path.stem
+                for path in sorted((ROOT / "codes" / "fan").glob("*.json"))
+                if is_radio(path)
+            )
+            for code, error in (
+                ("abc", "code_not_a_number"),
+                ("../1", "code_not_a_number"),
+                ("99999", "code_not_found"),
+                (radio, "code_incompatible"),
+            ):
+                form = await follow(flows, form, {"device_code": code})
+                assert form["errors"] == {"device_code": error}, code
+
+    asyncio.run(run())
+
+
+def is_radio(path):
+    """Whether the codes of a device file cannot become infrared timings."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    code = data["commands"]
+    while not isinstance(code, str):
+        code = next(iter(code.values() if isinstance(code, dict) else code))
+    try:
+        cc.decode_to_pulses(code, data["commandsEncoding"])
+    except ValueError:
+        return True
+    return False
+
+
+@pytest.mark.parametrize(
+    ("platform", "code"), [("fan", 1040), ("light", 1000), ("media_player", 1000)]
+)
+def test_other_devices_without_emitters(tmp_path, platform, code):
+    async def run():
+        async with home(tmp_path) as (hass, calls):
+            settings = {"device_class": "tv"} if platform == "media_player" else {}
+            result = await start(
+                hass,
+                menu(platform),
+                {"controller_type": "UFOR11"},
+                {"mqtt_topic": "zigbee2mqtt/blaster/set"},
+                menu("code"),
+                {"device_code": str(code)},
+                {"name": "Test", "advanced": ADVANCED, **settings},
+            )
+            assert result["type"] == "create_entry", result
+            await hass.async_block_till_done()
+            assert (await call(hass, f"{platform}.test", "turn_on")).state == "on"
+            assert calls
+
+    asyncio.run(run())
+
+
+def test_suggested_sensors(tmp_path):
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            _, area_id = await add_emitter(hass)
+            other = ar.async_get(hass).async_create("Taller")
+
+            async def proposed():
+                form = await start(
+                    hass,
+                    menu("climate"),
+                    {"infrared_entity": EMITTER},
+                    menu("code"),
+                    {"device_code": "1502"},
+                )
+                values = suggested(form)
+                return values.get("temperature_sensor"), values.get("humidity_sensor")
+
+            add_sensors(hass, "far", other.id, "temperature", "humidity")
+            add_sensors(
+                hass,
+                "chip",
+                area_id,
+                "temperature",
+                entity_category=EntityCategory.DIAGNOSTIC,
+            )
+            assert await proposed() == (None, None)
+
+            # A panel that only measures temperature loses to the full sensor.
+            add_sensors(hass, "panel", area_id, "temperature")
+            assert await proposed() == ("sensor.panel_temperature", None)
+            add_sensors(hass, "room", area_id, "temperature", "humidity")
+            assert await proposed() == (
+                "sensor.room_temperature",
+                "sensor.room_humidity",
+            )
+
+            # With two candidates it does not guess, unless the area has its own.
+            add_sensors(hass, "second", area_id, "temperature", "humidity")
+            assert await proposed() == (None, None)
+            hass.states.async_set(
+                "sensor.second_temperature",
+                "20",
+                {"device_class": "temperature", "unit_of_measurement": "°C"},
+            )
+            ar.async_get(hass).async_update(
+                area_id, temperature_entity_id="sensor.second_temperature"
+            )
+            assert await proposed() == ("sensor.second_temperature", None)
+
+    asyncio.run(run())
+
+
+def test_translations_match():
+    """Both languages have the same texts."""
+
+    def keys(node):
+        return {k: keys(v) if isinstance(v, dict) else None for k, v in node.items()}
+
+    folder = ROOT / "custom_components" / "smartir" / "translations"
+    english, spanish = (
+        json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        for name in ("en", "es")
+    )
+    assert keys(english) == keys(spanish)
+
+
+def test_every_file_of_the_library_is_listed():
+    for platform in ("climate", "fan", "light", "media_player"):
+        listed = {file.code for file in library.list_devices(platform)}
+        files = {p.stem for p in (ROOT / "codes" / platform).glob("*.json")}
+        assert files <= listed
