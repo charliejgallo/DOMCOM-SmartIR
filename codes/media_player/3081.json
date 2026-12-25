@@ -1,0 +1,52 @@
+{
+  "manufacturer": "Technika",
+  "supportedModels": [
+    "22-880"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgAVAB0dOh0dHR0dHR0dOjodHTodHTodHQ0FAA==",
+    "off": "JgAVAB0dOh0dHR0dHR0dOjodHTodHTodHQ0FAA==",
+    "volumeUp": "JgAVAB0dOh0dHR0dHR0dOjo6Oh0dHR0dHQ0FAA==",
+    "volumeDown": "JgAVAB0dOh0dHR0dHR0dOjo6Oh0dHR06HQ0FAA==",
+    "mute": "JgAVAB0dOh0dHR0dHR0dOjodHTodHTo6HQ0FAA==",
+    "nextChannel": "JgAXAB0dOh0dHR0dHR0dOh0dOh0dHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+    "previousChannel": "JgAXAB0dOh0dHR0dHR0dOh0dOh0dHR0dHTodDQUAAAAAAAAAAAAAAAAAAAA=",
+    "sources": {
+      "Screen": "JgAVAB0dOh0dHR0dHR0dOjodHTo6Oh0dHQ0FAA==",
+      "Language": "JgAXAB0dOh0dHR0dHR0dOjodHTodHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Subtitle": "JgAXAB0dOh0dHR0dHR0dOjo6HR0dHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "RC5 2E": "JgAVAB0dOh0dHR0dHR0dOh0dOjodHR0dOg0FAA==",
+      "Red": "JgAXAB0dOh0dHR0dHR0dOh0dHR06Oh0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Green": "JgAVAB0dOh0dHR0dHR0dOh0dHR06Oh0dOg0FAA==",
+      "Yellow": "JgAVAB0dOh0dHR0dHR0dOh0dHR06HR06Og0FAA==",
+      "Blue": "JgAVAB0dOh0dHR0dHR0dOh0dHR06OjodHQ0FAA==",
+      "Channel 1": "JgAXAB0dOh0dHR0dHR0dOjodHR0dHR0dHTodDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 2": "JgAVAB0dOh0dHR0dHR0dOjodHR0dHR06Og0FAA==",
+      "Channel 3": "JgAXAB0dOh0dHR0dHR0dOjodHR0dHR06HR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 4": "JgAVAB0dOh0dHR0dHR0dOjodHR0dOjodHQ0FAA==",
+      "Channel 5": "JgAVAB0dOh0dHR0dHR0dOjodHR0dOjo6HQ0FAA==",
+      "Channel 6": "JgAVAB0dOh0dHR0dHR0dOjodHR0dOh0dOg0FAA==",
+      "Channel 7": "JgAXAB0dOh0dHR0dHR0dOjodHR0dOh0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 8": "JgAVAB0dOh0dHR0dHR0dOjodHTo6HR0dHQ0FAA==",
+      "RC5 3C": "JgAXAB0dOh0dHR0dHR0dOh0dHR0dHR0dOh0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 9": "JgAVAB0dOh0dHR0dHR0dOjodHTo6HR06HQ0FAA==",
+      "Channel 0": "JgAXAB0dOh0dHR0dHR0dOjodHR0dHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Swap": "JgAVAB0dOh0dHR0dHR0dOh0dOh0dHR06Og0FAA==",
+      "Menu": "JgAXAB0dOh0dHR0dHR0dOh0dHR06HR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Up": "JgATAB0dOh0dHR0dHR0dOjo6Ojo6HR0NBQAAAA==",
+      "Down": "JgAVAB0dOh0dHR0dHR0dOjo6Oh0dOh0dHQ0FAA==",
+      "Left": "JgATAB0dOh0dHR0dHR0dOjo6Ojo6Oh0NBQAAAA==",
+      "Right": "JgATAB0dOh0dHR0dHR0dOjo6OjodHToNBQAAAA==",
+      "Return": "JgATAB0dOh0dHR0dHR0dOjodHTo6OjoNBQAAAA==",
+      "OK": "JgAVAB0dOh0dHR0dHR0dOh0dHR06Ojo6HQ0FAA==",
+      "Source": "JgAXAB0dOh0dHR0dHR0dOh0dHR0dHTodHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Fav": "JgAVAB0dOh0dHR0dHR0dOh0dOjo6HR0dHQ0FAA==",
+      "Presets": "JgAVAB0dOh0dHR0dHR0dOjodHTodHR0dOg0FAA==",
+      "Sleep": "JgATAB0dOh0dHR0dHR0dOh0dOjo6OjoNBQAAAA==",
+      "Info": "JgATAB0dOh0dHR0dHR0dOjo6Oh0dOjoNBQAAAA==",
+      "Guide": "JgAXAB0dOh0dHR0dHR0dOh0dOjodHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA="
+    }
+  }
+}

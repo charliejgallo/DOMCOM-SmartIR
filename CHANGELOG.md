@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- 115 more devices: 102 televisions, projectors and audio systems (3000 to 3101)
+  and 13 lights (3000 to 3012), from the part of Flipper-IRDB published under
+  CC0. Checked on a computer, not on the devices.
+- New tool, `tools/convert_flipper.py`: converts a Flipper Zero remote (`.ir`)
+  into a media player or a light.
 - New TV: Top House, remote 498TH2 (1680), with channels, numbers and arrows.
 - Fixed: the commands made of several codes, such as HDMI in 1300 (OKI) or
   channel 11 in 1000 (Philips), were sent without a pause between them, except

@@ -1,0 +1,48 @@
+{
+  "manufacturer": "Marantz",
+  "supportedModels": [
+    "SR7009",
+    "RC026SR (remote)"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgAXAB4dHh4dHjoeHR4dHh0eHR4dOh0eOh4dDQUAAAAAAAAAAAAAAAAAAAA=",
+    "off": "JgAXAB4dHh4dHjoeHR4dHh0eHR4dOh0eOh4dDQUAAAAAAAAAAAAAAAAAAAA=",
+    "volumeUp": "JgAVAB4eOjo7Hh0eHR4dHh06Ox4dHh0eHQ0FAA==",
+    "volumeDown": "JgAXAB0dHh0dHTsdHh0dHR4dHjo7HR0dHjoeDQUAAAAAAAAAAAAAAAAAAAA=",
+    "mute": "JgAVAB4dOzo7HR4dHR0eHR0dHjoeHTs6Hg0FAA==",
+    "nextChannel": "JgAfAB0eHR4dHh0eOjoeHh2SOx4dHh0eHR4dHh06Ozo7Hh0NBQAAAAAAAAA=",
+    "previousChannel": "JgAbAB0eOjodHjo6Hh0dkjseHR0dHh06Ozo7OjseHQ0FAAAAAAAAAAAAAAA=",
+    "sources": {
+      "Blu-ray": "JgAjAB0eHR46Hh06Hh4cHh2SHh4dHh0eHR4dHToeHR4dHh0eHR4dDQUAAAA=",
+      "Media Player": "JgAXAB4eOh4dHh06OzoeHR0eHR4dHh0eHR4dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Game": "JgAjAB0eHR4dHjoeHR4dHh2SHR4dHh0eHR4dHh06Hh4dHR4eHR06DQUAAAA=",
+      "Bluetooth": "JgAfAB4eOjo7Hh0eHR0dkh4eHR0dHh06Ox4dOjseHR4dHh0NBQAAAAAAAAA=",
+      "Internet Radio": "JgAdAB0eHR4dHR0eOjodHh2SHh46Ojs6Hh0dHjoeHTo7DQUAAAAAAAAAAAA=",
+      "iPod/USB": "JgAfAB0eOjodHjoeHR4drh4eHR4dHh0eHR46Hh06OzoeHh0NBQAAAAAAAAA=",
+      "Tuner": "JgAZAB0dHR0eHTseHR0dOh0dHR0eHR0dHR0eHR0NBQAAAAAAAAAAAAAAAAA=",
+      "Online Music": "JgAdAB4eOjodHjo6HR4dkh4eHR4dHh0eHR46Hh06Ozo7DQUAAAAAAAAAAAA=",
+      "Phono": "JgAXAB0eHR4dHjo6OzodHh0eHR0dHh0eHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Cable/Sat": "JgAXAB4eOh4dHh06HR46Oh4dHR4dHh0dHR4dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "DVD": "JgAhAB4dHR0dHTseHR0dHR6SHh0eHR0dHh0eHR0dHh0eOjs6Ow0FAAAAAAA=",
+      "AUX 1": "JgAhAB0dOzo7HR0dHR0ekh4dHR0eHR4dHR0dHR4dHh0dOh0dOw0FAAAAAAA=",
+      "AUX 2": "JgAlAB4dHR0dHTsdHh0dHR2SHh0eHR0dHR0eHR0dHh0eHR06Hh0dHR0NBQA=",
+      "CD": "JgAVAB0dOzo7OjsdHjodHR0dHh0eHR0dHg0FAA==",
+      "Info": "JgAhAB0eHR4dHjoeHR4dHh2SHh0dOh4dHR4dHjoeHTo7Hh0eHQ0FAAAAAAA=",
+      "Option": "JgAdADsdHTo7HR0dHR0ekh46Ox0eOjsdHR0eOjs6Hh0eDQUAAAAAAAAAAAA=",
+      "Back": "JgAdADs6Hh07HR0dHh0ekR06OzodHR4dOx0eHR06Ox0eDQUAAAAAAAAAAAA=",
+      "Setup": "JgAdADsdHjo7HR4dHh0dkh06Ox0eOjs6Hh0dHR4dOx0eDQUAAAAAAAAAAAA=",
+      "UP": "JgAVADs6Hxs8Gx4dHR0dHR46PBsdHR4dHg0FAA==",
+      "DOWN": "JgAVADwbHTo9Gx4dHR0dHR46PBsdHR46HQ0FAA==",
+      "LEFT": "JgATADs6HR07HR4dHh0dHR46Ozo7Oh4NBQAAAA==",
+      "RIGHT": "JgATADsdHjo7HR0dHh0eHR06OzodHTsNBQAAAA==",
+      "ENTER": "JgAVADs6Hh07HR0dHR0eHR46OzodHR0dHQ0FAA==",
+      "Sleep": "JgAbADsdHTo7HR4dHR0ekh46HR0eHTs6Ox0dOjs6Ow0FAAAAAAAAAAAAAAA=",
+      "Smart Select 1": "JgAdADs6Hh46Hh0dHR0dkh46HR4dHjoeHR4dOjs6OzoeDQUAAAAAAAAAAAA=",
+      "Smart Select 2": "JgAdADsdHTo7HR0dHR0ekh46Hh0eHTsdHh0dOjs6HR07DQUAAAAAAAAAAAA=",
+      "Smart Select 3": "JgAfADs6Hh07HR4dHh0dkh46Hh0eHTsdHh0eOjs6Hh0eHR4NBQAAAAAAAAA=",
+      "Smart Select 4": "JgAfADsdHjo7HR0dHh0ekh46Hh0eHTsdHR0dOh4dOx0dHR4NBQAAAAAAAAA="
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "manufacturer": "Marantz",
+  "supportedModels": [
+    "CD5003"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgATAB0dOjo6OjodHR0dHR06HR06HR0NBQAAAA==",
+    "off": "JgATAB0dOjo6OjodHR0dHR06HR06HR0NBQAAAA==",
+    "nextChannel": "JgATAB0dOjo6OjodHTo6HR0dHR0dHR0NBQAAAA==",
+    "previousChannel": "JgATAB0dOjo6OjodHTo6HR0dHR0dOh0NBQAAAA==",
+    "sources": {
+      "Open/Close": "JgARAB0dOjo6OjodHTo6Oh0dOjodDQUAAAAAAA==",
+      "Play": "JgARAB0dOjo6OjodHTodHTo6OjodDQUAAAAAAA==",
+      "Pause": "JgATAB0dOjo6OjodHTodHTodHR0dHR0NBQAAAA==",
+      "Stop": "JgARAB0dOjo6OjodHTodHTo6HR06DQUAAAAAAA==",
+      "Repeat": "JgATAB0dOjo6OjodHR0dOh0dHR06Oh0NBQAAAA==",
+      "Prog": "JgARAB0dOjo6OjodHTo6HR06Oh0dDQUAAAAAAA==",
+      "Random": "JgATAB0dOjo6OjodHR0dOh0dHR06HR0NBQAAAA==",
+      "Channel 1": "JgAVAB0dOjo6OjodHR0dHR0dHR0dHR06HQ0FAA==",
+      "Channel 2": "JgATAB0dOjo6OjodHR0dHR0dHR0dOjoNBQAAAA==",
+      "Channel 3": "JgAVAB0dOjo6OjodHR0dHR0dHR0dOh0dHQ0FAA==",
+      "Channel 4": "JgATAB0dOjo6OjodHR0dHR0dHTo6HR0NBQAAAA==",
+      "Channel 5": "JgATAB0dOjo6OjodHR0dHR0dHTo6Oh0NBQAAAA==",
+      "Channel 6": "JgATAB0dOjo6OjodHR0dHR0dHTodHToNBQAAAA==",
+      "Channel 7": "JgAVAB0dOjo6OjodHR0dHR0dHTodHR0dHQ0FAA==",
+      "Channel 8": "JgATAB0dOjo6OjodHR0dHR06Oh0dHR0NBQAAAA==",
+      "Channel 9": "JgATAB0dOjo6OjodHR0dHR06Oh0dOh0NBQAAAA==",
+      "Channel 0": "JgAVAB0dOjo6OjodHR0dHR0dHR0dHR0dHQ0FAA==",
+      "Display": "JgAVAB0dOjo6OjodHR0dHR06HR0dHR0dHQ0FAA==",
+      "Scroll": "JgATAB0dOjo6OjodHR0dHR06OjodHR0NBQAAAA==",
+      "Menu": "JgARADodHTo6OjodHR0dOjodHTo6DQUAAAAAAA==",
+      "Cancel": "JgATAB0dOjo6OjodHTodHTodHR0dOh0NBQAAAA==",
+      "Rev": "JgARAB0dOjo6OjodHTodHTodHTo6DQUAAAAAAA==",
+      "Ff": "JgARAB0dOjo6OjodHTodHTo6Oh0dDQUAAAAAAA==",
+      "Enter": "JgATADodHTo6OjodHR0dOjo6HR0dHR0NBQAAAA==",
+      "Text": "JgATADodHTo6OjodHR0dOh0dOh0dHR0NBQAAAA==",
+      "SOUND MODE": "JgATADodHTo6OjodHR0dHR0dHR0dOjoNBQAAAA=="
+    }
+  }
+}
