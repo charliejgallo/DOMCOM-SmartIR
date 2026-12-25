@@ -288,6 +288,9 @@ class UFOR11Controller(MQTTController):
         await self._publish(json.dumps({"ir_code_to_send": self._to_native(command)}))
 
 
+MAX_TIMING = 0xFFFF  # microseconds
+
+
 class TimingsCommand(InfraredCommand):
     """A stored code, as Home Assistant hands it to an infrared emitter."""
 
@@ -307,6 +310,9 @@ class InfraredController(AbstractController):
     async def _send_one(self, command):
         """Send a single stored command."""
         pulses = code_converter.decode_to_pulses(command, self._encoding)
+        # Tuya blasters hold each timing in 16 bits, and Zigbee2MQTT rejects the
+        # whole signal if one is longer, such as the pause many codes end with.
+        pulses = [min(p, MAX_TIMING) for p in pulses]
         timings = [p if i % 2 == 0 else -p for i, p in enumerate(pulses)]
         await async_send_command(
             self.hass,
