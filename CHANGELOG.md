@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.5 (2026-12-25)
 
 - 115 more devices: 102 televisions, projectors and audio systems (3000 to 3101)
   and 13 lights (3000 to 3012), from the part of Flipper-IRDB published under
