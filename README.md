@@ -405,7 +405,13 @@ Save the result as `custom_codes/media_player/<number>.json` or `custom_codes/li
 
 It does not convert air conditioners, which need one code per combination: use the [generator](#air-conditioner-file-generator). Nor fans with only a "next speed" button.
 
-Before sharing a converted file, check that its licence allows it. In Flipper-IRDB only the files added since August 2025 are CC0.
+**Is your device missing here?** [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) has about 1,800 more remotes. We do not include them because they were added before August 2025, when the project adopted its CC0 licence, and have none. If yours is there, you can convert it for your own use:
+
+1. Find the `.ir` file of your device in Flipper-IRDB, by type and brand, and download it.
+2. Convert it with the command above, with a number that the library does not use.
+3. Copy the result to `custom_codes` in your Home Assistant and add the device by its number.
+
+Please do not send us those files: we can only add the ones whose licence allows it, or the codes that you capture from your own remote.
 
 ### Upstream sync
 

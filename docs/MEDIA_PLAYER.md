@@ -209,3 +209,5 @@ In the players without channels, such as CD players, the next and previous butto
 ## Available codes for Media Player devices
 
 [**Media Player codes**](/docs/MEDIA_PLAYER_CODES.md)
+
+If yours is not in the list, you may be able to [convert a Flipper Zero remote](../README.md#flipper-zero-remotes) for your own use.

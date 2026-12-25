@@ -187,3 +187,5 @@ not show them yet.
 ## Available codes for Light devices
 
 [**Light codes**](/docs/LIGHT_CODES.md)
+
+If yours is not in the list, you may be able to [convert a Flipper Zero remote](../README.md#flipper-zero-remotes) for your own use.
