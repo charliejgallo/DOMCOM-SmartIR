@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Recognising the remote also reads Sony, Philips, Sky and Xiaomi remotes,
+  and many fans. Some of them could not be read, and in others different keys
+  were taken for the same one.
+
 ## 3.0.0-beta.3 (2026-12-24)
 
 - Fixed: with Zigbee2MQTT emitters, the codes that end with a long pause were
