@@ -3,6 +3,9 @@
 ## Unreleased
 
 - New TV: Top House, remote 498TH2 (1680), with channels, numbers and arrows.
+- Fixed: the commands made of several codes, such as HDMI in 1300 (OKI) or
+  channel 11 in 1000 (Philips), were sent without a pause between them, except
+  with Broadlink. They now wait the *Delay between signals* of the device.
 
 ## 3.0.0-beta.4 (2026-12-25)
 

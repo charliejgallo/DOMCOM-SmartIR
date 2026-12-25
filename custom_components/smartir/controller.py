@@ -1,6 +1,7 @@
 """IR transmitters supported by SmartIR."""
 
 from abc import ABC, abstractmethod
+import asyncio
 import functools
 import ipaddress
 import json
@@ -29,13 +30,14 @@ from .controller_const import (
 LOOKIN_TIMEOUT = 10
 
 
-def get_controller(hass, encoding, controller_data):
+def get_controller(hass, encoding, controller_data, delay):
     """Return a controller for the configured physical device.
 
     The transmitter comes from the configuration's ``controller_type``;
     ``encoding`` is the format the codes are stored in inside the device file.
     The two are independent: any stored encoding is converted to the
-    controller's native format at send time.
+    controller's native format at send time. ``delay`` is the pause, in seconds,
+    between the codes of a command that holds several.
     """
     controllers = {
         BROADLINK_CONTROLLER: BroadlinkController,
@@ -52,7 +54,7 @@ def get_controller(hass, encoding, controller_data):
     if controller not in controllers:
         raise ValueError("The controller '%s' is not supported." % controller)
 
-    return controllers[controller](hass, controller, encoding, controller_data)
+    return controllers[controller](hass, controller, encoding, controller_data, delay)
 
 
 def get_controller_schema(vol, cv):
@@ -139,11 +141,12 @@ def get_controller_schema(vol, cv):
 class AbstractController(ABC):
     """Representation of a controller."""
 
-    def __init__(self, hass, controller, encoding, controller_data):
+    def __init__(self, hass, controller, encoding, controller_data, delay):
         """Initialize the controller."""
         self.hass = hass
         self._encoding = encoding
         self._controller_data = controller_data
+        self._delay = delay
         self._native_encoding = CONTROLLER_NATIVE_ENCODING[controller]
 
     def _conf(self, key):
@@ -156,7 +159,11 @@ class AbstractController(ABC):
 
     async def send(self, command):
         """Send a command, or each command of a list in order."""
-        for single in command if isinstance(command, list) else [command]:
+        commands = command if isinstance(command, list) else [command]
+        for index, single in enumerate(commands):
+            if index:
+                # Without a pause the device misses some of them.
+                await asyncio.sleep(self._delay)
             await self._send_one(single)
 
     @abstractmethod

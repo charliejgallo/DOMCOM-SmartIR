@@ -121,6 +121,7 @@ class SmartIR:
             self.hass,
             self._commands_encoding,
             self._controller_data,
+            self._delay,
         )
 
     async def async_added_to_hass(self):
