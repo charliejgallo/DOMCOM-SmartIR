@@ -39,7 +39,7 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects and of their open pull requests: 562 device files (465 climate, 61 media player, 27 fan, 9 light).
+- **More devices.** The library joins the files of both previous projects and of their open pull requests: 563 device files (465 climate, 62 media player, 27 fan, 9 light).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files, and bring new devices from the original project.

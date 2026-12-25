@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New TV: Top House, remote 498TH2 (1680), with channels, numbers and arrows.
+
 ## 3.0.0-beta.4 (2026-12-25)
 
 - Recognising the remote also reads Sony, Philips, Sky and Xiaomi remotes,
