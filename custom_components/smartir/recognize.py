@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import json
 import logging
 
-from . import library
+from . import library, philips
 from .code_converter import decode_to_pulses
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,8 +44,8 @@ def signature(pulses: list) -> Signature | None:
     marks = pulses[0::2]
     if len(marks) < MINIMUM_BITS:
         return None
-    if bits := _philips(pulses):
-        return bits
+    if found := philips.contents(pulses):
+        return _frames(found[1], found[0])
     shortest = sorted(marks)[len(marks) // 10]
     gap = shortest * 8
     # The first mark of a frame may be a header, so it says nothing.
@@ -183,63 +183,9 @@ def _by_changes(
     """Read a signal made of steps of the same length, each one on or off."""
     mark = _mean([mark for mark in pulses[0::2] if mark <= limit])
     space = _mean([space for space in pulses[1::2] if space <= space_limit])
-    return _frames(_steps(pulses, (mark + space) / 2, (mark - space) / 2, gap), "steps")
-
-
-def _steps(pulses: list, step: float, excess: float, gap: float) -> list:
-    """Split each frame in steps: 1 for a mark and 0 for a space.
-
-    Receivers lengthen the marks and shorten the spaces by the same time.
-    """
-    frames = [""]
-    for index, pulse in enumerate(pulses):
-        if index % 2 == 0:
-            frames[-1] += "1" * max(1, round((pulse - excess) / step))
-        elif pulse > gap:
-            frames.append("")
-        else:
-            frames[-1] += "0" * max(1, round((pulse + excess) / step))
-    # The last space joins the pause that follows.
-    return [bits.rstrip("0") for bits in frames]
-
-
-def _philips(pulses: list) -> Signature | None:
-    """Read RC5 and RC6, without the bit that changes with every press."""
-    marks = sorted(pulses[0::2])
-    for name, step in (("rc5", 889), ("rc6", 444)):
-        # RC6 starts with a mark of six steps; in RC5 none has more than two.
-        if name == "rc5" and marks[-1] > step * 2.5:
-            continue
-        if name == "rc6" and not any(step * 5.4 < mark < step * 6.6 for mark in marks):
-            continue
-        excess = sorted(mark - step * max(1, round(mark / step)) for mark in marks)
-        excess = excess[len(marks) // 2]
-        if abs(excess) > step * 0.25:
-            continue
-        frames = []
-        for bits in _steps(pulses, step, excess, step * 8):
-            if name == "rc5":
-                pairs = _halves("0" + bits)  # it starts with a space
-                if len(pairs) in (14, 20) and _changes(pairs):
-                    frames.append("".join(pairs[:2] + pairs[3:]))
-            elif bits.startswith("11111100"):
-                # A bit of start, three of mode, the changing one and the data.
-                mode, data = _halves(bits[8:16]), _halves(bits[20:])
-                if bits[16:20] in ("1100", "0011") and _changes(mode + data):
-                    frames.append("".join(mode + data))
-        if frames:
-            return _frames(frames, name)
-    return None
-
-
-def _halves(steps: str) -> list:
-    steps += "0" * (len(steps) % 2)
-    return [steps[index : index + 2] for index in range(0, len(steps), 2)]
-
-
-def _changes(pairs: list) -> bool:
-    """Whether every bit has a change in the middle."""
-    return not {"00", "11"} & set(pairs)
+    return _frames(
+        philips.to_steps(pulses, (mark + space) / 2, (mark - space) / 2, gap), "steps"
+    )
 
 
 def _by_spaces(pulses: list) -> Signature | None:

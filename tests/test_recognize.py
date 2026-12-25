@@ -9,6 +9,7 @@ pytest.importorskip("homeassistant")
 
 from conftest import ROOT  # noqa: E402
 from custom_components.smartir.code_converter import decode_to_pulses  # noqa: E402
+from custom_components.smartir.philips import alternate, with_toggle  # noqa: E402
 from custom_components.smartir.recognize import _commands, signature  # noqa: E402
 
 
@@ -106,3 +107,27 @@ def test_the_temperatures_are_told_apart():
         ]
         assert None not in read, number
         assert len(set(read)) == len(set(codes.values())) + 1, number
+
+
+@pytest.mark.parametrize("remote", [rc5, rc6])
+def test_the_next_press_of_a_philips_remote(remote):
+    """Changing the toggle gives what the remote sends the next time."""
+    gap = [90000]
+    for command in range(64):
+        first, second = remote(command, 5, 0), remote(command, 5, 1)
+        assert with_toggle(first, 0) is None
+        assert with_toggle(first, 1) == second
+        assert with_toggle(second, 0) == first
+        assert with_toggle(first + gap + first, 1) == second + gap + second
+
+
+def test_only_the_toggle_is_changed():
+    data = json.loads((ROOT / "codes/media_player/1003.json").read_text())
+    code = data["commands"]["volumeUp"]
+    both = {alternate(code, "Base64", value) for value in (0, 1)}
+    assert code in both and len(both) == 2
+    assert len({signature(decode_to_pulses(c, "Base64")) for c in both}) == 1
+    for path in ("media_player/7020", "media_player/1040", "climate/1390"):
+        data = json.loads((ROOT / "codes" / f"{path}.json").read_text())
+        code, encoding = data["commands"]["off"], data["commandsEncoding"]
+        assert alternate(code, encoding, 0) == alternate(code, encoding, 1) == code

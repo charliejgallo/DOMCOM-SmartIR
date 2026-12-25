@@ -12,7 +12,7 @@ import requests
 from homeassistant.components.infrared import async_send_command
 from homeassistant.const import ATTR_ENTITY_ID
 
-from . import code_converter
+from . import code_converter, philips
 from .code_converter import ENC_PRONTO, ENC_RAW
 from .controller_const import (
     BROADLINK_CONTROLLER,
@@ -147,6 +147,7 @@ class AbstractController(ABC):
         self._encoding = encoding
         self._controller_data = controller_data
         self._delay = delay
+        self._toggle = 0
         self._native_encoding = CONTROLLER_NATIVE_ENCODING[controller]
 
     def _conf(self, key):
@@ -157,9 +158,17 @@ class AbstractController(ABC):
         """Convert one stored command into this controller's native encoding."""
         return code_converter.convert(command, self._encoding, self._native_encoding)
 
+    def _presses(self, command) -> list:
+        """Return the codes of a command, each one as a new press of a key."""
+        codes = []
+        for single in command if isinstance(command, list) else [command]:
+            codes.append(philips.alternate(single, self._encoding, self._toggle))
+            self._toggle ^= 1
+        return codes
+
     async def send(self, command):
         """Send a command, or each command of a list in order."""
-        commands = command if isinstance(command, list) else [command]
+        commands = self._presses(command)
         for index, single in enumerate(commands):
             if index:
                 # Without a pause the device misses some of them.
@@ -176,7 +185,7 @@ class BroadlinkController(AbstractController):
 
     async def send(self, command):
         """Send all the commands in one service call."""
-        commands = command if isinstance(command, list) else [command]
+        commands = self._presses(command)
         service_data = {
             ATTR_ENTITY_ID: self._conf("REMOTE_ENTITY"),
             "command": ["b64:" + self._to_native(single) for single in commands],

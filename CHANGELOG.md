@@ -6,6 +6,10 @@
 - Fixed: the commands made of several codes, such as HDMI in 1300 (OKI) or
   channel 11 in 1000 (Philips), were sent without a pause between them, except
   with Broadlink. They now wait the *Delay between signals* of the device.
+- The remotes that change a bit with every press (RC5 and RC6: Philips, Sky and
+  others) are now imitated: that bit alternates each time a code is sent. With
+  it always the same, some devices take a second press for a key held down.
+  Experimental: not tried yet on a real device.
 
 ## 3.0.0-beta.4 (2026-12-25)
 
