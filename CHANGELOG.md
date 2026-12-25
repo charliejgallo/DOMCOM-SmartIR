@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.4 (2026-12-25)
 
 - Recognising the remote also reads Sony, Philips, Sky and Xiaomi remotes,
   and many fans. Some of them could not be read, and in others different keys
