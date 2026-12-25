@@ -4,6 +4,10 @@ The following are the code files created by the amazing people in the community.
 
 Files 9300 to 9343 come from [copies of SmartIR](COMMUNITY_SOURCES.md) and were checked on a computer, but not on the devices by us.
 
+Files 9344 (Noblex) and 9345 (BGH, Hisense and Tadiran units sold in Argentina that work with the BGH Smart Control HPA-4911) were not captured: `tools/generate_climate.py` made them from the description of their protocols. They were checked on a computer, but not on the devices by us.
+
+In 9345 the same signal turns the unit on and off, so Home Assistant has to know which one it is. If the unit was turned on or off with its own remote, they get out of step and the button does the opposite: turn it on or off once with the remote to fix it, or set a power sensor to avoid it.
+
 | File | Manufacturer | Models | Controller |
 | ---- | ------------ | ------ | ---------- |
 | 1000.json | Toyotomi | AKIRA GAN/GAG-A128 VL | Broadlink |
@@ -515,3 +519,5 @@ Files 9300 to 9343 come from [copies of SmartIR](COMMUNITY_SOURCES.md) and were 
 | 9341.json | Shinwoo | SFC1-S2.5K, SFC1-S3K, SFC1-S3.5K, SFC1-S4KH, SFC1-S4.5KH | Broadlink |
 | 9342.json | Tornado | Unknown | Broadlink |
 | 9343.json | Toshiba | WH-RA05JJ (Remote) | MQTT |
+| 9344.json | Noblex | NBX32H18N | Broadlink |
+| 9345.json | BGH | Smart Control HPA-4911, Hisense (Argentina), Tadiran (Argentina) | Broadlink |

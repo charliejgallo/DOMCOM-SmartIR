@@ -12,6 +12,10 @@
   files in `docs/COMMUNITY_SOURCES.md`.
 - 34 more models in 16 files that already worked for them, such as BGH BSE23CNS
   in 1394 (Midea).
+- Two air conditioners from Argentina, generated from their protocols instead of
+  captured: Noblex (9344) and BGH, Hisense and Tadiran (9345), with all their
+  modes, fan speeds and swing. Checked on a computer, not on the devices. In
+  9345 the same signal turns the unit on and off.
 - New tool, `tools/convert_flipper.py`: converts a Flipper Zero remote (`.ir`)
   into a media player or a light. It also serves to use, on your own, the
   remotes of Flipper-IRDB that have no licence and are not included here.

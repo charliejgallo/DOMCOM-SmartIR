@@ -39,7 +39,7 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 735 device files (465 climate, 164 media player, 27 fan, 22 light).
+- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 737 device files (465 climate, 164 media player, 27 fan, 22 light).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files and Flipper Zero remotes, and bring new devices from the original project.
@@ -413,6 +413,15 @@ It does not convert air conditioners, which need one code per combination: use t
 
 Please do not send us those files: we can only add the ones whose licence allows it, or the codes that you capture from your own remote.
 
+### Air conditioners from a protocol
+
+```bash
+pip install infrared-protocols
+python3 tools/generate_climate.py noblex codes/climate/9344.json
+```
+
+For maintainers. It writes a whole air conditioner file without captures, with the signals that [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the MIT library of Home Assistant, builds for each mode, fan speed, swing and temperature. It knows `noblex` and `hisense_arg` (Hisense, BGH and Tadiran from Argentina).
+
 ### Upstream sync
 
 ```bash
@@ -452,6 +461,7 @@ python3 -m pytest tests                      # needs homeassistant, infrared-pro
 - Everybody who contributed device files to both projects.
 - [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) and its contributors: 102 media players and 13 lights, published under CC0 1.0.
 - The authors of the 57 devices taken from copies of SmartIR, listed in [COMMUNITY_SOURCES.md](docs/COMMUNITY_SOURCES.md).
+- [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) and the ESPHome contributors Alejandro Galfrascoli (Noblex) and arpena (Hisense and BGH from Argentina), who worked out the protocols of 9344 and 9345.
 - The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
 
 Distributed under the [MIT License](LICENSE), like both previous projects.
