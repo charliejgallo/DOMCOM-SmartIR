@@ -5,6 +5,8 @@ have a bit, the toggle, that changes with every press. With it the device
 tells a key pressed twice from one held down.
 """
 
+from __future__ import annotations
+
 from . import code_converter as cc
 
 RC5, RC6 = "rc5", "rc6"

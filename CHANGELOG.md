@@ -19,6 +19,9 @@
 - New tool, `tools/convert_flipper.py`: converts a Flipper Zero remote (`.ir`)
   into a media player or a light. It also serves to use, on your own, the
   remotes of Flipper-IRDB that have no licence and are not included here.
+- The library has its own section, `docs/CODES.md`: how to find a code, index by
+  brand, protocols and origin. The tables of each type now also say the protocol
+  and what each file can do (modes, temperatures, fan speeds, sources...).
 - New TV: Top House, remote 498TH2 (1680), with channels, numbers and arrows.
 - Fixed: the commands made of several codes, such as HDMI in 1300 (OKI) or
   channel 11 in 1000 (Philips), were sent without a pause between them, except

@@ -39,7 +39,7 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 737 device files (465 climate, 164 media player, 27 fan, 22 light).
+- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 737 device files (511 climate, 173 media player, 31 fan, 22 light). See [the library](docs/CODES.md).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files and Flipper Zero remotes, and bring new devices from the original project.
@@ -308,6 +308,20 @@ Download `smartir.zip` from the latest release and unpack it in `custom_componen
 
 ## Device codes
 
+Each kind of remote is a file with a number: that number is what you choose when adding a device. The library has 737, and these pages list them all:
+
+| Page | What is in it |
+| ---- | ------------- |
+| **[The code library](docs/CODES.md)** | How to find yours, index by brand, protocols, and where the files come from |
+| [Air conditioners](docs/CLIMATE_CODES.md) (511) | Number, brand, models, protocol, modes, temperatures, fan speeds, swing and origin |
+| [TVs, audio and video](docs/MEDIA_PLAYER_CODES.md) (173) | Number, brand, models, protocol, power, volume, channels, sources and origin |
+| [Fans](docs/FAN_CODES.md) (31) | Number, brand, models, protocol, speeds, oscillation, direction and origin |
+| [Lights](docs/LIGHT_CODES.md) (22) | Number, brand, models, protocol, power, brightness, colour temperature and origin |
+
+If yours is not there, you can [capture it](#air-conditioner-file-generator), [convert it from a Flipper Zero](#flipper-zero-remotes) or [write the file](docs/CODES_SYNTAX.md).
+
+### Your own files
+
 The files in `codes` are replaced on every update. Put your own in `custom_codes/<climate|fan|media_player|light>/<number>.json`: that directory is kept, and it is read first, so it can also replace a file of the library. The format is described in [Codes syntax](docs/CODES_SYNTAX.md).
 
 ## Debug logging
@@ -421,6 +435,14 @@ python3 tools/generate_climate.py noblex codes/climate/9344.json
 ```
 
 For maintainers. It writes a whole air conditioner file without captures, with the signals that [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the MIT library of Home Assistant, builds for each mode, fan speed, swing and temperature. It knows `noblex` and `hisense_arg` (Hisense, BGH and Tadiran from Argentina).
+
+### Code tables
+
+`tools/build_code_tables.py` writes the tables of [the code library](docs/CODES.md) from the device files, and recognises the protocol of each one. Run it after adding or changing a file, and update the totals above: the tests fail if they are out of date.
+
+```bash
+python3 tools/build_code_tables.py
+```
 
 ### Upstream sync
 
