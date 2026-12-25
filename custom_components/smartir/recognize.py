@@ -103,16 +103,35 @@ def _two_sizes(durations: list) -> float | None:
 
 
 def _frames(frames: list, kind: str) -> Signature | None:
-    """Return the frame that a remote repeats while the key is held.
+    """Return the frames of a signal without those that a held key repeats.
 
-    A capture may start or end halfway, or have a frame with an error, so the
-    one that appears the most is taken; on a tie, the first of the longest.
+    A capture may start or end halfway, or have a frame with an error, so a
+    frame that appears more than all the others together stands for them.
     """
     frames = [frame for frame in frames if len(frame) >= MINIMUM_BITS]
     if not frames:
         return None
-    best = max(frames, key=lambda frame: (frames.count(frame), len(frame)))
-    return (f"{kind} {best}",)
+    best = max(frames, key=frames.count)
+    if frames.count(best) * 2 > len(frames):
+        frames = [best]
+    whole = [
+        frame
+        for frame in frames
+        if not any(
+            len(other) > len(frame)
+            and (other.startswith(frame) or other.endswith(frame))
+            for other in frames
+        )
+    ]
+    return tuple(f"{kind} {frame}" for frame in _once(whole))
+
+
+def _once(frames: list) -> Signature:
+    """Leave out the repetitions: a key held down repeats the whole signal."""
+    for period in range(1, len(frames)):
+        if all(frame == frames[index % period] for index, frame in enumerate(frames)):
+            return tuple(frames[:period])
+    return tuple(frames)
 
 
 def _by_marks(pulses: list, limit: float, header: float, gap: float):
@@ -145,7 +164,8 @@ def _by_levels(pulses: list, spaces: list, gap: float) -> Signature | None:
         after - before for before, after in zip(centers, centers[1:], strict=False)
     ]
     # Farther apart, it is a header and not one more length.
-    if max(steps) > min(steps) * 2.4 or centers[-1] > centers[0] * 3.5:
+    widest = 3.5 if len(levels) == 3 else 7
+    if max(steps) > min(steps) * 2.4 or centers[-1] > centers[0] * widest:
         return None
     frames = [""]
     for space in pulses[1::2]:
@@ -240,6 +260,11 @@ def _by_spaces(pulses: list) -> Signature | None:
     shortest, longest = min(bits), max(bits)
     if longest < shortest * 1.6:
         return None
+    # Two or three much longer spaces are headers, if the rest still has bits.
+    rest = sorted(bits)[: -max(2, len(bits) // 20)]
+    if longest > rest[-1] * 1.6 and _two_sizes(rest) is not None:
+        longest = rest[-1]
+        bits = [space for space in bits if space <= longest]
     middle = (shortest + longest) / 2
     short = [space for space in bits if space <= middle]
     long = [space for space in bits if space > middle]
@@ -258,11 +283,7 @@ def _by_spaces(pulses: list) -> Signature | None:
             frame.append("1" if space > middle else "0")
     frames.append("".join(frame))
     frames = [frame for frame in frames if len(frame) >= MINIMUM_BITS]
-    # A key held down repeats the whole signal.
-    for period in range(1, len(frames) + 1):
-        if all(frame == frames[index % period] for index, frame in enumerate(frames)):
-            return tuple(frames[:period])
-    return None
+    return _once(frames) if frames else None
 
 
 def _shape(bits: Signature) -> tuple:

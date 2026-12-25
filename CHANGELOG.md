@@ -5,6 +5,8 @@
 - Recognising the remote also reads Sony, Philips, Sky and Xiaomi remotes,
   and many fans. Some of them could not be read, and in others different keys
   were taken for the same one.
+- It also tells apart the temperatures of the Fisher, Viomi and most of the
+  Xiaomi air conditioners, which looked the same.
 
 ## 3.0.0-beta.3 (2026-12-24)
 

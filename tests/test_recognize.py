@@ -91,3 +91,18 @@ def test_the_known_remotes_can_be_read():
         }
         assert None not in read, path
         assert len(read) >= keys, (path, len(read))
+
+
+def test_the_temperatures_are_told_apart():
+    """Fisher has long pauses at both ends; Viomi, spaces of four lengths."""
+    for number, node in (("2640", ("cool", "low")), ("8720", ("cool", "auto"))):
+        data = json.loads((ROOT / f"codes/climate/{number}.json").read_text())
+        codes = data["commands"]
+        for key in node:
+            codes = codes[key]
+        read = [
+            signature(decode_to_pulses(code, data["commandsEncoding"]))
+            for code in (data["commands"]["off"], *codes.values())
+        ]
+        assert None not in read, number
+        assert len(set(read)) == len(set(codes.values())) + 1, number
