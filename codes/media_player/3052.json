@@ -1,0 +1,26 @@
+{
+  "manufacturer": "Philips",
+  "supportedModels": [
+    "CSS2133B/F7"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHR0dHR0PDw8PDw8dDw8dDw8PDQUAAAA=",
+    "off": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHR0dHR0PDw8PDw8dDw8dDw8PDQUAAAA=",
+    "volumeUp": "JgAnAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0dDw8PDw8PDw0FAAAAAAAAAAAAAAAAAAAA",
+    "volumeDown": "JgAlAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0dDw8PDx0NBQA=",
+    "mute": "JgAlAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDw8PHQ8PHR0NBQA=",
+    "sources": {
+      "Aux": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHR0dHR0PDx0PDw8PHQ8PDw8PDQUAAAA=",
+      "Coax Opt": "JgAhAFgdDx0PDw8PDx0dDw8PDw8dHR0dHR0PDx0PDw8PHQ8PHQ0FAAAAAAA=",
+      "Music iLink": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHR0dHQ8PHQ8PDw8PDx0PDx0PDQUAAAA=",
+      "Bluetooth": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PHQ8PHR0dDw8dDQUAAAA=",
+      "Surround": "JgAjAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PHR0dHQ8PHR0PDQUAAAA=",
+      "Bass Up": "JgAlAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0dHQ8PHQ8NBQA=",
+      "Bass Dn": "JgAlAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0dHQ8PDw8NBQA=",
+      "Treble Up": "JgAnAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0PDx0PDw8PDw0FAAAAAAAAAAAAAAAAAAAA",
+      "Treble Dn": "JgAlAFgdDx0PDw8PDx0dDw8PDw8dHQ8PDw8PDw8PDw8PDx0PDx0PDx0NBQA="
+    }
+  }
+}

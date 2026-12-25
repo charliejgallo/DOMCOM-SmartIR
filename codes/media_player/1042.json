@@ -1,6 +1,6 @@
 {
   "manufacturer": "LG",
-  "supportedModels": ["43UM7510PSB", "OLED55B8SSC"],
+  "supportedModels": ["43UM7510PSB", "OLED55B8SSC", "UQ7590PUB"],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "commands": {

@@ -298,4 +298,30 @@ TBD
 
 ## Media Player specific
 
-TBD
+A media player has no declaration part of its own, only commands. Leave out the ones that the device does not have:
+
+```json
+    "commands": {
+        "on": "JgBQAAAB...",
+        "off": "JgBQAAAB...",
+        "volumeUp": "JgBQAAAB...",
+        "volumeDown": "JgBQAAAB...",
+        "mute": "JgBQAAAB...",
+        "nextChannel": "JgBQAAAB...",
+        "previousChannel": "JgBQAAAB...",
+        "sources": {
+            "HDMI 1": "JgBQAAAB...",
+            "HDMI 2": ["JgBQAAAB...", "JgBQAAAB..."],
+            "Channel 0": "JgBQAAAB...",
+            "Channel 1": "JgBQAAAB..."
+        }
+    }
+```
+
+- When one button turns the device on and off, put its code in both `on` and `off`.
+- `sources` holds the inputs and any other button. Each one appears in the source list of Home Assistant.
+- `Channel 0` to `Channel 9` are the digits, needed to [change channels](MEDIA_PLAYER.md#changing-channels).
+- A command can be a list of codes. They are sent in order, with the *Delay between signals* of the device (`delay` in YAML) between them.
+- In a device without channels, `nextChannel` and `previousChannel` can hold the buttons that change the track.
+
+A Flipper Zero remote can be [converted into this format](../README.md#flipper-zero-remotes).

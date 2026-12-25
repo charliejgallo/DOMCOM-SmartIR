@@ -169,7 +169,7 @@ light:
 ## Light device files
 
 As well as the command mappings, the light device config supports two lists:
-`brightness` and `color_temperature`. These should be sorted lists
+`brightness` and `colorTemperature`. These should be sorted lists
 from lower to higher values of brightness on a scale of 1 to 255, and
 color temperature in Kelvin (normally from 2700 to 6500). Supported
 commands are `on` `off`, `brighten`, `dim`, `warmer`, `colder` and `night`.
@@ -177,6 +177,15 @@ If `night` is configured, it is implemented as a special brightness step that
 can be selected by setting a brightness of 1 (such lights usually have a
 separate small and dim nightlight bulb inside the fixture).
 
+A remote with a button for each white, such as 3000K and 6500K, has instead of
+`warmer` and `colder` a `colorTemperature` command with one code for each value
+of the list. `brightness` works in the same way.
+
+Some files hold more buttons, such as colours and effects. Home Assistant does
+not show them yet.
+
 ## Available codes for Light devices
 
 [**Light codes**](/docs/LIGHT_CODES.md)
+
+If yours is not in the list, you may be able to [convert a Flipper Zero remote](../README.md#flipper-zero-remotes) for your own use.

@@ -18,6 +18,8 @@ from homeassistant.config_entries import ConfigEntries  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 
 from conftest import ROOT  # noqa: E402
+from custom_components.smartir.code_converter import decode_to_pulses  # noqa: E402
+from custom_components.smartir.recognize import signature  # noqa: E402
 
 BLASTER = {"controller_type": "UFOR11", "mqtt_topic": "zigbee2mqtt/blaster/set"}
 BROADLINK = {"controller_type": "Broadlink", "remote_entity": "remote.test"}
@@ -195,10 +197,13 @@ def test_media_player(tmp_path):
             for _ in range(2):  # assumed on, then assumed off
                 calls.clear()
                 await call(hass, entity, "volume_up")
-                assert [c["command"] for c in calls] == [["b64:" + codes["volumeUp"]]]
+                (code,) = (c["command"][0].removeprefix("b64:") for c in calls)
+                assert signature(decode_to_pulses(code, "Base64")) == signature(
+                    decode_to_pulses(codes["volumeUp"], "Base64")
+                )
                 assert (await call(hass, entity, "turn_off")).state == "off"
             calls.clear()
             await call(hass, entity, "select_source", source="Channel 11")
-            assert len(calls[-1]["command"]) == 2
+            assert len(set(calls[-1]["command"])) == 2  # one press and another
 
     asyncio.run(run())

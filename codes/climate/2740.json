@@ -1,6 +1,6 @@
 {
   "manufacturer": "Bosch",
-  "supportedModels": ["5000i"],
+  "supportedModels": ["5000i", "Midea RG10A(B2S)/BGEF (Remote)"],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "temperatureUnit": "C",

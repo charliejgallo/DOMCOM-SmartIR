@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.0.0-beta.5 (2026-12-25)
+
+- 115 more devices: 102 televisions, projectors and audio systems (3000 to 3101)
+  and 13 lights (3000 to 3012), from the part of Flipper-IRDB published under
+  CC0. Checked on a computer, not on the devices.
+- 57 more devices that people had added to their own copies of SmartIR and never
+  reached the original project: 44 air conditioners (9300 to 9343), 9 media
+  players (3200 to 3208) and 4 fans (3200 to 3203). Checked on a computer, not
+  on the devices; the damaged captures were taken out. Authors and original
+  files in `docs/COMMUNITY_SOURCES.md`.
+- 34 more models in 16 files that already worked for them, such as BGH BSE23CNS
+  in 1394 (Midea).
+- Two air conditioners from Argentina, generated from their protocols instead of
+  captured: Noblex (9344) and BGH, Hisense and Tadiran (9345), with all their
+  modes, fan speeds and swing. Checked on a computer, not on the devices. In
+  9345 the same signal turns the unit on and off.
+- New tool, `tools/convert_flipper.py`: converts a Flipper Zero remote (`.ir`)
+  into a media player or a light. It also serves to use, on your own, the
+  remotes of Flipper-IRDB that have no licence and are not included here.
+- The library has its own section, `docs/CODES.md`: how to find a code, index by
+  brand, protocols and origin. The tables of each type now also say the protocol
+  and what each file can do (modes, temperatures, fan speeds, sources...).
+- New TV: Top House, remote 498TH2 (1680), with channels, numbers and arrows.
+- Fixed: the commands made of several codes, such as HDMI in 1300 (OKI) or
+  channel 11 in 1000 (Philips), were sent without a pause between them, except
+  with Broadlink. They now wait the *Delay between signals* of the device.
+- The remotes that change a bit with every press (RC5 and RC6: Philips, Sky and
+  others) are now imitated: that bit alternates each time a code is sent. With
+  it always the same, some devices take a second press for a key held down.
+  Experimental: not tried yet on a real device.
+
 ## 3.0.0-beta.4 (2026-12-25)
 
 - Recognising the remote also reads Sony, Philips, Sky and Xiaomi remotes,

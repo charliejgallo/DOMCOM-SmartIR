@@ -202,6 +202,12 @@ data:
   media_content_type: "channel"
 ```
 
+It needs the sources `Channel 0` to `Channel 9` in the device file. The digits are sent one after another, with the `delay` between them.
+
+In the players without channels, such as CD players, the next and previous buttons change the track.
+
 ## Available codes for Media Player devices
 
 [**Media Player codes**](/docs/MEDIA_PLAYER_CODES.md)
+
+If yours is not in the list, you may be able to [convert a Flipper Zero remote](../README.md#flipper-zero-remotes) for your own use.

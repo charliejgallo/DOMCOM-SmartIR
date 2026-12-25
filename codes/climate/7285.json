@@ -1,6 +1,6 @@
 {
   "manufacturer": "Fujitsu",
-  "supportedModels": ["AR-RCE1E"],
+  "supportedModels": ["AR-RCE1E", "AR-RCG1J (Remote)"],
   "supportedController": "ESPHome",
   "commandsEncoding": "Raw",
   "temperatureUnit": "C",

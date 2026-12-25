@@ -4,7 +4,8 @@
     "FTXF20D5V1B",
     "FTXF25D5V1B",
     "FTXF35D5V1B",
-    "FTXF42D5V1B"
+    "FTXF42D5V1B",
+    "FTXF50WVMA"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

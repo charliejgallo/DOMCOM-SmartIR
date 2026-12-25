@@ -1,0 +1,37 @@
+{
+  "manufacturer": "Emerson",
+  "supportedModels": [
+    "TC0910R"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBoZGkwaGRoZGkwaGRpMGhkaTBpMGkwaGRpMGhkaTBpMGg0FAAAA",
+    "off": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBoZGkwaGRoZGkwaGRpMGhkaTBpMGkwaGRpMGhkaTBpMGg0FAAAA",
+    "volumeUp": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBpMGhkaGRoZGkwaGRpMGhkaTBpMGkwaGRoZGkwaTBpMGg0FAAAA",
+    "volumeDown": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaTBpMGhkaGRoZGkwaGRpMGhkaTBpMGhkaGRoZGkwaTBpMGg0FAAAA",
+    "mute": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaGRoZGhkaGRoZGkwaGRpMGhkaTBpMGkwaTBpMGkwaTBpMGg0FAAAA",
+    "nextChannel": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaGRoZGkwaGRoZGkwaGRpMGhkaTBpMGkwaTBpMGhkaTBpMGg0FAAAA",
+    "previousChannel": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRoZGkwaGRoZGkwaGRpMGhkaTBpMGhkaTBpMGhkaTBpMGg0FAAAA",
+    "sources": {
+      "Sleep": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaTBoZGkwaGRoZGkwaGRpMGhkaTBpMGhkaGRpMGhkaTBpMGg0FAAAA",
+      "Recall": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaTBpMGkwaGRoZGkwaGRpMGhkaTBpMGhkaGRoZGhkaTBpMGg0FAAAA",
+      "TV Video": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRpMGkwaGRoZGkwaGRpMGhkaTBpMGhkaTBoZGhkaTBpMGg0FAAAA",
+      "Write Erase": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBpMGkwaTBoZGkwaGRpMGhkaTBpMGkwaGRoZGhkaGRpMGg0FAAAA",
+      "Auto Memory": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBoZGkwaTBoZGkwaGRpMGhkaTBpMGkwaGRpMGhkaGRpMGg0FAAAA",
+      "Picture": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRoZGhkaGRoZGkwaGRpMGhkaTBpMGhkaTBpMGkwaTBpMGg0FAAAA",
+      "Picture Plus": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBoZGhkaGRoZGkwaGRpMGhkaTBpMGkwaGRpMGkwaTBpMGg0FAAAA",
+      "Picture Minus": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaTBoZGhkaGRoZGkwaGRpMGhkaTBpMGhkaGRpMGkwaTBpMGg0FAAAA",
+      "Button 1": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaGRoZGhkaTBoZGkwaGRpMGhkaTBpMGkwaTBpMGkwaGRpMGg0FAAAA",
+      "Button 2": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRoZGhkaTBoZGkwaGRpMGhkaTBpMGhkaTBpMGkwaGRpMGg0FAAAA",
+      "Button 3": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBoZGhkaTBoZGkwaGRpMGhkaTBpMGkwaGRpMGkwaGRpMGg0FAAAA",
+      "Button 4": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaTBoZGhkaTBoZGkwaGRpMGhkaTBpMGhkaGRpMGkwaGRpMGg0FAAAA",
+      "Button 5": "JgAzAGZjGxcbShsXG0obFxsXGxcbFxtKGxcbShsXG0obFxtKGxcbShtKG0obShsXG0obFxtKGw0FAAAA",
+      "Button 6": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRpMGhkaTBoZGkwaGRpMGhkaTBpMGhkaTBoZGkwaGRpMGg0FAAAA",
+      "Button 7": "JgAzAGNjGhkaTBoZGkwaGRoZGhkaTBpMGhkaTBoZGkwaGRpMGhkaTBpMGkwaGRoZGkwaGRpMGg0FAAAA",
+      "Button 8": "JgAzAGZjGxcbShsXG0obFxsXG0obShtKGxcbShsXG0obFxtKGxcbShtKGxcbFxsXG0obFxtKGw0FAAAA",
+      "Button 9": "JgAzAGZjGxcbShsXG0obFxsXGxcbFxsXG0obShsXG0obFxtKGxcbShtKG0obShtKGxcbFxtKGw0FAAAA",
+      "Button 0": "JgAzAGNjGhkaTBoZGkwaGRoZGkwaGRoZGkwaTBoZGkwaGRpMGhkaTBpMGhkaTBpMGhkaGRpMGg0FAAAA"
+    }
+  }
+}

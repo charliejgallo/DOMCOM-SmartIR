@@ -1,0 +1,37 @@
+{
+  "manufacturer": "Philips",
+  "supportedModels": [
+    "MZ-3"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgATAB0dOjo6HR0dHTo6HR06HR06HR0NBQAAAA==",
+    "off": "JgATAB0dOjo6HR0dHTo6HR06HR06HR0NBQAAAA==",
+    "volumeUp": "JgAVAB0dOjo6HR0dHR0dHR06Oh0dHR0dHQ0FAA==",
+    "volumeDown": "JgAVAB0dOjo6HR0dHR0dHR06Oh0dHR06HQ0FAA==",
+    "mute": "JgAVAB0dOjo6HR0dHR0dHR0dHTodHTo6HQ0FAA==",
+    "nextChannel": "JgATAB0dOjodHTo6Ojo6HR0dHR0dHR0NBQAAAA==",
+    "sources": {
+      "CD": "JgAVAB0dOjo6OjodHTodHR0dHR0dHR0dHQ0FAA==",
+      "Aux": "JgAVAB0dOjo6Ojo6HR0dHR0dHR0dHR0dHQ0FAA==",
+      "Tuner": "JgAXAB0dOjo6HR0dHTodHR0dHR0dHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Timer": "JgAVADodHTo6HR0dHR0dHR06HR06HR06HQ0FAA==",
+      "Cdr": "JgAVAB0dOjodHTo6OjodHR0dHR0dHR0dHQ0FAA==",
+      "Sleep": "JgATAB0dOjo6HR0dHR0dOjodHTodHToNBQAAAA==",
+      "DBB": "JgAVADodHTo6HR0dHR0dHR0dHR0dOh0dOg0FAA==",
+      "DSC": "JgAXADodHTo6HR0dHR0dHR0dHTodHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Incr.surr.": "JgAXADodHTo6HR0dHR0dHR0dHR0dHR0dHR0dDQUAAAAAAAAAAAAAAAAAAAA=",
+      "News Ta": "JgATADodHTo6HR0dHR0dHR06HR06OjoNBQAAAA==",
+      "Play Pause": "JgARAB0dOjodHTo6OjodHTo6OjodDQUAAAAAAA==",
+      "Back": "JgATAB0dOjodHTo6Ojo6HR0dHR0dOh0NBQAAAA==",
+      "Stop": "JgARAB0dOjodHTo6OjodHTo6HR06DQUAAAAAAA==",
+      "Rew": "JgARAB0dOjodHTo6OjodHTodHTo6DQUAAAAAAA==",
+      "Fwd": "JgARAB0dOjodHTo6OjodHTo6Oh0dDQUAAAAAAA==",
+      "Repeat": "JgATAB0dOjodHTo6Oh0dOh0dHR06Oh0NBQAAAA==",
+      "Shuffle": "JgATAB0dOjodHTo6Oh0dOh0dHR06HR0NBQAAAA==",
+      "Program": "JgARAB0dOjodHTo6Ojo6HR06Oh0dDQUAAAAAAA==",
+      "Band": "JgATAB0dOjo6HR0dHTodHTo6HR0dHToNBQAAAA=="
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "manufacturer": "Tween Light",
+  "supportedModels": [
+    "Oria"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "brightness": [
+    26,
+    51,
+    77,
+    102,
+    128,
+    153,
+    179,
+    204,
+    230,
+    255
+  ],
+  "colorTemperature": [
+    3000,
+    6500
+  ],
+  "commands": {
+    "on": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEhISNxI3EjcSEhI3EjcSNxI3EhISEhISEjcSEhISEg0FAA==",
+    "off": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEhISNxI3EjcSEhI3EjcSNxI3EhISEhISEjcSEhISEg0FAA==",
+    "brighten": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEjcSEhI3EhISEhI3EjcSNxISEjcSEhI3EjcSEhISEg0FAA==",
+    "dim": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEjcSEhISEjcSEhI3EjcSNxISEjcSNxISEjcSEhISEg0FAA==",
+    "colorTemperature": {
+      "3000": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhI3EhISEhISEhISEhI3EjcSEhI3EjcSNxI3EjcSEhISEg0FAA==",
+      "6500": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhI3EhISEhI3EjcSEhISEjcSEhI3EjcSEhISEjcSNxISEg0FAA=="
+    },
+    "Toogle Light-ambiente": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEjcSNxI3EhISEhI3EjcSNxISEhISEhI3EjcSEhISEg0FAA==",
+    "Sleep": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEjcSEhISEhISEhISEjcSNxISEjcSNxI3EjcSNxISEg0FAA==",
+    "RGB": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhI3EhISNxISEhISEhI3EjcSEhI3EhISNxI3EjcSEhISEg0FAA==",
+    "Fade": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxISEg0FAA==",
+    "Flash": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhI3EhISEhISEhISEhISEjcSEhI3EjcSNxI3EjcSNxISEg0FAA==",
+    "Smooth": "JgBFAAABKJQSEhI3EhISEhI3EjcSEhI3EjcSEhI3EjcSEhISEjcSEhISEhISEhI3EhISEhISEjcSNxI3EjcSEhI3EjcSNxISEg0FAA=="
+  }
+}

@@ -25,7 +25,7 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 Requires Home Assistant **2026.11** or newer.
 
 > [!WARNING]
-> **Version 3.0, set up from the interface, is experimental.** It has been used with air conditioners and Tuya blasters in Zigbee2MQTT; TVs, fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
+> **Version 3.0, set up from the interface, is experimental.** It has been used with air conditioners, one TV and Tuya blasters in Zigbee2MQTT; fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
 >
 > It is published as a pre-release, so the Marketplace installs 2.0.2, configured in YAML, unless you [ask for the pre-release](#installing-the-pre-release).
 
@@ -39,10 +39,10 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects and of their open pull requests: 562 device files (465 climate, 61 media player, 27 fan, 9 light).
+- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 737 device files (511 climate, 173 media player, 31 fan, 22 light). See [the library](docs/CODES.md).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
-- **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files, and bring new devices from the original project.
+- **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files and Flipper Zero remotes, and bring new devices from the original project.
 
 ## Guide to version 3.0
 
@@ -115,7 +115,9 @@ If the emitter you chose has a receiver too, that is the one it uses. Otherwise 
 - Compare the fan speeds. The same signal may be *low* in one file and *level 2* in another.
 - Try them one after another. *Go to the next code* moves only through the recognised ones.
 
-Some remotes, mostly of TVs and fans, use a kind of signal that cannot be recognised. Look for those by manufacturer.
+For a TV or an audio system, volume up is a good key.
+
+A few remotes use a kind of signal that cannot be recognised. Look for those by manufacturer.
 
 ### Trying the code
 
@@ -140,7 +142,7 @@ For an air conditioner, the temperature and humidity sensors are suggested when 
 | Temperature sensor, humidity sensor | Shown as the current temperature and humidity of the air conditioner |
 | Power sensor | Infrared has no answer: with a sensor of the consumption, for example, Home Assistant knows when the equipment was turned on or off with its own remote |
 | Modes to show, minimum and maximum temperature | [Limit what an air conditioner offers](#modes-and-temperatures) |
-| Delay between signals | Raise it if the equipment misses some of them |
+| Delay between signals | Pause between the keys of a sequence, such as the digits of a channel. Raise it if the equipment misses some of them |
 | Delay of the power check | How long to wait before looking at the power sensor |
 | Keep the settings after using the remote | Whether to show the last known settings when it was turned on with the remote |
 | Source names | For TVs and audio: a new name for each source, or an empty one to hide it |
@@ -188,6 +190,7 @@ You can still write devices in YAML; the variables are described for [climate](d
 | *The signal could not be read* | Try from a little farther. If it repeats, the remote uses a signal that cannot be recognised |
 | The signal is sent but the equipment does not respond | Check that the emitter points at it, and go to the next code |
 | *This code cannot be sent by the chosen transmitter* | It is a radio code or an own format of another device. Choose another code |
+| A TV misses the second of two equal digits, such as channel 11 | Raise *Delay between signals* in *Advanced settings* |
 | It turns on, but some mode or speed is wrong | Change the code, or remove that mode in *Advanced settings* |
 
 If it still fails, [open an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues) with the version, the emitter, the code, what you expected and what happened, and the [debug log](#debug-logging).
@@ -225,6 +228,7 @@ climate:
 - Files with Xiaomi's own compressed `Raw` format only work with a Xiaomi.
 - The repeat count stored in a few Broadlink codes is not carried over to other transmitters.
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
+- Philips, Sky and other remotes (RC5 and RC6) change a bit with every press, and SmartIR does the same. It is not done with codes that the file stores as `Pronto` or as a `Raw` list of numbers: those are always sent as they are.
 - 510 codes of the library, 421 of them in `climate/1087`, are truncated or malformed in the projects they come from and cannot be converted.
 
 ## Before you install
@@ -304,6 +308,20 @@ Download `smartir.zip` from the latest release and unpack it in `custom_componen
 
 ## Device codes
 
+Each kind of remote is a file with a number: that number is what you choose when adding a device. The library has 737, and these pages list them all:
+
+| Page | What is in it |
+| ---- | ------------- |
+| **[The code library](docs/CODES.md)** | How to find yours, index by brand, protocols, and where the files come from |
+| [Air conditioners](docs/CLIMATE_CODES.md) (511) | Number, brand, models, protocol, modes, temperatures, fan speeds, swing and origin |
+| [TVs, audio and video](docs/MEDIA_PLAYER_CODES.md) (173) | Number, brand, models, protocol, power, volume, channels, sources and origin |
+| [Fans](docs/FAN_CODES.md) (31) | Number, brand, models, protocol, speeds, oscillation, direction and origin |
+| [Lights](docs/LIGHT_CODES.md) (22) | Number, brand, models, protocol, power, brightness, colour temperature and origin |
+
+If yours is not there, you can [capture it](#air-conditioner-file-generator), [convert it from a Flipper Zero](#flipper-zero-remotes) or [write the file](docs/CODES_SYNTAX.md).
+
+### Your own files
+
 The files in `codes` are replaced on every update. Put your own in `custom_codes/<climate|fan|media_player|light>/<number>.json`: that directory is kept, and it is read first, so it can also replace a file of the library. The format is described in [Codes syntax](docs/CODES_SYNTAX.md).
 
 ## Debug logging
@@ -330,6 +348,7 @@ The `tools` directory helps you find, create and convert device files. You need 
 | know which device file matches my remote, without a receiver in Home Assistant | [IR code finder](#ir-code-finder) |
 | make a file for an air conditioner that is not in the library | [Air conditioner file generator](#air-conditioner-file-generator) |
 | rewrite a file in the format of another transmitter | [Device file converter](#device-file-converter) |
+| use a Flipper Zero remote (`.ir`) of a TV, an audio system or a light | [Flipper Zero remotes](#flipper-zero-remotes) |
 | bring new devices from the original SmartIR | [Upstream sync](#upstream-sync) |
 
 First, capture a button of your remote with your transmitter: with Broadlink, the `remote.learn_command` action; with a Tuya blaster, its *Learn IR code* switch in Zigbee2MQTT.
@@ -381,6 +400,50 @@ python3 tools/convert_device.py codes/climate/1382.json 1382-tuya.json --to Tuya
 
 Rewrites every code of a device file as `Base64` or `Hex` (Broadlink), `Tuya`, `Raw` (ESPHome, MQTT) or `Pronto` (Xiaomi, LOOKin). You do not need it to use a file with another transmitter, because the integration converts while sending. It is useful to share a file or to use its codes outside SmartIR.
 
+### Flipper Zero remotes
+
+```bash
+python3 tools/convert_flipper.py Remote.ir 9100.json --manufacturer Sony --model "RM-ED011 (remote)"
+```
+
+Converts a Flipper Zero remote (`.ir`) into a media player, or into a light with `--type light`. It reads the buttons stored by protocol (NEC, Samsung, RC5, RC6, Sony, Kaseikyo, Pioneer and RCA) and the raw ones, and says which ones it leaves out and why.
+
+| Option | What it is for |
+| ------ | -------------- |
+| `--manufacturer`, `--model` | How the device appears in the list. `--model` can be repeated |
+| `--type light` | Makes a light instead of a media player |
+| `--to` | Format of the codes: `Base64` (the default), `Tuya` or `Raw`. Any of them works with every transmitter |
+| `--repeats 1` | Adds the repeat frame of NEC, for the few devices that ignore a signal without it |
+
+Save the result as `custom_codes/media_player/<number>.json` or `custom_codes/light/<number>.json` and use that number when adding the device. The buttons without an equivalent in Home Assistant become sources of the media player. In a light they stay in the file, but Home Assistant does not show them.
+
+It does not convert air conditioners, which need one code per combination: use the [generator](#air-conditioner-file-generator). Nor fans with only a "next speed" button.
+
+**Is your device missing here?** [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) has about 1,800 more remotes. We do not include them because they were added before August 2025, when the project adopted its CC0 licence, and have none. If yours is there, you can convert it for your own use:
+
+1. Find the `.ir` file of your device in Flipper-IRDB, by type and brand, and download it.
+2. Convert it with the command above, with a number that the library does not use.
+3. Copy the result to `custom_codes` in your Home Assistant and add the device by its number.
+
+Please do not send us those files: we can only add the ones whose licence allows it, or the codes that you capture from your own remote.
+
+### Air conditioners from a protocol
+
+```bash
+pip install infrared-protocols
+python3 tools/generate_climate.py noblex codes/climate/9344.json
+```
+
+For maintainers. It writes a whole air conditioner file without captures, with the signals that [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the MIT library of Home Assistant, builds for each mode, fan speed, swing and temperature. It knows `noblex` and `hisense_arg` (Hisense, BGH and Tadiran from Argentina).
+
+### Code tables
+
+`tools/build_code_tables.py` writes the tables of [the code library](docs/CODES.md) from the device files, and recognises the protocol of each one. Run it after adding or changing a file, and update the totals above: the tests fail if they are out of date.
+
+```bash
+python3 tools/build_code_tables.py
+```
+
 ### Upstream sync
 
 ```bash
@@ -418,6 +481,9 @@ python3 -m pytest tests                      # needs homeassistant, infrared-pro
 - [smartHomeHub/SmartIR](https://github.com/smartHomeHub/SmartIR), by Vassilis Panos: the original project.
 - [litinoveweedle/SmartIR](https://github.com/litinoveweedle/SmartIR), by Li Tin O've Weedle: the version this one starts from.
 - Everybody who contributed device files to both projects.
+- [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) and its contributors: 102 media players and 13 lights, published under CC0 1.0.
+- The authors of the 57 devices taken from copies of SmartIR, listed in [COMMUNITY_SOURCES.md](docs/COMMUNITY_SOURCES.md).
+- [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) and the ESPHome contributors Alejandro Galfrascoli (Noblex) and arpena (Hisense and BGH from Argentina), who worked out the protocols of 9344 and 9345.
 - The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
 
 Distributed under the [MIT License](LICENSE), like both previous projects.

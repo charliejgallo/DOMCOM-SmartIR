@@ -674,6 +674,7 @@ class DeviceSteps:
         if not commands:
             return await self._async_show_test("test_missing")
         try:
+            delay = self._values.get(CONF_DELAY, DEFAULT_DELAY)
             controller = get_controller(
                 self.hass,
                 device_data["commandsEncoding"],
@@ -682,10 +683,11 @@ class DeviceSteps:
                     self._values[CONF_CONTROLLER_DATA],
                     ENTITY_CONTROLLER_KEYS,
                 ),
+                delay,
             )
             for index, command in enumerate(commands):
                 if index:
-                    await asyncio.sleep(self._values.get(CONF_DELAY, DEFAULT_DELAY))
+                    await asyncio.sleep(delay)
                 await controller.send(command)
         except Exception as err:  # noqa: BLE001 - each transmitter has its own
             _LOGGER.warning("The trial signal could not be sent: %r", err)

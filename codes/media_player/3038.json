@@ -1,0 +1,41 @@
+{
+  "manufacturer": "MAG",
+  "supportedModels": [
+    "TV Box"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "commands": {
+    "on": "JgAVABsdNx0bOBwcHBw3HRwcHDccHDgcHA0FAA==",
+    "off": "JgAVABsdNx0bOBwcHBw3HRwcHDccHDgcHA0FAA==",
+    "volumeUp": "JgATABsdHB03OBwcGx03HRw3OBwcNzgNBQAAAA==",
+    "volumeDown": "JgAVABsdNx0bOBwcGx04HBw3OBwcNxwcHA0FAA==",
+    "mute": "JgAVABsdHB03OBwcHBw3OBwcOBwcHBwcHA0FAA==",
+    "nextChannel": "JgAVABsdGx03OBwcHBw3OBwcHBwcHDgcHA0FAA==",
+    "previousChannel": "JgAVABsdNx0bOBwcGx03HRw3OBwcHBw3HA0FAA==",
+    "sources": {
+      "UP": "JgAVABsdHB03OBwcGx03OBwcHBwcHDg3HA0FAA==",
+      "DOWN": "JgAVABsdNx0bOBwcHBw3OBwcHBwcHBwcOA0FAA==",
+      "LEFT": "JgAXABwcHBw4Nx0cHBw4NxwcHBwcHBwcHBwcDQUAAAAAAAAAAAAAAAAAAAA=",
+      "RIGHT": "JgATABsdNx0bOBwcGx03ODg3ODccHBwNBQAAAA==",
+      "OK": "JgATABsdGx03OBwcHBw4Nzg3HBw4HBwNBQAAAA==",
+      "SOURCES": "JgAVABsdNx0cOBwcHBw3HRw3HBwcHBwcOA0FAA==",
+      "SETTINGS": "JgAVABwdNx0bOBwcHBw3OBwcOBwcNxwcHA0FAA==",
+      "NETFLIX": "JgAVABsdHB03OBwcHBw3OBsdHBw4HBwcHA0FAA==",
+      "HOME": "JgAVABsdNx0bOBwcGx04HBwcHDccHDg3HA0FAA==",
+      "BACK": "JgAXABsdHB03OBwcHBw3HRwcHDccHBwcHBwcDQUAAAAAAAAAAAAAAAAAAAA=",
+      "EXIT": "JgAXABwdNx0cOBwcGx04HBwcHDccHBwcHBwcDQUAAAAAAAAAAAAAAAAAAAA=",
+      "SMART": "JgATABsdGx03OBwcGx04HBwcHDc4NzgNBQAAAA==",
+      "Channel 1": "JgAXABwcOBwcOBwcHBw4HBwcHBwcHBwcHDccDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 2": "JgAVAB0bGx03OBsdGx03HRsdHBwcHBw4Nw0FAA==",
+      "Channel 3": "JgAXAB0bNx0bOBsdGx03HRsdHBwcHBw4HBwcDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 4": "JgAVABsdGx03OBsdGx03HRwcHBwcNzgcHA0FAA==",
+      "Channel 5": "JgAVABsdNx0bOBsdGx03HRsdHBwcNzg4Gw0FAA==",
+      "Channel 6": "JgAVAB0bGx03OBsdGx03HRsdHBwcNxwcOA0FAA==",
+      "Channel 7": "JgAXABsdNx0bOBwcHBw3HRwcHBwcNxwcHBwcDQUAAAAAAAAAAAAAAAAAAAA=",
+      "Channel 8": "JgAVAB0bGx03OBsdGx03HRsdHDc4HBwdGw0FAA==",
+      "Channel 9": "JgAVABwdNx0bOBsdHB03HRsdGzg4HBw4HA0FAA==",
+      "Channel 0": "JgAXABsdGx03OBsdGx03HRsdHBwcHBwdGx0aDQUAAAAAAAAAAAAAAAAAAAA="
+    }
+  }
+}

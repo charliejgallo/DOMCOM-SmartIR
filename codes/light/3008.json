@@ -1,0 +1,29 @@
+{
+  "manufacturer": "Matchless",
+  "supportedModels": [
+    "MCC-4AA"
+  ],
+  "supportedController": "Broadlink",
+  "commandsEncoding": "Base64",
+  "brightness": [
+    26,
+    51,
+    77,
+    102,
+    128,
+    153,
+    179,
+    204,
+    230,
+    255
+  ],
+  "colorTemperature": [],
+  "commands": {
+    "on": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxISEjcSNxISEhISEhI3EhISNxISEhISNxI3EjcSEhI3Eg0FAA==",
+    "off": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxI3EhISNxISEjcSEhISEhISEhI3EhISNxISEjcSNxI3Eg0FAA==",
+    "brighten": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxI3EhISEhI3EjcSEhISEhISEhI3EjcSEhISEjcSNxI3Eg0FAA==",
+    "dim": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxISEhISEhI3EjcSNxISEhISNxI3EjcSEhISEhISNxI3Eg0FAA==",
+    "Flicker On": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxISEjcSEhI3EhISEhI3EhISNxISEjcSEhI3EjcSEhI3Eg0FAA==",
+    "Flicker Off": "JgBFAAABKJQSEhISEhISEhISEhISEhISEjcSNxI3EjcSNxI3EjcSNxISEjcSEhI3EjcSEhISEhISNxISEjcSEhISEjcSNxI3Eg0FAA=="
+  }
+}

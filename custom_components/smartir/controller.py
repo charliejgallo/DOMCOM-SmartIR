@@ -1,6 +1,7 @@
 """IR transmitters supported by SmartIR."""
 
 from abc import ABC, abstractmethod
+import asyncio
 import functools
 import ipaddress
 import json
@@ -11,7 +12,7 @@ import requests
 from homeassistant.components.infrared import async_send_command
 from homeassistant.const import ATTR_ENTITY_ID
 
-from . import code_converter
+from . import code_converter, philips
 from .code_converter import ENC_PRONTO, ENC_RAW
 from .controller_const import (
     BROADLINK_CONTROLLER,
@@ -29,13 +30,14 @@ from .controller_const import (
 LOOKIN_TIMEOUT = 10
 
 
-def get_controller(hass, encoding, controller_data):
+def get_controller(hass, encoding, controller_data, delay):
     """Return a controller for the configured physical device.
 
     The transmitter comes from the configuration's ``controller_type``;
     ``encoding`` is the format the codes are stored in inside the device file.
     The two are independent: any stored encoding is converted to the
-    controller's native format at send time.
+    controller's native format at send time. ``delay`` is the pause, in seconds,
+    between the codes of a command that holds several.
     """
     controllers = {
         BROADLINK_CONTROLLER: BroadlinkController,
@@ -52,7 +54,7 @@ def get_controller(hass, encoding, controller_data):
     if controller not in controllers:
         raise ValueError("The controller '%s' is not supported." % controller)
 
-    return controllers[controller](hass, controller, encoding, controller_data)
+    return controllers[controller](hass, controller, encoding, controller_data, delay)
 
 
 def get_controller_schema(vol, cv):
@@ -139,11 +141,13 @@ def get_controller_schema(vol, cv):
 class AbstractController(ABC):
     """Representation of a controller."""
 
-    def __init__(self, hass, controller, encoding, controller_data):
+    def __init__(self, hass, controller, encoding, controller_data, delay):
         """Initialize the controller."""
         self.hass = hass
         self._encoding = encoding
         self._controller_data = controller_data
+        self._delay = delay
+        self._toggle = 0
         self._native_encoding = CONTROLLER_NATIVE_ENCODING[controller]
 
     def _conf(self, key):
@@ -154,9 +158,21 @@ class AbstractController(ABC):
         """Convert one stored command into this controller's native encoding."""
         return code_converter.convert(command, self._encoding, self._native_encoding)
 
+    def _presses(self, command) -> list:
+        """Return the codes of a command, each one as a new press of a key."""
+        codes = []
+        for single in command if isinstance(command, list) else [command]:
+            codes.append(philips.alternate(single, self._encoding, self._toggle))
+            self._toggle ^= 1
+        return codes
+
     async def send(self, command):
         """Send a command, or each command of a list in order."""
-        for single in command if isinstance(command, list) else [command]:
+        commands = self._presses(command)
+        for index, single in enumerate(commands):
+            if index:
+                # Without a pause the device misses some of them.
+                await asyncio.sleep(self._delay)
             await self._send_one(single)
 
     @abstractmethod
@@ -169,7 +185,7 @@ class BroadlinkController(AbstractController):
 
     async def send(self, command):
         """Send all the commands in one service call."""
-        commands = command if isinstance(command, list) else [command]
+        commands = self._presses(command)
         service_data = {
             ATTR_ENTITY_ID: self._conf("REMOTE_ENTITY"),
             "command": ["b64:" + self._to_native(single) for single in commands],
