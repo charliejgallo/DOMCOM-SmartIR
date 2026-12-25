@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0-beta.3 (2026-12-24)
+
+- Fixed: with Zigbee2MQTT emitters, the codes that end with a long pause were
+  rejected and nothing was sent, such as 1390 and 1832 (Midea). It affected
+  devices added from the interface or moved to it from YAML.
+
 ## 3.0.0-beta.2 (2026-12-24)
 
 - 54 more air conditioner files, 562 device files in all. 37 come from

@@ -58,6 +58,8 @@ class Emitter(InfraredEmitterEntity):
         self.sent = []
 
     async def async_send_command(self, command):
+        # As Zigbee2MQTT does: one timing over 16 bits and nothing is sent.
+        assert all(0 < abs(t) <= 0xFFFF for t in command.get_raw_timings())
         self.sent.append(command)
 
 
