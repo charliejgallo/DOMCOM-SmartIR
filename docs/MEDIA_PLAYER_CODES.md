@@ -4,6 +4,8 @@ The following are the code files created by the amazing people in the community.
 
 Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0 1.0). They passed the checks on a computer, but we have not tried them on the devices: if one works for you, please tell us in an issue.
 
+Files 3200 to 3208 come from [copies of SmartIR](COMMUNITY_SOURCES.md) and were checked on a computer, but not on the devices by us.
+
 | File | Manufacturer | Models | Controller |
 | ---- | ------------ | ------ | ---------- |
 | 1000.json | Philips | 26PFL560H | Broadlink |
@@ -44,8 +46,8 @@ Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-
 | 1300.json | OKI | V19B-LED4 | Broadlink |
 | 1320.json | Sky | SkyQ black, SkyQ mini | Broadlink |
 | 1340.json | Bauhn | Aldi | Broadlink |
-| 1360.json | OPTOMA | HD27 | Broadlink |
-| 1380.json | Xiaomi | MiBox, MItv | Broadlink |
+| 1360.json | OPTOMA | HD27, HD82 | Broadlink |
+| 1380.json | Xiaomi | MiBox, MItv, MiBox3 | Broadlink |
 | 1400.json | Pioneer | X-CM56 | Broadlink |
 | 1420.json | JBL | Cinema SB160 | Broadlink |
 | 1421.json | JBL | jblbar20aioblkep | Broadlink |
@@ -73,7 +75,7 @@ Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-
 | 3008.json | Clear Touch | Interactive display | Broadlink |
 | 3009.json | Continental Edison | CELD55SQLDV24B6 | Broadlink |
 | 3010.json | Crown | RC647340 (remote) | Broadlink |
-| 3011.json | Denon | DHT-S216, RC-1236 (remote) | Broadlink |
+| 3011.json | Denon | DHT-S216, RC-1236 (remote), DHT-S517, DHT-S517K | Broadlink |
 | 3012.json | Denon | DRA-365R | Broadlink |
 | 3013.json | Denon | PMA-510AE | Broadlink |
 | 3014.json | Disney | C1310ATV, F1310ATV | Broadlink |
@@ -111,7 +113,7 @@ Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-
 | 3046.json | Nakamichi | RM-4TA (remote) | Broadlink |
 | 3047.json | NEC | RU-M124 (remote) | Broadlink |
 | 3048.json | Newline | 6519IP | Broadlink |
-| 3049.json | Panasonic | N2QAYB001009 (remote) | Broadlink |
+| 3049.json | Panasonic | N2QAYB001009 (remote), ET60 Series, TH-L39B6A, VT60 | Broadlink |
 | 3050.json | Panasonic | SC-AK15, RAK-CH940WK (remote) | Broadlink |
 | 3051.json | Philips | 40PFL6533/F7 | Broadlink |
 | 3052.json | Philips | CSS2133B/F7 | Broadlink |
@@ -130,10 +132,10 @@ Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-
 | 3065.json | QNAP | RM-IR002 (remote) | Broadlink |
 | 3066.json | Roberts | MP23 | Broadlink |
 | 3067.json | Samsung | BN59-01330C (remote) | Broadlink |
-| 3068.json | Samsung | LE19D450, LE22D450, LE26D450, LE32D450, LE32D550, LE32D570, LE32D580, LE37B550, LE37D550, LE37D570, LE37D580, LE40D550, LE40D570, LE40D580, LE46D550, LE46D570, LE46D580, PS43D450, PS51D450, AA59-00484A (remote) | Broadlink |
+| 3068.json | Samsung | LE19D450, LE22D450, LE26D450, LE32D450, LE32D550, LE32D570, LE32D580, LE37B550, LE37D550, LE37D570, LE37D580, LE40D550, LE40D570, LE40D580, LE46D550, LE46D570, LE46D580, PS43D450, PS51D450, AA59-00484A (remote), UE32N4010, UE40EH5000WXZT | Broadlink |
 | 3069.json | Sanyo | HT28745, DS32224, UR77EC2703-3 (remote) | Broadlink |
 | 3070.json | SEG | Malta | Broadlink |
-| 3071.json | Sony | CMT-EH10, CMT-EH12, CMT-EH15, CMT-BX1, CMT-BX5BT, CMT-CP555, CMT-CPX11, CMT-CPX22, CMT-CPZ1, CMT-CPZ2, CMT-CPZ3, CMT-HPX9, CMT-HPZ7, CMT-HX30, CMT-NE3, CMT-NEZ3, CMT-NEZ30, CMT-NEZ5, CMT-SPZ50, CMT-SPZ70 | Broadlink |
+| 3071.json | Sony | CMT-EH10, CMT-EH12, CMT-EH15, CMT-BX1, CMT-BX5BT, CMT-CP555, CMT-CPX11, CMT-CPX22, CMT-CPZ1, CMT-CPZ2, CMT-CPZ3, CMT-HPX9, CMT-HPZ7, CMT-HX30, CMT-NE3, CMT-NEZ3, CMT-NEZ30, CMT-NEZ5, CMT-SPZ50, CMT-SPZ70, FST-ZX8 | Broadlink |
 | 3072.json | Sony | CMT-EX100, SCEX100 | Broadlink |
 | 3073.json | Sony | CMT-SBT20B | Broadlink |
 | 3074.json | Sony | K-65XR70M2, RMF-TX840U (remote) | Broadlink |
@@ -164,6 +166,15 @@ Files 3000 to 3101 were converted with `tools/convert_flipper.py` from [Flipper-
 | 3099.json | Yamaha | A-S201 | Broadlink |
 | 3100.json | Yamaha | RX-V795RDS | Broadlink |
 | 3101.json | Yoton | Y3 | Broadlink |
+| 3200.json | Cambridge Audio | 551R | Broadlink |
+| 3201.json | Hisense | Unknown | Broadlink |
+| 3202.json | Kenwood | VR-506 | Broadlink |
+| 3203.json | Logitech | Pure-Fi Elite | Broadlink |
+| 3204.json | Movistar | FTTH TV Box | Broadlink |
+| 3205.json | Pioneer | VSX-1014 | MQTT |
+| 3206.json | SMSL | SU8 | Broadlink |
+| 3207.json | TCL | P733W | Broadlink |
+| 3208.json | Totalplay | DIW362 | Broadlink |
 | 7020.json | Sony | KDL46EX620, RM-YD063 | ESPHome |
 | 7060.json | Samsung | UA32EH5000M | ESPHome |
 | 7460.json | ZTE | B860H | ESPHome |

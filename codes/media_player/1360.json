@@ -1,6 +1,6 @@
 {
   "manufacturer": "OPTOMA",
-  "supportedModels": ["HD27"],
+  "supportedModels": ["HD27", "HD82"],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "commands": {

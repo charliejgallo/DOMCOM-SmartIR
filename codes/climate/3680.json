@@ -1,7 +1,8 @@
 {
   "manufacturer": "Kaysun",
   "supportedModels": [
-    "RG10B(D)/BGEF (Remote)"
+    "RG10B(D)/BGEF (Remote)",
+    "Samsung AR3500 Series"
   ],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",

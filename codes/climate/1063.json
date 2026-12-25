@@ -1,6 +1,6 @@
 {
   "manufacturer": "LG",
-  "supportedModels": ["P12EP1"],
+  "supportedModels": ["P12EP1", "NF242C2"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",

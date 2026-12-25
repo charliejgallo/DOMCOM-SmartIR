@@ -20,7 +20,8 @@
     "CMT-NEZ30",
     "CMT-NEZ5",
     "CMT-SPZ50",
-    "CMT-SPZ70"
+    "CMT-SPZ70",
+    "FST-ZX8"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

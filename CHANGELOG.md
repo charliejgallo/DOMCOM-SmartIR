@@ -5,6 +5,13 @@
 - 115 more devices: 102 televisions, projectors and audio systems (3000 to 3101)
   and 13 lights (3000 to 3012), from the part of Flipper-IRDB published under
   CC0. Checked on a computer, not on the devices.
+- 57 more devices that people had added to their own copies of SmartIR and never
+  reached the original project: 44 air conditioners (9300 to 9343), 9 media
+  players (3200 to 3208) and 4 fans (3200 to 3203). Checked on a computer, not
+  on the devices; the damaged captures were taken out. Authors and original
+  files in `docs/COMMUNITY_SOURCES.md`.
+- 34 more models in 16 files that already worked for them, such as BGH BSE23CNS
+  in 1394 (Midea).
 - New tool, `tools/convert_flipper.py`: converts a Flipper Zero remote (`.ir`)
   into a media player or a light. It also serves to use, on your own, the
   remotes of Flipper-IRDB that have no licence and are not included here.

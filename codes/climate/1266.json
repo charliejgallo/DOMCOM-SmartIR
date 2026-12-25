@@ -8,7 +8,13 @@
     "RAS-M10PKVP-ND",
     "RAS-M13PKVP-ND",
     "RAS-M16PKVP-ND",
-    "RAS-M18PKVP-ND"
+    "RAS-M18PKVP-ND",
+    "RAS-07PKVP-E",
+    "RAS-10PKVP-E",
+    "RAS-13PKVP-E",
+    "RAS-16PKVP-E",
+    "RAS-18PKVP-E",
+    "WH-H06JE (Remote)"
   ],
   "supportedController": "ZHA",
   "commandsEncoding": "Raw",

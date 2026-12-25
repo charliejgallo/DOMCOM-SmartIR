@@ -2,6 +2,8 @@
 
 The following are the code files created by the amazing people in the community. Before you start creating your own code file, try if one of them works for your device. **Please clone this repo and open Pull Request to include your own working and not included codes in the supported models.** Contributing to your own code files is most welcome.
 
+Files 3200 to 3203 come from [copies of SmartIR](COMMUNITY_SOURCES.md) and were checked on a computer, but not on the devices by us.
+
 | File | Manufacturer | Models | Controller |
 | ---- | ------------ | ------ | ---------- |
 | 1000.json | Kaze | Unknown | Broadlink |
@@ -29,5 +31,9 @@ The following are the code files created by the amazing people in the community.
 | 1300.json | Kendal | TITUS | Broadlink |
 | 1320.json | ThreeSixty Fans | Kira | Broadlink |
 | 1400.json | KDK | U60FW | Broadlink |
+| 3200.json | KDK | U48FP | MQTT |
+| 3201.json | Korichi | KRC-6319 | ESPHome |
+| 3202.json | Orient | Aeon | Broadlink |
+| 3203.json | Panasonic | F-60GDN, F-60GDS | Broadlink |
 | 7040.json | Lucci Air | Aria | ESPHome |
 | 8207.json | Westinghouse | GFC-52V-L | Broadlink |

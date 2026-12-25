@@ -1,7 +1,8 @@
 {
   "manufacturer": "Casper",
   "supportedModels": [
-    "GC-09IS35"
+    "GC-09IS35",
+    "Daikin FTKB35WMVMV"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

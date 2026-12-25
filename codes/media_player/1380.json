@@ -1,6 +1,6 @@
 {
   "manufacturer": "Xiaomi",
-  "supportedModels": ["MiBox", "MItv"],
+  "supportedModels": ["MiBox", "MItv", "MiBox3"],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
   "commands": {

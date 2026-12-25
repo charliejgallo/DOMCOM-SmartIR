@@ -2,7 +2,9 @@
   "manufacturer": "Denon",
   "supportedModels": [
     "DHT-S216",
-    "RC-1236 (remote)"
+    "RC-1236 (remote)",
+    "DHT-S517",
+    "DHT-S517K"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

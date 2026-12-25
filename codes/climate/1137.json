@@ -1,6 +1,6 @@
 {
   "manufacturer": "Mitsubishi Electric",
-  "supportedModels": ["MSZ-HR35VF (remote RH18A 903AL)"],
+  "supportedModels": ["MSZ-HR35VF (remote RH18A 903AL)", "MSZ-HR50VF", "RH18A 948CL (Remote)"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",

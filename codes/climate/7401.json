@@ -1,7 +1,9 @@
 {
   "manufacturer": "Yamato",
   "supportedModels": [
-    "M-HW12"
+    "M-HW12",
+    "ACiQ-09FM-HH-MD",
+    "ACiQ-12FM-HH-MD"
   ],
   "supportedController": "ESPHome",
   "commandsEncoding": "Raw",

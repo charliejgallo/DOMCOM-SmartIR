@@ -1,7 +1,10 @@
 {
   "manufacturer": "Panasonic",
   "supportedModels": [
-    "N2QAYB001009 (remote)"
+    "N2QAYB001009 (remote)",
+    "ET60 Series",
+    "TH-L39B6A",
+    "VT60"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

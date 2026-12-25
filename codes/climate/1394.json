@@ -1,6 +1,6 @@
 {
   "manufacturer": "Midea",
-  "supportedModels": ["RG70C/BGEF (Remote)"],
+  "supportedModels": ["RG70C/BGEF (Remote)", "Samsung ARXXTSHQBURN", "Qlima SJ-A 2522", "Grundig GIN120", "BGH BSE23CNS", "Electrolux EXP12HN1WI", "Toshiba RAS-12U2KH3S-EE", "Kolin KSM-IW10-AE", "Zanussi ZACS/I-09 HS/N1"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
   "temperatureUnit": "C",

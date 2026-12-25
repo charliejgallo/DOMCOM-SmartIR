@@ -20,7 +20,9 @@
     "LE46D580",
     "PS43D450",
     "PS51D450",
-    "AA59-00484A (remote)"
+    "AA59-00484A (remote)",
+    "UE32N4010",
+    "UE40EH5000WXZT"
   ],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",

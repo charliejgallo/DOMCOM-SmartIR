@@ -39,7 +39,7 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects and of their open pull requests, and TVs, audio systems, projectors and lights from Flipper-IRDB: 678 device files (465 climate, 164 media player, 27 fan, 22 light).
+- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 735 device files (465 climate, 164 media player, 27 fan, 22 light).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files and Flipper Zero remotes, and bring new devices from the original project.
@@ -451,6 +451,7 @@ python3 -m pytest tests                      # needs homeassistant, infrared-pro
 - [litinoveweedle/SmartIR](https://github.com/litinoveweedle/SmartIR), by Li Tin O've Weedle: the version this one starts from.
 - Everybody who contributed device files to both projects.
 - [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) and its contributors: 102 media players and 13 lights, published under CC0 1.0.
+- The authors of the 57 devices taken from copies of SmartIR, listed in [COMMUNITY_SOURCES.md](docs/COMMUNITY_SOURCES.md).
 - The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
 
 Distributed under the [MIT License](LICENSE), like both previous projects.
