@@ -51,12 +51,12 @@ def _b64decode(text: str) -> bytes:
     """Decode base64 the way Home Assistant's Broadlink integration does.
 
     Thousands of codes in the community device files have lost their trailing
-    ``=`` padding (and some carry stray whitespace). HA pads them before
-    decoding, so they work when sent to a Broadlink as-is — but a strict
-    ``b64decode`` rejects them, which broke every conversion of those codes
-    to another controller (Tuya, ESPHome).
+    ``=`` padding, or have more than they need (and some carry stray
+    whitespace). HA pads them before decoding, so they work when sent to a
+    Broadlink as-is — but a strict ``b64decode`` rejects them, which broke
+    every conversion of those codes to another controller (Tuya, ESPHome).
     """
-    text = "".join(text.split())
+    text = "".join(text.split()).rstrip("=")
     remainder = len(text) % 4
     if remainder == 1:
         # No amount of padding fixes this: a character was lost or added.
@@ -73,6 +73,11 @@ def _broadlink_to_pulses(data: bytes) -> list:
     """Decode a raw Broadlink packet (already base64/hex decoded) to pulses."""
     if len(data) < 4:
         raise ValueError("Broadlink packet too short")
+    if data[:1] != _BROADLINK_IR_HEADER:
+        raise ValueError(
+            "Not an infrared Broadlink packet (RF or corrupt); "
+            "it can only be sent by a Broadlink device"
+        )
     length = data[2] | (data[3] << 8)
     payload = data[4 : 4 + length]
     pulses = []
@@ -319,11 +324,6 @@ def convert(command, source_encoding: str, target_encoding: str):
             return base64.b64encode(packet).decode("ascii")
         if target_encoding == ENC_HEX:
             return packet.hex()
-        if packet[:1] != _BROADLINK_IR_HEADER:
-            raise ValueError(
-                "Not an infrared Broadlink packet (RF or corrupt); "
-                "it can only be sent by a Broadlink device"
-            )
     return encode_from_pulses(
         decode_to_pulses(command, source_encoding), target_encoding
     )
