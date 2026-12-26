@@ -45,8 +45,8 @@ The protocol is the way a remote writes its orders. Two devices with the same pr
 | LG | 16 | air conditioners | Friedrich, LG | 28 bits |
 | Midea | 15 | air conditioners | Blueridge, Carrier, Danby, EcoAir, Goodman, Insignia, Midea, Pioneer, Senville, Sungold, Toshiba, Trotec | 48 bits, usually sent again with the opposite bits |
 | Panasonic | 15 | air conditioners | Panasonic | 64 + 152 bits; starts with `02 20 E0 04` |
+| Hitachi | 14 | air conditioners | Hitachi, LG, Riello | Starts with `01 10`; from 224 to 344 bits |
 | Xiaomi's own format | 14 | air conditioners | ChangHong, Chigo, Daikin, Fujitsu, Gree, LG, Midea, Mitsubishi Electric, Samsung, TechnoLux | Compressed: only for a Xiaomi transmitter |
-| Hitachi | 13 | air conditioners | Hitachi, LG, Riello | Starts with `01 10`; from 224 to 344 bits |
 | Samsung 32 | 13 | TVs, audio and video | JVC, LG, Roberts, Samsung, Teac | 32 bits, with the address sent twice |
 | Samsung | 12 | air conditioners | Hyundai, Samsung | Frames of 56 bits; starts with `02 92` or `02 B2` |
 | Symphony | 11 | fans, lights | Argo, DCG, Hyundai, Lucci Air, Mallory, Pacific, SMC, Westinghouse | 12 bits, repeated |
@@ -68,7 +68,7 @@ The protocol is the way a remote writes its orders. Two devices with the same pr
 | JVC | 1 | TVs, audio and video | JVC | 16 bits |
 | Mitsubishi Electric 136 | 1 | air conditioners | Mitsubishi Electric | 136 bits; starts with `23 CB 26` |
 
-In the other 95 files the protocol was not identified. They work the same: the signals are sent as they were captured.
+In the other 94 files the protocol was not identified. They work the same: the signals are sent as they were captured.
 
 ## Index by brand
 

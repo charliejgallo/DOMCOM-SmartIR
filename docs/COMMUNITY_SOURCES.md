@@ -64,7 +64,7 @@ They were checked on a computer, not on the devices, except for what each author
 | media_player/3207 | TCL | P733W | Shane Gordon | [s-gordon/SmartIR](https://github.com/s-gordon/SmartIR/blob/9a9ea69956f21eedf8099e93691a7c53f39be5f1/codes/media_player/1182.json) |  |
 | media_player/3208 | Totalplay | DIW362 | Alarez777 | [Alarez777/SmartIR](https://github.com/Alarez777/SmartIR/blob/e6ed907d763c5e6720117cd6354baa6f390ea70f/codes/media_player/1600.json) |  |
 
-Also left out: the heating of climate/9323 (Hisense HAC18JDN), which had the same signal for every temperature.
+Also left out, both of climate/9323 (Hisense HAC18JDN): the heating, which had the same signal for every temperature, and the drying, whose signals were those of another remote.
 
 The Daikin, Panasonic A75C3190 and Toshiba files by Reonlee and the AEG one by KirovAir were generated from the description of the protocol, not captured one by one. The author of the Toshiba one (climate/9343) says that it was not compared with the real remote.
 

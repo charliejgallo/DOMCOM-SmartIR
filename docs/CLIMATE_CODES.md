@@ -136,7 +136,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1942](../codes/climate/1942.json) | Electra | Electra Classic | Electra / AUX | cool, heat, fan | 16–32 °C | 4 | – | SmartIR |
 | [1943](../codes/climate/1943.json) | Electra | Unknown | Coolix | cool, heat, fan | 16–30 °C | 4 | – | SmartIR |
 | [1944](../codes/climate/1944.json) | Electra | Electra Platinum Plus Inverter | Coolix | cool, heat | 17–30 °C | 4 | – | SmartIR |
-| [1945](../codes/climate/1945.json) | Electra | Electra | Not identified (30 + 30 + 30 bits) | cool, heat, fan | 22–27 °C | 4 | yes | SmartIR |
+| [1945](../codes/climate/1945.json) | Electra | Electra | Not identified (31 + 31 + 31 bits) | cool, heat, fan | 22–27 °C | 4 | yes | SmartIR |
 | [1946](../codes/climate/1946.json) | Electra | RC-3 | Not identified (29 + 29 + 29 bits) | cool, heat, fan | 16–30 °C | 4 | – | SmartIR |
 | [1947](../codes/climate/1947.json) | Electra | Electra | Not identified (88 + 88 + 88 bits) | cool, heat | 10–30 °C | 3 | – | SmartIR |
 | [1948](../codes/climate/1948.json) | Electra | Classic 10 | Electra / AUX | cool, heat, dry, fan | 16–30 °C | 4 | – | SmartIR |
@@ -243,14 +243,14 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [7523](../codes/climate/7523.json) | Hisense | DGR11R2 | Whirlpool / Hisense | cool, heat, dry, fan | 16–30 °C | 6 | – | SmartIR |
 | [9321](../codes/climate/9321.json) | Hisense | Apple Pie Mini | Whirlpool / Hisense | cool, heat, dry | 16–30 °C | 4 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [9322](../codes/climate/9322.json) | Hisense | DH AS-12UR4SYDDH | Whirlpool / Hisense | cool, heat, dry, fan | 16–30 °C | 6 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
-| [9323](../codes/climate/9323.json) | Hisense | HAC18JDN | Whirlpool / Hisense | cool, dry, fan, auto | 18–30 °C | 4 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
+| [9323](../codes/climate/9323.json) | Hisense | HAC18JDN | Whirlpool / Hisense | cool, fan, auto | 18–30 °C | 4 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [1080](../codes/climate/1080.json) | Hitachi | RAC-50HK1 | Hitachi | cool, heat, dry | 16–30 °C | 3 | – | SmartIR |
 | [1081](../codes/climate/1081.json) | Hitachi | RAC-10EH1, RAC-18EH1, RAS-10EH1, RAS-10EH3, RAS-18EH1 | Hitachi | cool, heat | 16–32 °C | 4 | – | SmartIR |
 | [1082](../codes/climate/1082.json) | Hitachi | RAS-25YHA, RAS-35YHA | Hitachi | cool, heat, dry, fan | 16–32 °C | 5 | – | SmartIR |
 | [1084](../codes/climate/1084.json) | Hitachi | RAS-DX18HDK, RAK-35RPC | Hitachi | cool, heat, dry, fan, auto | 16–32 °C | 5 | – | SmartIR |
 | [1085](../codes/climate/1085.json) | Hitachi | RPA24B3BL | TCL 112 / Mitsubishi 112 | cool | 18–30 °C | 3 | – | SmartIR |
 | [1086](../codes/climate/1086.json) | Hitachi | RAC-28NK1, RAC-36NK1 | Hitachi | cool, heat, dry | 16–32 °C | 3 | – | SmartIR |
-| [1087](../codes/climate/1087.json) | Hitachi | RAS-E25YHAB, RAS-E35YHAB, RAS-E50YHAB | Not identified | cool, heat, dry, fan, auto | 16–32 °C | 5 | – | SmartIR |
+| [1087](../codes/climate/1087.json) | Hitachi | RAS-E25YHAB, RAS-E35YHAB, RAS-E50YHAB | Hitachi | cool, heat, dry, fan, auto | 16–32 °C | 5 | – | SmartIR |
 | [1088](../codes/climate/1088.json) | Hitachi | RAF-25REX, RAF-35REX, RAF-50REX | Hitachi | cool, heat, dry, fan, auto | 16–32 °C | 5 | – | SmartIR |
 | [1089](../codes/climate/1089.json) | Hitachi | RAK-35RXE | Hitachi | cool, heat, dry, fan, auto | 16–32 °C | 5 | – | SmartIR |
 | [1090](../codes/climate/1090.json) | Hitachi | RAK-50RPE | Hitachi | cool, heat, dry, fan, auto | 16–32 °C | 5 | yes | SmartIR |
@@ -405,7 +405,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1034](../codes/climate/1034.json) | Panasonic | CS-MKS7NKU, CS-MKS9NKU, CS-MKS12NKU | Sanyo 152 | cool, dry, fan | 16–30 °C | 4 | yes | SmartIR |
 | [1035](../codes/climate/1035.json) | Panasonic | CW-HU70ZA (tested; remote ACXA75C20160), CW-HU90ZA, CW-HU120ZA, CW-HU180ZA, CW-HU70AA, CW-HU90AA, CW-HU120AA, CW-HU180AA, CW-HZ70AA, CW-HZ90AA, CW-HZ180AA | Panasonic | cool, heat, dry, auto | 16–30 °C | 6 | yes | SmartIR |
 | [1036](../codes/climate/1036.json) | Panasonic | CS-E24DKR, CU-E24DKR, A75C2616 (Remote) | Panasonic | cool, heat, dry, fan, auto | 16–30 °C | 6 | yes | [Pull request](https://github.com/smartHomeHub/SmartIR/pull/1631) |
-| [7032](../codes/climate/7032.json) | Panasonic | A75C428 (Remote) (Not Tested), A75C443 (Remote), A75C559 (Remote) (Not Tested), A75C598 (Remote) (Not Tested) | Not identified (32 + 32 + 7 bits) | cool, heat, dry, auto | 16–30 °C | 4 | – | SmartIR |
+| [7032](../codes/climate/7032.json) | Panasonic | A75C428 (Remote) (Not Tested), A75C443 (Remote), A75C559 (Remote) (Not Tested), A75C598 (Remote) (Not Tested) | Not identified (32 + 32 + 32 bits) | cool, heat, dry, auto | 16–30 °C | 4 | – | SmartIR |
 | [9335](../codes/climate/9335.json) | Panasonic | A75C3190 (Remote) | Panasonic | cool, heat | 16–30 °C | 7 | yes | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [9336](../codes/climate/9336.json) | Panasonic | S-100PK2E5B | Not identified (128 bits) | cool, heat, dry, fan, auto | 16–30 °C | 6 | yes | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [3300](../codes/climate/3300.json) | PARKAIR | DI-A | Electra / AUX | cool, fan | 16–30 °C | 4 | – | SmartIR |
