@@ -52,11 +52,20 @@ def test_missing_base64_padding_is_tolerated():
     assert cc.decode_to_pulses(unpadded, cc.ENC_BASE64)
 
 
+def test_extra_base64_padding_is_tolerated():
+    code = cc.encode_from_pulses(SIGNAL, cc.ENC_BASE64).rstrip("=")
+    for extra in ("=", "==", "===", "===="):
+        assert close(SIGNAL, cc.decode_to_pulses(code + extra, cc.ENC_BASE64))
+
+
 def test_radio_packets_only_go_to_broadlink():
     packet = base64.b64encode(b"\xb2\x00\x04\x00\x10\x10\x10\x10").decode()
     assert cc.convert(packet, cc.ENC_BASE64, cc.ENC_BASE64) == packet
     with pytest.raises(ValueError, match="RF"):
         cc.convert(packet, cc.ENC_BASE64, cc.ENC_TUYA)
+    # The Infrared entities of Home Assistant take the timings directly.
+    with pytest.raises(ValueError, match="RF"):
+        cc.decode_to_pulses(packet, cc.ENC_BASE64)
 
 
 def test_hex_and_base64_are_the_same_packet():

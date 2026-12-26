@@ -56,3 +56,25 @@ def test_a_file_without_off_stays_rejected():
     data["commands"]["off"] = ""
     fixed, _ = sync.prepare(data, "climate")
     assert not sync.validate(fixed, "climate")[0]
+
+
+def test_a_corrected_file_does_not_go_back_to_the_original(monkeypatch):
+    original, _ = _file()
+    ours, _ = _file()
+    del ours["commands"]["cool"]["low"]["18"]
+    monkeypatch.setattr(sync, "read_json", lambda path: ours)
+
+    def row(kind):
+        return {"id": "climate/1", "target": "climate/8200", "cls": "climate",
+                "kind": kind, "ok": True, "data": original}
+
+    state = {"imported": {"climate/8200": sync.digest(original)},
+             "replace": ["climate/1"], "renumbered": {}, "skip": {}}
+    rows = [row("clash"), row("same-differs")]
+    sync.plan(rows, state)
+    assert [r["action"] for r in rows] == [None, None]
+
+    state["imported"]["climate/8200"] = sync.digest(ours)
+    rows = [row("clash"), row("same-differs")]
+    sync.plan(rows, state)
+    assert [r["action"] for r in rows] == ["import renumbered", "replace"]

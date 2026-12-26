@@ -229,7 +229,7 @@ climate:
 - The repeat count stored in a few Broadlink codes is not carried over to other transmitters.
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
 - Philips, Sky and other remotes (RC5 and RC6) change a bit with every press, and SmartIR does the same. It is not done with codes that the file stores as `Pronto` or as a `Raw` list of numbers: those are always sent as they are.
-- 510 codes of the library, 421 of them in `climate/1087`, are truncated or malformed in the projects they come from and cannot be converted.
+- Two codes of the library are damaged in the project they come from and cannot be converted: `reverse` in `fan/1000` and the left arrow in `media_player/1380`.
 
 ## Before you install
 

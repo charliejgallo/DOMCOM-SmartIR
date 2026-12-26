@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0.0-beta.6 (2026-12-26)
+
+A review of every code of the library. The repaired ones were checked on a
+computer, not on the devices.
+
+- Fixed: 455 good codes were rejected, with an error, by every transmitter except
+  Broadlink: 421 of 1087 (Hitachi), 15 of 1321 (Haier) and some of 11 other
+  files. They have more `=` at the end than they need.
+- Fixed: with an `Infrared` transmitter, the radio codes of 9 files were sent as
+  if they were infrared. They now report an error, as with the others.
+- Fixed: files with a part missing in every signal, or in many of them: 7032
+  (Panasonic), 7100 (Daikin), 7740 (Kelvinator) and 7523 (Hisense, 30 degrees).
+- About 1,100 codes in 163 files were cut, had lost a pulse, were for another
+  temperature or turned the unit off, such as the fan mode of 2161 (Lennox).
+  They were rebuilt from the good ones of the same file or of another file for
+  the same remote.
+- 190 more could not be rebuilt and were taken out. SmartIR uses the closest
+  temperature that is left.
+- 1948 (Electra), 3660 (Teco) and 1621 (Tornado) now turn off: that code was
+  damaged or was from another remote.
+- Taken out: the dry mode of 9323 (Hisense), whose signals were from another
+  remote, and the empty speeds of 7260 (Toshiba), which now use automatic.
+- Added to the tests: that no signal of the library is empty or cut.
+- `tools/sync_upstream.py` no longer brings back the original version of a file
+  that was corrected here.
+
 ## 3.0.0-beta.5 (2026-12-25)
 
 - 115 more devices: 102 televisions, projectors and audio systems (3000 to 3101)
