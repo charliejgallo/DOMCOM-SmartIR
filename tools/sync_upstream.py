@@ -441,6 +441,16 @@ def classify(upstream_codes, state):
     return rows
 
 
+def changed_here(row, state):
+    """Tell if our copy of an imported file was changed afterwards.
+
+    A repaired file must not go back to the upstream version by itself.
+    """
+    imported = state["imported"].get(row.get("target"))
+    mine = read_json(ours_path(*row["target"].split("/"))) if imported else None
+    return mine is not None and digest(mine) != imported
+
+
 def plan(rows, state):
     """Decide what --apply would write."""
     taken = used_numbers()
@@ -448,6 +458,9 @@ def plan(rows, state):
     for row in rows:
         row["action"] = None
         if not row.get("ok") or row["kind"] in ("equal", "upstream-broken"):
+            continue
+        if changed_here(row, state):
+            row["why"] = "ours was corrected after importing it"
             continue
         if row["kind"] in ("new", "repairs-invalid"):
             row["action"] = "import"
