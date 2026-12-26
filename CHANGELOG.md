@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.6 (2026-12-26)
 
 A review of every code of the library. The repaired ones were checked on a
 computer, not on the devices.
