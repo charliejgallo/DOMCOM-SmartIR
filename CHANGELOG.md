@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.7 (2026-12-28)
 
 The fixes that came out of the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md),
 section 9.1. Checked on a computer, not on the devices.
