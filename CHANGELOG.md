@@ -37,7 +37,7 @@ Sending:
 Device files:
 
 - A code longer than 50,000 characters, a signal of more than 4,000 timings or
-  a timing over 2 seconds is refused; the largest of the library are four times
+  a timing over 2 seconds is refused; the largest of the library are several times
   smaller.
 - Fan, light and media player files are checked: their commands must be codes.
   A file with a mistake is an invalid file instead of an error later on.

@@ -245,7 +245,7 @@ climate:
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
 - Philips, Sky and other remotes (RC5 and RC6) change a bit with every press, and SmartIR does the same. It is not done with codes that the file stores as `Pronto` or as a `Raw` list of numbers: those are always sent as they are.
 - A pause longer than 65 ms is shortened to that when the signal goes out through a Tuya blaster, which cannot hold more, or through an `Infrared` emitter other than those of ESPHome and Broadlink. It is the pause most codes end with, where it changes nothing, and in about 10,000 codes of 173 files also the one between two messages. The messages themselves are never touched.
-- A code longer than 50,000 characters, a signal of more than 4,000 timings or a timing over 2 seconds is refused. The largest of the library are four times smaller.
+- A code longer than 50,000 characters, a signal of more than 4,000 timings or a timing over 2 seconds is refused. The largest of the library are several times smaller.
 - The carrier is always 38 kHz, except for the codes stored as `Pronto`, which say their own: the other formats do not record it. Sony remotes use 40 kHz, and RC5 and RC6 use 36 kHz, which receivers normally accept.
 - Two codes of the library are damaged in the project they come from: `reverse` at the lowest speed in `fan/1000` cannot be read, and the left arrow in `media_player/1380` is one byte short.
 
