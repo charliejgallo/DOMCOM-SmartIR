@@ -2,7 +2,7 @@
 
 > The easiest way to add air conditioners is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
 
-Find your device's brand code [here](CLIMATE_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/climate` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
+Find your device's brand code [here](CLIMATE_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/climate` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forget to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
 
@@ -11,7 +11,7 @@ Find your device's brand code [here](CLIMATE_CODES.md) and add the number in the
 | `name`                       | string  | optional | The name of the device                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `unique_id`                  | string  | optional | An ID that uniquely identifies this device. If two devices have the same unique ID, Home Assistant will raise an exception.                                                                                                                                                                                                                                                                                                               |
 | `device_code`                | number  | required | (Accepts only positive numbers)                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `controller_data`            | string  | required | The data required for the controller to function. Look into configuration examples bellow for valid configuration entries for different controllers types.                                                                                                                                                                                                                                                                                |
+| `controller_data`            | string  | required | The data required for the controller to function. Look into configuration examples below for valid configuration entries for different controllers types.                                                                                                                                                                                                                                                                                 |
 | `delay`                      | number  | optional | Adjusts the delay in seconds between multiple commands. The default is 0.5                                                                                                                                                                                                                                                                                                                                                                |
 | `temperature_sensor`         | string  | optional | _entity_id_ for a temperature sensor                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `humidity_sensor`            | string  | optional | _entity_id_ for a humidity sensor                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -118,7 +118,7 @@ climate:
   - platform: smartir
     name: Office AC
     unique_id: office_ac
-    device_code: 4000
+    device_code: 5520
     controller_data:
       controller_type: LOOKin
       remote_host: 192.168.10.10
@@ -134,7 +134,7 @@ climate:
   - platform: smartir
     name: Office AC
     unique_id: office_ac
-    device_code: 9000
+    device_code: 8207
     controller_data:
       controller_type: ZHA
       zha_ieee: "XX:XX:XX:XX:XX:XX:XX:XX"
@@ -179,7 +179,7 @@ climate:
   - platform: smartir
     name: Office AC
     unique_id: office_ac
-    device_code: 8000
+    device_code: 7062
     controller_data:
       controller_type: ESPHome
       esphome_service: my_espir_send_raw_command
