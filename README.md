@@ -281,45 +281,12 @@ New versions appear under *Settings > Updates*. Updating keeps your `custom_code
 
 ### Manual
 
-Download `smartir.zip` from the latest release and unpack it in `custom_components/smartir` of your configuration directory:
+Download `smartir.zip` from the [releases page](https://github.com/charliejgallo/DOMCOM-SmartIR/releases) and unpack it into `config/custom_components/smartir/`, so that `manifest.json` is in that folder. Then restart Home Assistant.
 
-```
-<config directory>/
-|-- custom_components/
-|   |-- smartir/
-|       |-- __init__.py
-|       |-- climate.py
-        |-- controller.py
-|       |-- fan.py
-|       |-- media_player.py
-        |--light.py
-|       |-- codes/
-|           |-- climate/
-|               |-- 1000.json
-|               |-- .....
-|           |-- fan/
-|               |-- 1000.json
-|               |-- .....
-|           |-- media_player/
-|               |-- 1000.json
-|               |-- .....
-           |-- light/
-|               |-- 1000.json
-|               |-- .....
-|       |-- custom_codes/
-|           |-- climate/
-|               |-- 1000.json
-|               |-- .....
-|           |-- fan/
-|               |-- 1000.json
-|               |-- .....
-|           |-- media_player/
-|               |-- 1000.json
-|               |-- .....
-          |-- light/
-|               |-- 1000.json
-|               |-- .....
-```
+- The zip of the latest release is 2.0.2.
+- Version 3.0 is the zip of the latest pre-release.
+
+The zip holds the integration and its `codes`. To update, replace what is in that folder and keep your `custom_codes`.
 <!-- ha-marketplace:exclude-end -->
 
 ## Device codes
@@ -349,10 +316,7 @@ For devices in YAML, add this to `configuration.yaml`:
 ```yaml
 logger:
   logs:
-    custom_components.smartir.climate: debug
-    custom_components.smartir.fan: debug
-    custom_components.smartir.media_player: debug
-    custom_components.smartir.light: debug
+    custom_components.smartir: debug
 ```
 
 ## Tools
@@ -480,9 +444,9 @@ From litinoveweedle/SmartIR the configuration and the device files are the same,
 
 From the original smartHomeHub/SmartIR:
 
-1. Configuration *is* different! Do not use original configuration, refer to documentation for the proper syntax! Especially remove the `smartir:` section. I highly suggest to remove original SmartIR cnfiguration and create it from scratch based on configuration examples n the docs.
-2. Codes *are* different! Please use codes maintained within this project. If you have custom codes, those will likely need some rework - check documentation for proper code files syntax. If your code file is not working enable debug logging and see the logs.
-3. Code files placement *is* different! Please see following section before having nasty surprise!
+1. The configuration is different. Remove the `smartir:` section, which is not used here, and set up each device again: [from the interface](#adding-a-device) with version 3.0, or in YAML from the examples for [climate](docs/CLIMATE.md), [media player](docs/MEDIA_PLAYER.md), [fan](docs/FAN.md) and [light](docs/LIGHT.md).
+2. The device files are different. Use the ones of this library. An air conditioner file of your own has to be adapted: it needs `temperatureUnit`, and the `fan` mode is called `fan_only` here. The format is in [Codes syntax](docs/CODES_SYNTAX.md), and the log of Home Assistant says why a file is rejected.
+3. Your own files go in another place: `custom_codes`, not `codes`, which is replaced on every update. See [Your own files](#your-own-files).
 
 ## Development
 
