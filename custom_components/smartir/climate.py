@@ -756,12 +756,14 @@ def temperature_limits(device_data: dict, ha_unit: str) -> tuple:
     """Return the unit of a device file, and its step and limits in ``ha_unit``."""
     data_unit = DATA_UNITS[device_data["temperatureUnit"]]
     step = device_data["precision"]
-    # A degree Celsius is almost two Fahrenheit.
+    # A degree Celsius is 1.8 Fahrenheit: in steps of two, some of the
+    # temperatures of a file in whole degrees, such as 25 °C, are never reached.
     fahrenheit = UnitOfTemperature.FAHRENHEIT
     if ha_unit == fahrenheit and data_unit != fahrenheit:
         step = {
             PRECISION_TENTHS: PRECISION_HALVES,
             PRECISION_HALVES: PRECISION_WHOLE,
+            PRECISION_WHOLE: PRECISION_WHOLE,
         }.get(step, PRECISION_DOUBLE)
     elif ha_unit != fahrenheit and data_unit == fahrenheit:
         step = {

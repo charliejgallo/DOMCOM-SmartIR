@@ -6,6 +6,7 @@ and what the transmitter was asked to do is compared with the device file.
 Skipped when Home Assistant is not installed.
 """
 
+from urllib.parse import unquote
 import asyncio
 import contextlib
 import json
@@ -166,7 +167,9 @@ def test_lookin_gets_pronto_in_the_address(tmp_path, monkeypatch):
             ((url, timeout),) = asked
             start = "http://192.0.2.7/commands/ir/prontohex/"
             assert url.startswith(start)
-            assert same_signal(code, encoding, url.removeprefix(start), "Pronto")
+            assert same_signal(
+                code, encoding, unquote(url.removeprefix(start)), "Pronto"
+            )
             # Without a limit a LOOKin that is off would hold the command for ever.
             assert timeout and timeout <= 30
 
@@ -187,7 +190,9 @@ def test_lookin_times_go_out_untouched(tmp_path, monkeypatch):
             state = await call(hass, entity, "set_hvac_mode", hvac_mode="cool")
             assert state.state == "cool"
             ((url, _),) = asked
-            assert url == "http://192.0.2.7/commands/ir/raw/" + code
+            assert unquote(url) == "http://192.0.2.7/commands/ir/raw/" + code
+            # Nothing but the code can end up in the address.
+            assert " " not in url
 
     asyncio.run(run())
 

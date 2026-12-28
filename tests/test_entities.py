@@ -268,7 +268,7 @@ def test_climate_off_code_of_the_mode_it_is_in(tmp_path):
 
 
 def test_celsius_file_on_a_home_in_fahrenheit(tmp_path):
-    """18 to 30 °C in steps of one are shown as 64 to 86 °F in steps of two."""
+    """18 to 30 °C in steps of one are shown as 64 to 86 °F, also in steps of one."""
 
     async def run():
         async with climate_in(tmp_path, US_CUSTOMARY_SYSTEM, 1832) as (
@@ -279,15 +279,23 @@ def test_celsius_file_on_a_home_in_fahrenheit(tmp_path):
             cool = commands("climate", 1832)["cool"]["low"]
             limits = ("temperature_unit", "min_temp", "max_temp", "target_temp_step")
             state = hass.states.get(entity)
-            assert shown(state, *limits) == ("°F", 64, 86, 2)
+            assert shown(state, *limits) == ("°F", 64, 86, 1)
             assert state.attributes["temperature"] == 64
 
-            for asked, celsius in ((72, "22"), (64, "18"), (86, "30"), (80, "27")):
+            # What it shows is the temperature of the code that went out:
+            # 27 °C is 80.6 °F. In steps of two, 25 °C (77 °F) was never reached.
+            for asked, celsius, becomes in (
+                (72, "22", 72),
+                (64, "18", 64),
+                (86, "30", 86),
+                (77, "25", 77),
+                (80, "27", 81),
+            ):
                 state = await call(
                     hass, entity, "set_temperature", temperature=asked, hvac_mode="cool"
                 )
                 assert state.state == "cool"
-                assert state.attributes["temperature"] == asked
+                assert state.attributes["temperature"] == becomes
                 assert sent(calls) == [cool[celsius]]
 
     asyncio.run(run())
@@ -326,16 +334,7 @@ def test_fahrenheit_file_on_a_home_in_celsius(tmp_path):
     ("units", "code"),
     [
         (METRIC_SYSTEM, 3500),
-        pytest.param(
-            US_CUSTOMARY_SYSTEM,
-            1832,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="climate.py temperature_limits(): a file in whole °C is"
-                " offered in steps of 2 °F, and none of them is 25 °C (77 °F):"
-                " 76 °F sends the code of 24 °C and 78 °F the one of 26 °C",
-            ),
-        ),
+        (US_CUSTOMARY_SYSTEM, 1832),
     ],
 )
 def test_every_temperature_of_the_file_can_be_chosen(tmp_path, units, code):
@@ -460,16 +459,7 @@ def test_power_sensor_on_shows_the_last_settings_only_if_asked(tmp_path, restore
 @pytest.mark.parametrize(
     ("platform", "code", "on"),
     [
-        *DEVICES[:3],
-        pytest.param(
-            *DEVICES[3],
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="light.py async_turn_on() and async_turn_off() never call"
-                " _async_power_sensor_check_schedule(), so the power_sensor_delay"
-                " of docs/LIGHT.md does nothing for a light",
-            ),
-        ),
+        *DEVICES,
     ],
 )
 def test_power_sensor_that_does_not_follow_takes_the_state_back(
@@ -949,12 +939,6 @@ def test_media_player_source_sends_its_codes(tmp_path):
     asyncio.run(run())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="media_player.py async_select_source() sets the source after"
-    " _send_command() has written the state, so the state shows the source"
-    " chosen before this one until something else changes",
-)
 def test_media_player_shows_the_source_just_chosen(tmp_path):
     async def run():
         async with on_broadlink(tmp_path, "media_player", 1020) as (
@@ -971,11 +955,6 @@ def test_media_player_shows_the_source_just_chosen(tmp_path):
     asyncio.run(run())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="media_player.py async_select_source() keeps the source it was asked"
-    " for even when _send_command() found no code for it and sent nothing",
-)
 def test_media_player_does_not_show_a_source_it_could_not_choose(tmp_path):
     async def run():
         async with on_broadlink(

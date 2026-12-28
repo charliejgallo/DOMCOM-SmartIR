@@ -29,6 +29,13 @@ Sending:
   speed from two automations, are both kept. One of them was lost.
 - Fixed: a fan that is swinging sends the speed when the speed changes. It
   sent the key of the swing again, which stops it on many remotes.
+- Fixed: a media player showed the source just chosen only after the next
+  change, since beta 7. It also showed one that it could not choose.
+- Fixed: a light did not check its power sensor after turning on or off, as
+  the other devices do.
+- Fixed: with Home Assistant in Fahrenheit, an air conditioner in whole degrees
+  Celsius was offered in steps of 2 °F, and some temperatures, such as 25 °C,
+  could not be reached. The steps are of 1 °F.
 - A Broadlink code that says to repeat itself is sent that many times by the
   other transmitters too (21 codes of four media players).
 - The pauses over 65 ms are kept as they are for the emitters of ESPHome and
@@ -54,6 +61,8 @@ Moving from YAML:
 
 The project:
 
+- 204 tests, 80 of them new: what each transmitter is asked to send, the
+  settings of each kind of device, Fahrenheit and the power sensor.
 - The tests also run on Home Assistant 2026.11.0, the oldest one allowed, and
   before a release is packed. The actions of GitHub are fixed to a commit.
 - New: `SECURITY.md`, `CONTRIBUTING.md`, a form for a code that is wrong or
