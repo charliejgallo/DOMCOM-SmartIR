@@ -25,12 +25,14 @@ def _commands(node, path=()):
     elif isinstance(node, list):
         for value in node:
             yield from _commands(value, path)
-    elif node:
+    else:
         yield "/".join(path), node
 
 
 def _damage(code, encoding):
     """Return what is wrong with a code, or None."""
+    if not isinstance(code, str) or not code.strip():
+        return "is empty"
     text = code.strip()
     if encoding == "Raw" and text.startswith("["):
         try:

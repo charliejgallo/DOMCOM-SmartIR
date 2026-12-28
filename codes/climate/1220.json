@@ -3,7 +3,7 @@
   "supportedModels": ["Unknown"],
   "supportedController": "Broadlink",
   "commandsEncoding": "Base64",
-  "temperatureUnit": "C",
+  "temperatureUnit": "F",
   "minTemperature": 62.0,
   "maxTemperature": 86.0,
   "precision": 1.0,

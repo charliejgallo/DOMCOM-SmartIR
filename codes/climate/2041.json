@@ -3,7 +3,7 @@
   "supportedModels": ["WT018GLFI19HLD"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
-  "temperatureUnit": "C",
+  "temperatureUnit": "F",
   "minTemperature": 61,
   "maxTemperature": 88,
   "precision": 1,

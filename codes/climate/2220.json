@@ -3,7 +3,7 @@
   "supportedModels": ["RG57A4", "BGEFU1"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
-  "temperatureUnit": "C",
+  "temperatureUnit": "F",
   "minTemperature": 62,
   "maxTemperature": 82,
   "precision": 1,

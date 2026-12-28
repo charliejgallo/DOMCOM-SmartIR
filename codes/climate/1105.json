@@ -3,7 +3,7 @@
   "supportedModels": ["FTX12NMVJU"],
   "commandsEncoding": "Base64",
   "supportedController": "Broadlink",
-  "temperatureUnit": "C",
+  "temperatureUnit": "F",
   "minTemperature": 64,
   "maxTemperature": 86,
   "precision": 1,

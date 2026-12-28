@@ -27,6 +27,5 @@ Files 3000 to 3012 were converted with `tools/convert_flipper.py` from [Flipper-
 | [1080](../codes/light/1080.json) | Silvercrest | 14135502L | NEC | on and off | yes | yes | SmartIR |
 | [1060](../codes/light/1060.json) | Takizumi | TLR-002 | NEC | on and off | yes | yes | SmartIR |
 | [1100](../codes/light/1100.json) | Taobao | XH-MD, XH-FS | Radio | on and off | – | – | SmartIR |
-| [1040](../codes/light/1040.json) | Toshiba | FRC-199T | Not identified | only off | yes | yes | SmartIR |
 | [3012](../codes/light/3012.json) | Tween Light | Oria | NEC | same signal | yes | yes | [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) |
 | [1120](../codes/light/1120.json) | Westinghouse | GFC-52V- | Symphony | on and off | – | – | SmartIR |
