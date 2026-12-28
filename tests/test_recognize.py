@@ -131,3 +131,11 @@ def test_only_the_toggle_is_changed():
         data = json.loads((ROOT / "codes" / f"{path}.json").read_text())
         code, encoding = data["commands"]["off"], data["commandsEncoding"]
         assert alternate(code, encoding, 0) == alternate(code, encoding, 1) == code
+
+
+def test_a_capture_with_an_empty_timing_is_not_read():
+    """It comes from a damaged capture, and used to end in an error."""
+    signal = sony(21, 1)
+    assert signature(signal) is not None
+    assert signature(signal[:10] + [0] + signal[11:]) is None
+    assert signature([0] * 40) is None

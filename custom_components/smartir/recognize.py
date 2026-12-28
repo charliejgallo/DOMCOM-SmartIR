@@ -42,7 +42,8 @@ def signature(pulses: list) -> Signature | None:
     fans) or in the changes between marks and spaces (Philips, Sky).
     """
     marks = pulses[0::2]
-    if len(marks) < MINIMUM_BITS:
+    # A timing of zero comes from a damaged capture.
+    if len(marks) < MINIMUM_BITS or min(pulses) <= 0:
         return None
     if found := philips.contents(pulses):
         return _frames(found[1], found[0])

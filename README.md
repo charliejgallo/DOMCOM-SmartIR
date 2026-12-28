@@ -39,7 +39,7 @@ Requires Home Assistant **2026.11** or newer.
 - **Recognises your remote.** With an infrared receiver, press a key and it shows the codes that match.
 - **Shows only what your equipment has.** Remove the modes it lacks and limit its temperatures.
 - **Any code, any transmitter.** In the other versions a device file only works with the controller it was written for. Here the code is converted when it is sent: a file with Broadlink codes works on an ESPHome node or on a Tuya UFO-R11 / ZS06 blaster, with no manual conversion.
-- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 737 device files (511 climate, 173 media player, 31 fan, 22 light). See [the library](docs/CODES.md).
+- **More devices.** The library joins the files of both previous projects, of their pull requests and of the copies that other people keep, and TVs, audio systems, projectors and lights from Flipper-IRDB: 736 device files (511 climate, 173 media player, 31 fan, 21 light). See [the library](docs/CODES.md).
 - **Current Home Assistant.** Uses the `native_*` climate properties; the old ones stop working in 2027.11.
 - **Fixes**, among them fans and media players, which are broken in the current code of the project this starts from. See the [changelog](CHANGELOG.md).
 - **Tools** to identify a captured code, build a whole air conditioner file from a few captures, convert files and Flipper Zero remotes, and bring new devices from the original project.
@@ -140,7 +140,7 @@ For an air conditioner, the temperature and humidity sensors are suggested when 
 | Setting | What it is for |
 | ------- | -------------- |
 | Temperature sensor, humidity sensor | Shown as the current temperature and humidity of the air conditioner |
-| Power sensor | Infrared has no answer: with a sensor of the consumption, for example, Home Assistant knows when the equipment was turned on or off with its own remote |
+| Power sensor | Infrared has no answer: with an on/off sensor, for example a helper that follows the power the equipment draws, Home Assistant knows when it was turned on or off with its own remote |
 | Modes to show, minimum and maximum temperature | [Limit what an air conditioner offers](#modes-and-temperatures) |
 | Delay between signals | Pause between the keys of a sequence, such as the digits of a channel. Raise it if the equipment misses some of them |
 | Delay of the power check | How long to wait before looking at the power sensor |
@@ -177,6 +177,18 @@ Devices set up in YAML move to the interface on their own the first time you sta
 
 - A device needs a `unique_id` to move. Without one it keeps working from YAML, and another notice says so. Add a different one to each device and restart.
 - A Tuya blaster set up with `UFOR11` starts using its infrared emitter, when there is no doubt about which one it is. If not, it keeps its topic.
+
+### Going back to 2.0.2
+
+The sure way is the backup you made before updating: restoring it brings back 2.0.2, your YAML and your devices as they were.
+
+Without a backup (these steps have not been tried on a real installation):
+
+1. Put the `platform: smartir` blocks back in your YAML, if you had removed them. A device added from the interface has to be written there too. If it sends through an `Infrared` emitter, give it one of the [transmitters](#supported-transmitters) that 2.0.2 has, such as `UFOR11` with the topic of the blaster.
+2. In *Settings > Devices & services > Marketplace*, turn off the **Pre-release** switch of DOMCOM-SmartIR. Then replace the folder `custom_components/smartir` with the content of `smartir.zip` from the [2.0.2 release](https://github.com/charliejgallo/DOMCOM-SmartIR/releases/tag/v2.0.2), keeping your `custom_codes`.
+3. Restart Home Assistant.
+
+2.0.2 cannot load the devices of the interface: they stay in *Settings > Devices & services* with an error, and work again if you return to 3.0.
 
 You can still write devices in YAML; the variables are described for [climate](docs/CLIMATE.md), [media player](docs/MEDIA_PLAYER.md), [fan](docs/FAN.md) and [light](docs/LIGHT.md). Those with a `unique_id` move as well.
 
@@ -225,11 +237,13 @@ climate:
 ### Limits of the conversion
 
 - Only infrared. Radio (433/315 MHz) codes can only be sent by the Broadlink they were made for; anything else reports an error.
-- Files with Xiaomi's own compressed `Raw` format only work with a Xiaomi.
+- Files with Xiaomi's own compressed `Raw` format only work with a Xiaomi, and `fan/1175`, written for Tasmota, only with MQTT.
 - The repeat count stored in a few Broadlink codes is not carried over to other transmitters.
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
 - Philips, Sky and other remotes (RC5 and RC6) change a bit with every press, and SmartIR does the same. It is not done with codes that the file stores as `Pronto` or as a `Raw` list of numbers: those are always sent as they are.
-- Two codes of the library are damaged in the project they come from and cannot be converted: `reverse` in `fan/1000` and the left arrow in `media_player/1380`.
+- A pause longer than 65 ms is shortened to that when the signal goes out through an `Infrared` emitter or a Tuya blaster, which cannot hold more. It is the pause most codes end with, where it changes nothing, and in about 10,000 codes of 173 files also the one between two messages. The messages themselves are never touched.
+- The carrier is always 38 kHz, except for the codes stored as `Pronto`, which say their own: the other formats do not record it. Sony remotes use 40 kHz, and RC5 and RC6 use 36 kHz, which receivers normally accept.
+- Two codes of the library are damaged in the project they come from: `reverse` at the lowest speed in `fan/1000` cannot be read, and the left arrow in `media_player/1380` is one byte short.
 
 ## Before you install
 
@@ -308,7 +322,7 @@ Download `smartir.zip` from the latest release and unpack it in `custom_componen
 
 ## Device codes
 
-Each kind of remote is a file with a number: that number is what you choose when adding a device. The library has 737, and these pages list them all:
+Each kind of remote is a file with a number: that number is what you choose when adding a device. The library has 736, and these pages list them all:
 
 | Page | What is in it |
 | ---- | ------------- |
@@ -316,7 +330,7 @@ Each kind of remote is a file with a number: that number is what you choose when
 | [Air conditioners](docs/CLIMATE_CODES.md) (511) | Number, brand, models, protocol, modes, temperatures, fan speeds, swing and origin |
 | [TVs, audio and video](docs/MEDIA_PLAYER_CODES.md) (173) | Number, brand, models, protocol, power, volume, channels, sources and origin |
 | [Fans](docs/FAN_CODES.md) (31) | Number, brand, models, protocol, speeds, oscillation, direction and origin |
-| [Lights](docs/LIGHT_CODES.md) (22) | Number, brand, models, protocol, power, brightness, colour temperature and origin |
+| [Lights](docs/LIGHT_CODES.md) (21) | Number, brand, models, protocol, power, brightness, colour temperature and origin |
 
 If yours is not there, you can [capture it](#air-conditioner-file-generator), [convert it from a Flipper Zero](#flipper-zero-remotes) or [write the file](docs/CODES_SYNTAX.md).
 

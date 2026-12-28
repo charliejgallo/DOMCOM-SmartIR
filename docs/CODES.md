@@ -2,14 +2,14 @@
 
 <!-- Written by tools/build_code_tables.py: do not edit the table by hand. -->
 
-737 device files of 273 brands. Each file has a number, which is what you choose when adding a device.
+736 device files of 273 brands. Each file has a number, which is what you choose when adding a device.
 
 | Type | Files | Brands | Full table |
 |---|---|---|---|
 | Air conditioners | 511 | 154 | [Air conditioners](CLIMATE_CODES.md) |
 | TVs, audio and video | 173 | 100 | [TVs, audio and video](MEDIA_PLAYER_CODES.md) |
 | Fans | 31 | 22 | [Fans](FAN_CODES.md) |
-| Lights | 22 | 19 | [Lights](LIGHT_CODES.md) |
+| Lights | 21 | 18 | [Lights](LIGHT_CODES.md) |
 
 - [Finding yours](#finding-yours)
 - [Protocols](#protocols)
@@ -68,7 +68,7 @@ The protocol is the way a remote writes its orders. Two devices with the same pr
 | JVC | 1 | TVs, audio and video | JVC | 16 bits |
 | Mitsubishi Electric 136 | 1 | air conditioners | Mitsubishi Electric | 136 bits; starts with `23 CB 26` |
 
-In the other 94 files the protocol was not identified. They work the same: the signals are sent as they were captured.
+In the other 93 files the protocol was not identified. They work the same: the signals are sent as they were captured.
 
 ## Index by brand
 
@@ -312,7 +312,7 @@ In the other 94 files the protocol was not identified. They work the same: the s
 | Top House | – | [1680](../codes/media_player/1680.json) | – | – |
 | Toptro | – | [3087](../codes/media_player/3087.json) | – | – |
 | Tornado | [1620](../codes/climate/1620.json), [1621](../codes/climate/1621.json), [1622](../codes/climate/1622.json), [1623](../codes/climate/1623.json), [1624](../codes/climate/1624.json), [1625](../codes/climate/1625.json), [1626](../codes/climate/1626.json), [1627](../codes/climate/1627.json), [9342](../codes/climate/9342.json) | – | – | – |
-| Toshiba | [1260](../codes/climate/1260.json), [1261](../codes/climate/1261.json), [1262](../codes/climate/1262.json), [1263](../codes/climate/1263.json), [1264](../codes/climate/1264.json), [1265](../codes/climate/1265.json), [1266](../codes/climate/1266.json), [7260](../codes/climate/7260.json), [9260](../codes/climate/9260.json), [9343](../codes/climate/9343.json) | [1100](../codes/media_player/1100.json), [3088](../codes/media_player/3088.json), [3089](../codes/media_player/3089.json) | – | [1040](../codes/light/1040.json) |
+| Toshiba | [1260](../codes/climate/1260.json), [1261](../codes/climate/1261.json), [1262](../codes/climate/1262.json), [1263](../codes/climate/1263.json), [1264](../codes/climate/1264.json), [1265](../codes/climate/1265.json), [1266](../codes/climate/1266.json), [7260](../codes/climate/7260.json), [9260](../codes/climate/9260.json), [9343](../codes/climate/9343.json) | [1100](../codes/media_player/1100.json), [3088](../codes/media_player/3088.json), [3089](../codes/media_player/3089.json) | – | – |
 | Tosot | [1200](../codes/climate/1200.json) | – | – | – |
 | Totalplay | – | [3208](../codes/media_player/3208.json) | – | – |
 | Toyotomi | [1000](../codes/climate/1000.json), [1001](../codes/climate/1001.json), [1002](../codes/climate/1002.json) | – | – | – |
@@ -352,7 +352,7 @@ In the other 94 files the protocol was not identified. They work the same: the s
 
 | Origin | Files | What they are |
 |---|---|---|
-| SmartIR | 544 | The two previous projects, with the work of their whole community |
+| SmartIR | 543 | The two previous projects, with the work of their whole community |
 | [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) | 115 | Remotes published under CC0, converted. Checked on a computer, not on the devices |
 | [Copies of SmartIR](COMMUNITY_SOURCES.md) | 57 | Files that people had in their own copies of SmartIR. Checked on a computer, not on the devices by us |
 | Pull requests of SmartIR | 17 | Contributed there and not merged yet. See [UPSTREAM_SYNC.md](UPSTREAM_SYNC.md) |

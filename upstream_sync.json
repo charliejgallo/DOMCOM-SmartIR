@@ -272,6 +272,7 @@
   ],
   "skip": {
     "climate/2540": "every mode and fan speed has the same signal: only the temperature changes",
-    "climate/8800": "the same device and signals as climate/3280"
+    "climate/8800": "the same device and signals as climate/3280",
+    "light/1040": "a template: every one of its codes is empty"
   }
 }

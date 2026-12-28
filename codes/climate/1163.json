@@ -556,7 +556,7 @@
   "fanModes": ["auto", "low", "medium", "high"],
   "manufacturer": "Carrier",
   "maxTemperature": 86,
-  "temperatureUnit": "C",
+  "temperatureUnit": "F",
   "minTemperature": 62,
   "operationModes": ["cool", "heat", "dry", "heat_cool", "fan_only"],
   "precision": 1,

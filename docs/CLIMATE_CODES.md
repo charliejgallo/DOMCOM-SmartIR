@@ -42,14 +42,14 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [2920](../codes/climate/2920.json) | Best | BSTS18CNE2 | TCL 112 | cool, heat, dry, fan | 16–31 °C | 4 | – | SmartIR |
 | [9345](../codes/climate/9345.json) | BGH | Smart Control HPA-4911, Hisense (Argentina), Tadiran (Argentina) | Whirlpool / Hisense | cool, heat, dry, fan, auto | 16–30 °C | 4 | yes | [Generated](../README.md#air-conditioners-from-a-protocol) |
 | [3400](../codes/climate/3400.json) | Black + Decker | 810900349A, BPACT14WT | TCL 112 / Mitsubishi 112 | cool, dry, fan | 64–90 °F | 4 | yes | SmartIR |
-| [2220](../codes/climate/2220.json) | Blueridge | RG57A4, BGEFU1 | Midea | cool, heat, dry, fan, auto | 62–82 °C | 5 | – | SmartIR |
+| [2220](../codes/climate/2220.json) | Blueridge | RG57A4, BGEFU1 | Midea | cool, heat, dry, fan, auto | 62–82 °F | 5 | – | SmartIR |
 | [2880](../codes/climate/2880.json) | Bora | 18SRA-HE | TCL 112 / Mitsubishi 112 | cool, dry, fan, auto | 18–30 °C | 4 | yes | SmartIR |
 | [2740](../codes/climate/2740.json) | Bosch | 5000i, Midea RG10A(B2S)/BGEF (Remote) | Coolix | cool, heat, dry, fan, auto | 16–30 °C | 5 | – | SmartIR |
 | [9302](../codes/climate/9302.json) | Bosch | EHP6.0AA | Sharp | cool, heat | 18–32 °C | 4 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [1160](../codes/climate/1160.json) | Carrier | Unknown | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
 | [1161](../codes/climate/1161.json) | Carrier | 40GKX-024RB | Daikin 64 | cool, dry, fan | 16–30 °C | 4 | – | SmartIR |
 | [1162](../codes/climate/1162.json) | Carrier | 42TVGS024-703 | Toshiba | cool | 17–30 °C | 4 | – | SmartIR |
-| [1163](../codes/climate/1163.json) | Carrier | 40MAQB12B--3, 40MAQB18B--3 | Midea | cool, heat, dry, fan, auto | 62–86 °C | 4 | – | SmartIR |
+| [1163](../codes/climate/1163.json) | Carrier | 40MAQB12B--3, 40MAQB18B--3 | Midea | cool, heat, dry, fan, auto | 62–86 °F | 4 | – | SmartIR |
 | [1164](../codes/climate/1164.json) | Carrier | 42LUVH025N-1 | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
 | [1165](../codes/climate/1165.json) | Carrier | 42P250HX, 53P250HX | Not identified (32 + 32 + 32 bits) | cool, heat, dry, fan, auto | 17–32 °C | 4 | – | SmartIR |
 | [1166](../codes/climate/1166.json) | Carrier | CS-A121N | Not identified (32 + 32 + 32 bits) | cool, dry, fan | 17–32 °C | 4 | – | SmartIR |
@@ -74,7 +74,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1102](../codes/climate/1102.json) | Daikin | FTV20AXV14 | Daikin 64 | cool, dry, fan | 16–30 °C | 6 | – | SmartIR |
 | [1103](../codes/climate/1103.json) | Daikin | Unknown | Mitsubishi Electric | cool | 16–31 °C | 4 | – | SmartIR |
 | [1104](../codes/climate/1104.json) | Daikin | TF25DVM | Daikin | cool, dry, fan | 18–32 °C | 7 | – | SmartIR |
-| [1105](../codes/climate/1105.json) | Daikin | FTX12NMVJU | Daikin | cool, heat, dry, fan, auto | 64–86 °C | 9 | – | SmartIR |
+| [1105](../codes/climate/1105.json) | Daikin | FTX12NMVJU | Daikin | cool, heat, dry, fan, auto | 64–86 °F | 9 | – | SmartIR |
 | [1106](../codes/climate/1106.json) | Daikin | ATX20KV1B, ATX25KV1B, ATX35KV1B | Daikin | cool, heat, dry, fan, auto | 18–30 °C | 7 | – | SmartIR |
 | [1107](../codes/climate/1107.json) | Daikin | FTX25JAV1NB | Daikin | cool, heat, dry, auto | 18–30 °C | 6 | – | SmartIR |
 | [1108](../codes/climate/1108.json) | Daikin | FTXG25EV1BS, FTXG35EV1BS, FTXG35EV1BW, FTXV25WVMA | Daikin | cool, heat, dry, fan, auto | 18–32 °C | 8 | – | SmartIR |
@@ -207,7 +207,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1041](../codes/climate/1041.json) | General Electric | AE1PH09IWF, AE0PH09IWO, AE1PH12IWF, AE0PH12IWO, AE4PH18IWF, AE4PH18IWF, AE5PH18IWO | Gree | cool, heat, dry, fan, auto | 16–30 °C | 4 | – | SmartIR |
 | [1042](../codes/climate/1042.json) | General Electric | ASHA09LCC | Fujitsu | cool, heat, dry, fan, auto | 16–30 °C | 5 | – | SmartIR |
 | [1043](../codes/climate/1043.json) | General Electric | ASWX09LECA | Fujitsu | cool, heat, dry, fan, auto | 16–30 °C | 5 | – | SmartIR |
-| [1044](../codes/climate/1044.json) | General Electric | AHD08LXW1 | Haier | cool, dry, fan, auto | 61–86 °C | 4 | – | SmartIR |
+| [1044](../codes/climate/1044.json) | General Electric | AHD08LXW1 | Haier | cool, dry, fan, auto | 61–86 °F | 4 | – | SmartIR |
 | [9318](../codes/climate/9318.json) | Generic | DG11E1 (Remote) | Whirlpool / Hisense | cool, heat, dry, fan | 18–30 °C | 4 | – | [Copies of SmartIR](COMMUNITY_SOURCES.md) |
 | [2900](../codes/climate/2900.json) | Goodman | MSH123E21AXAA, MST183E20ACAA, RG57E1/BGEU1 (remote) | Midea | cool, heat, fan | 17–30 °C | 4 | – | SmartIR |
 | [1180](../codes/climate/1180.json) | Gree | GWH12-KF-K3DNA5G-I | Gree | cool, heat, dry, fan, auto | 16–30 °C | 4 | – | SmartIR |
@@ -315,7 +315,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1386](../codes/climate/1386.json) | Midea | KFR-32GW | Coolix | cool, heat | 17–30 °C | 5 | – | SmartIR |
 | [1387](../codes/climate/1387.json) | Midea | RG70E/BGEF (Remote) | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
 | [1388](../codes/climate/1388.json) | Midea | 42MAQA09S5 | Coolix | cool, heat, dry, auto | 17–30 °C | 1 | – | SmartIR |
-| [1389](../codes/climate/1389.json) | Midea | MAP05R1WWT | Coolix | cool, dry, fan, auto | 62–86 °C | 3 | – | SmartIR |
+| [1389](../codes/climate/1389.json) | Midea | MAP05R1WWT | Coolix | cool, dry, fan, auto | 62–86 °F | 3 | – | SmartIR |
 | [1390](../codes/climate/1390.json) | Midea | RG52C1/BGE (Remote) | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
 | [1391](../codes/climate/1391.json) | Midea | RG58E3/BGEF | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
 | [1392](../codes/climate/1392.json) | Midea | MPD-12CRN7 | Midea | cool, fan, auto | 17–30 °C | 4 | – | SmartIR |
@@ -334,7 +334,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1122](../codes/climate/1122.json) | Mitsubishi | MSZ-AP50VGKD, MSZ-AP60VGKD | Mitsubishi Electric | cool, heat | 10–31 °C | 6 | – | SmartIR |
 | [1124](../codes/climate/1124.json) | Mitsubishi | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP15VGD, MSZ-AP20VG, MSZ-AP20VGD, MSZ-AP25VGD, MSZ-AP60VGD2, MSZ-AP60VGKD2, MSZ-AP71VGD2, MSZ-AP71VGKD2, MSZ-AP80VGD2, MSZ-AP80VGKD2 | Mitsubishi Electric | cool, heat, dry, fan, auto | 16–31 °C | 6 | – | SmartIR |
 | [1135](../codes/climate/1135.json) | Mitsubishi | MSZ-GE60VAD, MSZ-GE71VAD, MSZ-GE80VAD | Mitsubishi Electric | cool, heat, dry, fan, auto | 16–31 °C | 6 | – | SmartIR |
-| [1139](../codes/climate/1139.json) | Mitsubishi | MLZ-KP09NA2, MLZ-KP18NA2 | Mitsubishi Electric | cool, heat | 61–88 °C | 1 | – | SmartIR |
+| [1139](../codes/climate/1139.json) | Mitsubishi | MLZ-KP09NA2, MLZ-KP18NA2 | Mitsubishi Electric | cool, heat | 61–88 °F | 1 | – | SmartIR |
 | [7124](../codes/climate/7124.json) | Mitsubishi | MSZ-SF25VE3, MSZ-SF35VE3, MSZ-SF42VE3, MSZ-SF50VE3, MSZ-AP20VG, MSZ-AP25VGD | Mitsubishi Electric | cool, heat, dry, fan, auto | 16–31 °C | 6 | – | SmartIR |
 | [1120](../codes/climate/1120.json) | Mitsubishi Electric | MSZ-GL25VGD, MSZ-GL35VGD, MSZ-GL42VGD, MSZ-GL50VGD, MSZ-GL60VGD, MSZ-GL71VGD, MSZ-GL80VGD | Mitsubishi Electric | cool, heat, dry | 16–30 °C | 4 | – | SmartIR |
 | [1121](../codes/climate/1121.json) | Mitsubishi Electric | MSZ-GA35VA | Mitsubishi Electric | cool | 16–31 °C | 4 | – | SmartIR |
@@ -411,8 +411,8 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [3300](../codes/climate/3300.json) | PARKAIR | DI-A | Electra / AUX | cool, fan | 16–30 °C | 4 | – | SmartIR |
 | [2820](../codes/climate/2820.json) | Pearl | EXGC24FCBC1 | Daikin 64 | cool, dry, fan | 16–30 °C | 4 | – | SmartIR |
 | [3000](../codes/climate/3000.json) | Philco | Philco AC | Not identified (120 bits) | cool, heat, auto | 16–32 °C | 4 | yes | SmartIR |
-| [2040](../codes/climate/2040.json) | Pioneer | WYS018GMFI17RL, WYS009GMFI17RL, CB018GMFILCFHD, CB012GMFILCFHD | Midea | cool, heat, dry, fan, auto | 62–86 °C | 4 | – | SmartIR |
-| [2041](../codes/climate/2041.json) | Pioneer | WT018GLFI19HLD | TCL 112 | cool, heat, dry, fan, auto | 61–88 °C | 8 | – | SmartIR |
+| [2040](../codes/climate/2040.json) | Pioneer | WYS018GMFI17RL, WYS009GMFI17RL, CB018GMFILCFHD, CB012GMFILCFHD | Midea | cool, heat, dry, fan, auto | 62–86 °F | 4 | – | SmartIR |
+| [2041](../codes/climate/2041.json) | Pioneer | WT018GLFI19HLD | TCL 112 | cool, heat, dry, fan, auto | 61–88 °F | 8 | – | SmartIR |
 | [2260](../codes/climate/2260.json) | Profio | Unknown | Not identified (112 bits) | cool, heat, dry, fan, auto | 16–31 °C | 4 | – | SmartIR |
 | [1820](../codes/climate/1820.json) | Riello | WSI XN, RAR-3U4 | Hitachi | cool, heat, dry, fan | 16–32 °C | 4 | – | SmartIR |
 | [3600](../codes/climate/3600.json) | Riello | AARIA START | Haier 176 | cool, heat, dry | 16–30 °C | 4 | yes | SmartIR |
@@ -455,7 +455,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1860](../codes/climate/1860.json) | Simbio | Unknown | TCL 112 / Mitsubishi 112 | cool, heat | 16–31 °C | 4 | – | SmartIR |
 | [1420](../codes/climate/1420.json) | Sintech | KFR-34GW | TCL 112 / Mitsubishi 112 | cool, heat, dry, fan | 16–31 °C | 4 | – | SmartIR |
 | [1360](../codes/climate/1360.json) | Springer | Split Hi Wall Maxiflex | Coolix | cool, heat, dry, fan, auto | 17–30 °C | 4 | – | SmartIR |
-| [1220](../codes/climate/1220.json) | Sungold | Unknown | Midea | cool, heat | 62–86 °C | 4 | – | SmartIR |
+| [1220](../codes/climate/1220.json) | Sungold | Unknown | Midea | cool, heat | 62–86 °F | 4 | – | SmartIR |
 | [1340](../codes/climate/1340.json) | Tadiran | Unknown | Not identified (64 + 64 bits) | cool, heat, fan | 16–30 °C | 3 | – | SmartIR |
 | [1341](../codes/climate/1341.json) | Tadiran | TAC490 | Not identified (64 + 64 bits) | cool, heat | 18–32 °C | 3 | – | SmartIR |
 | [1342](../codes/climate/1342.json) | Tadiran | Tadiran-10i/15i/inv220a | Gree | cool, heat | 16–30 °C | 4 | – | SmartIR |

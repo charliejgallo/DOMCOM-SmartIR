@@ -12,6 +12,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_state_change_event, async_call_later
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
@@ -47,6 +48,20 @@ PLATFORM_SCHEMA = cv.PLATFORM_SCHEMA.extend(
         vol.Optional(CONF_POWER_SENSOR_RESTORE_STATE, default=True): cv.boolean,
     }
 )
+
+
+def send_failed(err: Exception) -> HomeAssistantError:
+    """Return the error to raise when a signal could not be sent.
+
+    Raised from the service call, it reaches the interface and the automation
+    that asked for it. The entity keeps the state it had.
+    """
+    _LOGGER.error("The signal could not be sent: %r", err)
+    return HomeAssistantError(
+        translation_domain="smartir",
+        translation_key="send_failed",
+        translation_placeholders={"error": str(err) or repr(err)},
+    )
 
 
 async def load_device_data_file(config, device_class, check_data, hass):

@@ -3,11 +3,26 @@
 import logging
 import hashlib
 import json
+import math
 
 from .smartir_helpers import precision_round
 from .controller_const import CONTROLLER_SUPPORT
 
 _LOGGER = logging.getLogger(__name__)
+
+# No remote goes beyond these, in any of the units. Without a limit, a file
+# with a huge maximum would keep the validator busy for ever.
+TEMPERATURE_LIMITS = (-100, 500)
+
+
+def _is_temperature(value) -> bool:
+    """Whether a value of a device file can be a temperature."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and TEMPERATURE_LIMITS[0] <= value <= TEMPERATURE_LIMITS[1]
+    )
 
 
 class DeviceData:
@@ -187,10 +202,7 @@ class DeviceData:
 
         if not (
             "minTemperature" in device_data
-            and (
-                isinstance(device_data["minTemperature"], int)
-                or isinstance(device_data["minTemperature"], float)
-            )
+            and _is_temperature(device_data["minTemperature"])
             and precision_round(device_data["minTemperature"], device_data["precision"])
             == float(device_data["minTemperature"])
         ):
@@ -203,10 +215,8 @@ class DeviceData:
 
         if not (
             "maxTemperature" in device_data
-            and (
-                isinstance(device_data["maxTemperature"], int)
-                or isinstance(device_data["maxTemperature"], float)
-            )
+            and _is_temperature(device_data["maxTemperature"])
+            and device_data["maxTemperature"] >= device_data["minTemperature"]
             and precision_round(device_data["maxTemperature"], device_data["precision"])
             == float(device_data["maxTemperature"])
         ):
@@ -219,13 +229,12 @@ class DeviceData:
 
         modes_list.append("temperature")
         modes_used["temperature"] = {}
-        temp_list = [device_data["minTemperature"]]
-        while temp_list[-1] <= device_data["maxTemperature"]:
-            temp_list.append(
-                precision_round(
-                    temp_list[-1] + device_data["precision"], device_data["precision"]
-                )
-            )
+        # Every step of the range, and one more as the loop it replaces gave.
+        low, step = device_data["minTemperature"], device_data["precision"]
+        steps = math.floor((device_data["maxTemperature"] - low) / step + 1e-9) + 1
+        temp_list = [low] + [
+            precision_round(low + step * count, step) for count in range(1, steps + 1)
+        ]
         for temp in temp_list:
             modes_used["temperature"].setdefault(temp, 0)
 

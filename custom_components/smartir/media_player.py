@@ -16,7 +16,12 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from .entry import entry_config
-from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
+from .smartir_entity import (
+    PLATFORM_SCHEMA,
+    SmartIR,
+    load_device_data_file,
+    send_failed,
+)
 from .yaml_import import async_import_yaml
 
 _LOGGER = logging.getLogger(__name__)
@@ -204,8 +209,8 @@ class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
 
     async def async_select_source(self, source):
         """Select channel from source."""
-        self._source = source
         await self._send_command(self._state, [["sources", source]])
+        self._source = source
 
     async def async_play_media(self, media_type, media_id, **kwargs):
         """Support channel change through play_media service."""
@@ -315,5 +320,5 @@ class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
                 self._on_by_remote = False
                 self.async_write_ha_state()
 
-            except Exception as e:
-                _LOGGER.exception("Exception raised in _send_command '%s'", e)
+            except Exception as err:
+                raise send_failed(err) from err

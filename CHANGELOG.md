@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+The fixes that came out of the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md),
+section 9.1. Checked on a computer, not on the devices.
+
+- Fixed: a signal that cannot be sent is now reported. The error reaches the
+  interface and the automation that asked for it, and the device keeps the
+  state it had; before, it was only written to the log. Broadlink, Xiaomi, MQTT,
+  ESPHome, ZHA and LOOKin now wait for the answer, which they did not look at.
+  A light no longer shows as on when its signal did not go out. An automation
+  stops at a step that fails, unless it has `continue_on_error`. A blaster in
+  Zigbee2MQTT answers after the message is published, so a signal that it
+  rejects is still only seen in the log of Zigbee2MQTT.
+- Fixed: a device file with a huge maximum temperature froze Home Assistant at
+  every start. A temperature out of -100 to 500, or a maximum below the
+  minimum, is now an invalid file.
+- Fixed: with an `Infrared` emitter or ESPHome, the interface accepted the 14
+  files in Xiaomi's own format and `fan/1175`, which they cannot send.
+- Fixed: editing a device whose file is missing ended in an error. It now says
+  so and lets you choose another code.
+- Fixed: the trial always sent the same value of the RC5 and RC6 toggle, so a
+  second press could be taken for a key held down.
+- Fixed: a captured signal with a timing of zero ended the recognition of the
+  remote with an unknown error. It is now a signal that could not be read.
+- Fixed: nine air conditioners said Celsius and are in Fahrenheit (1044, 1105,
+  1139, 1163, 1220, 1389, 2040, 2041 and 2220). The thermostat went from 62 °C
+  to 86 °C.
+- Taken out: `light/1040`, a template without any code, and the empty keys of
+  `media_player/1002` (four sources) and `1161` (previous and next channel).
+  The library has 736 files.
+- The tests now fail on an empty signal. The notes of beta 6 said they did; they
+  only checked that none was cut.
+- Media player: the source shown changes once its signal went out.
+- Documentation: the Zigbee2MQTT topic of the `UFOR11` examples, how to go back
+  to 2.0.2, what a power sensor is, and two more limits of the conversion (the
+  shortened pauses and the carrier).
+
 ## 3.0.0-beta.6 (2026-12-26)
 
 A review of every code of the library. The repaired ones were checked on a
@@ -22,7 +59,7 @@ computer, not on the devices.
   damaged or was from another remote.
 - Taken out: the dry mode of 9323 (Hisense), whose signals were from another
   remote, and the empty speeds of 7260 (Toshiba), which now use automatic.
-- Added to the tests: that no signal of the library is empty or cut.
+- Added to the tests: that no signal of the library is cut.
 - `tools/sync_upstream.py` no longer brings back the original version of a file
   that was corrected here.
 

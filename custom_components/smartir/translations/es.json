@@ -255,6 +255,13 @@
           "emitter": "Emisor"
         }
       },
+      "missing_code": {
+        "title": "Falta el código de este equipo",
+        "description": "El archivo {code}.json ya no está, o tiene errores. Pasa cuando se renombra o se borra un archivo propio, o cuando un código sale de la biblioteca. Elegí otro código para seguir usando el equipo.",
+        "menu_options": {
+          "code_source": "Elegir otro código"
+        }
+      },
       "test": {
         "title": "Probalo antes de guardar",
         "description": "Apuntá el emisor al equipo y mandá una señal.\n\n**{code}**\n\n{manufacturer}, código {position} de {total}. Encender manda: {settings}.",
@@ -514,6 +521,9 @@
   "exceptions": {
     "invalid_code": {
       "message": "El archivo {code}.json no existe o tiene errores"
+    },
+    "send_failed": {
+      "message": "No se pudo enviar la señal: {error}"
     }
   }
 }

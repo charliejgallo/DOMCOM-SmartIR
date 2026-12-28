@@ -21,7 +21,12 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 from .entry import entry_config
-from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
+from .smartir_entity import (
+    PLATFORM_SCHEMA,
+    SmartIR,
+    load_device_data_file,
+    send_failed,
+)
 from .yaml_import import async_import_yaml
 
 _LOGGER = logging.getLogger(__name__)
@@ -293,5 +298,5 @@ class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
                 self._oscillating = oscillate
                 self.async_write_ha_state()
 
-            except Exception as e:
-                _LOGGER.exception("Exception raised in _send_command '%s'", e)
+            except Exception as err:
+                raise send_failed(err) from err

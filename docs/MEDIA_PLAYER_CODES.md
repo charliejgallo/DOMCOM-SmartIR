@@ -96,7 +96,7 @@ Files 3200 to 3208 come from [copies of SmartIR](COMMUNITY_SOURCES.md) and were 
 | [3050](../codes/media_player/3050.json) | Panasonic | SC-AK15, RAK-CH940WK (remote) | Kaseikyo | same signal | yes | – | 27 | [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) |
 | [1000](../codes/media_player/1000.json) | Philips | 26PFL560H | RC5 | on and off | yes | yes | 8 | SmartIR |
 | [1001](../codes/media_player/1001.json) | Philips | 42PFL3007H/60, 37PF9641D/10 | RC5 | on and off | yes | yes | 17 | SmartIR |
-| [1002](../codes/media_player/1002.json) | Philips | 47PFG4109/77 | RC6 | on and off | yes | yes | 35 | SmartIR |
+| [1002](../codes/media_player/1002.json) | Philips | 47PFG4109/77 | RC6 | on and off | yes | yes | 31 | SmartIR |
 | [1003](../codes/media_player/1003.json) | Philips | 32PFS6908/12, Philips 32PFS6908/12 | RC6 | on and off | yes | yes | 39 | SmartIR |
 | [3051](../codes/media_player/3051.json) | Philips | 40PFL6533/F7 | NEC | same signal | yes | yes | 15 | [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) |
 | [3052](../codes/media_player/3052.json) | Philips | CSS2133B/F7 | RC6 | same signal | yes | – | 9 | [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) |
