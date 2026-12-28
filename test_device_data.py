@@ -1,8 +1,10 @@
-"""Validate device JSON files and, with --docs, list them in docs/.
+"""Validate device JSON files.
 
 Usage:
     python3 test_device_data.py codes/*/*.json
-    python3 test_device_data.py --docs codes/*/*.json
+
+The type of a file is the name of the folder it is in. What is wrong with a
+file is written to the error output, and the exit status is 1.
 """
 
 import asyncio
@@ -21,72 +23,28 @@ CHECK_DATA = {
 }
 
 
-async def test_json(file_path, docs):
-    """Validate one device file and add it to the listing."""
-    p = pathlib.Path(file_path)
-    path = p.parts
-    if path[0] != "codes" and path[0] != "custom_codes":
-        return True
-    file_name = path[-1]
-    device_class = path[-2]
-    if device_data := DeviceData.read_file_as_json(file_path):
-        if await DeviceData.check_file(
-            file_name,
-            device_data,
-            device_class,
-            CHECK_DATA[device_class],
-        ):
-            docs[device_class].append(
-                {
-                    "file": file_name,
-                    "manufacturer": device_data["manufacturer"],
-                    "models": ", ".join(device_data["supportedModels"]),
-                    "controller": device_data["supportedController"],
-                }
-            )
-            return True
-    return False
-
-
-def write_docs(device_class, rows):
-    """Rewrite the table of a docs/*_CODES.md file, keeping its introduction."""
-    path = pathlib.Path("docs") / f"{device_class.upper()}_CODES.md"
-    intro = path.read_text(encoding="utf-8").split("<!-- MARKDOWN")[0]
-    intro = intro.split("| File |")[0].rstrip()
-    lines = [
-        "| File | Manufacturer | Models | Controller |",
-        "| ---- | ------------ | ------ | ---------- |",
-    ]
-    for row in rows:
-        cells = (row["file"], row["manufacturer"], row["models"], row["controller"])
-        lines.append("| " + " | ".join(c.replace("|", "/") for c in cells) + " |")
-    path.write_text(intro + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+async def valid(file_path) -> bool:
+    """Validate one device file."""
+    path = pathlib.Path(file_path)
+    device_class = path.parent.name
+    if device_class not in CHECK_DATA:
+        print(
+            f"{file_path}: not in a folder named after a type ({', '.join(CHECK_DATA)})",
+            file=sys.stderr,
+        )
+        return False
+    device_data = DeviceData.read_file_as_json(file_path)
+    return bool(device_data) and bool(
+        await DeviceData.check_file(
+            path.name, device_data, device_class, dict(CHECK_DATA[device_class])
+        )
+    )
 
 
 async def main():
     """Validate the files given on the command line."""
-    exit = 0
-    generate_docs = False
-    docs = {"climate": [], "fan": [], "media_player": [], "light": []}
-
-    files = sys.argv
-    files.pop(0)
-    if not len(files):
-        sys.exit(0)
-    if files[0] == "--docs":
-        files.pop(0)
-        generate_docs = True
-
-    if len(files):
-        for file_path in files:
-            if not await test_json(file_path, docs):
-                exit = 1
-
-        if generate_docs:
-            for device_class in docs.keys():
-                write_docs(device_class, docs[device_class])
-
-    sys.exit(exit)
+    results = [await valid(file_path) for file_path in sys.argv[1:]]
+    sys.exit(0 if all(results) else 1)
 
 
 asyncio.run(main())

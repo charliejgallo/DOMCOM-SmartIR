@@ -339,7 +339,7 @@ A fan that turns both ways has `forward` and `reverse` instead of `default`, eac
 
 - `off` turns the fan off. Without it Home Assistant cannot turn the fan off.
 - `on` is optional, for a fan that needs its power key before a speed: it is sent first, and the code of the speed after it. Leave it out when the code of a speed already turns the fan on. When one key turns the fan on and off, put its code in both `on` and `off`: it is not sent again when the fan is already in that state.
-- `oscillate` is optional: the code of the key for oscillation. With it, the fan has the oscillation switch in Home Assistant.
+- `oscillate` is optional: the code of the key for oscillation. With it, the fan has the oscillation switch in Home Assistant. It is sent when the switch is turned on; while the fan oscillates, a change of speed sends the code of the speed.
 - Any other key of `commands` is not used.
 
 [`codes/fan/1040.json`](../codes/fan/1040.json) is a short file of the first kind, and [`codes/fan/3200.json`](../codes/fan/3200.json) one of the second.

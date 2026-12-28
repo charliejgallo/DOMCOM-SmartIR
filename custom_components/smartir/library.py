@@ -13,6 +13,23 @@ BASE = Path(__file__).absolute().parent
 CUSTOM = "custom_codes"
 # The first folder wins when both hold the same code.
 FOLDERS = (CUSTOM, "codes")
+# Brands that some files write in another way. The files keep it, because the
+# sync with the original projects compares it.
+BRANDS = {
+    "Dalkin": "Daikin",
+    "FUJITSU": "Fujitsu",
+    "Ggeneral Electric": "General Electric",
+    "Grunding": "Grundig",
+    "Hyndai": "Hyundai",
+    "SHARP": "Sharp",
+    "Senville (F-native, RG66A2/BGEFU1)": "Senville",
+}
+
+
+def brand(manufacturer: str) -> str:
+    """Return the name of a manufacturer as it is shown."""
+    name = str(manufacturer).strip()
+    return BRANDS.get(name, name)
 
 
 @dataclass(frozen=True)
@@ -78,7 +95,7 @@ def list_devices(device_type: str) -> list[DeviceFile]:
                 header = _read_header(path)
                 found[path.stem] = DeviceFile(
                     path.stem,
-                    header["manufacturer"].strip(),
+                    brand(header["manufacturer"]),
                     tuple(str(model) for model in header["supportedModels"]),
                     folder == CUSTOM,
                 )

@@ -178,6 +178,8 @@ Devices set up in YAML move to the interface on their own the first time you sta
 3. Remove their `platform: smartir` blocks and restart Home Assistant. The notice goes away.
 
 - A device needs a `unique_id` to move. Without one it keeps working from YAML, and another notice says so. Add a different one to each device and restart.
+- Two devices of the same kind with one `unique_id`: only the first one moves, and a notice names the other.
+- While a device is still in YAML, deleting it from the interface brings it back at the next start. Take it out of YAML first.
 - A Tuya blaster set up with `UFOR11` starts using its infrared emitter, when there is no doubt about which one it is. If not, it keeps its topic.
 
 ### Going back to 2.0.2
@@ -240,10 +242,10 @@ climate:
 
 - Only infrared. Radio (433/315 MHz) codes can only be sent by the Broadlink they were made for; anything else reports an error.
 - Files with Xiaomi's own compressed `Raw` format only work with a Xiaomi, and `fan/1175`, written for Tasmota, only with MQTT.
-- The repeat count stored in a few Broadlink codes is not carried over to other transmitters.
 - Conversion to Xiaomi and LOOKin follows their documented format, but has not been tested on real devices.
 - Philips, Sky and other remotes (RC5 and RC6) change a bit with every press, and SmartIR does the same. It is not done with codes that the file stores as `Pronto` or as a `Raw` list of numbers: those are always sent as they are.
-- A pause longer than 65 ms is shortened to that when the signal goes out through an `Infrared` emitter or a Tuya blaster, which cannot hold more. It is the pause most codes end with, where it changes nothing, and in about 10,000 codes of 173 files also the one between two messages. The messages themselves are never touched.
+- A pause longer than 65 ms is shortened to that when the signal goes out through a Tuya blaster, which cannot hold more, or through an `Infrared` emitter other than those of ESPHome and Broadlink. It is the pause most codes end with, where it changes nothing, and in about 10,000 codes of 173 files also the one between two messages. The messages themselves are never touched.
+- A code longer than 50,000 characters, a signal of more than 4,000 timings or a timing over 2 seconds is refused. The largest of the library are four times smaller.
 - The carrier is always 38 kHz, except for the codes stored as `Pronto`, which say their own: the other formats do not record it. Sony remotes use 40 kHz, and RC5 and RC6 use 36 kHz, which receivers normally accept.
 - Two codes of the library are damaged in the project they come from: `reverse` at the lowest speed in `fan/1000` cannot be read, and the left arrow in `media_player/1380` is one byte short.
 
@@ -461,7 +463,7 @@ python3 -m pytest tests                      # needs homeassistant, infrared-pro
 - [smartHomeHub/SmartIR](https://github.com/smartHomeHub/SmartIR), by Vassilis Panos: the original project.
 - [litinoveweedle/SmartIR](https://github.com/litinoveweedle/SmartIR), by Li Tin O've Weedle: the version this one starts from.
 - Everybody who contributed device files to both projects.
-- [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) and its contributors: 102 media players and 13 lights, published under CC0 1.0.
+- [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) and its contributors: 102 media players and 13 lights, published under CC0 1.0. The original file of each one is in [FLIPPER_SOURCES.md](docs/FLIPPER_SOURCES.md).
 - The authors of the 57 devices taken from copies of SmartIR, listed in [COMMUNITY_SOURCES.md](docs/COMMUNITY_SOURCES.md).
 - [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) and the ESPHome contributors Alejandro Galfrascoli (Noblex) and arpena (Hisense and BGH from Argentina), who worked out the protocols of 9344 and 9345.
 - The Tuya code format was [documented by mildsunrise](https://gist.github.com/mildsunrise/1d576669b63a260d2cff35fda63ec0b5).
