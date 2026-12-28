@@ -33,6 +33,7 @@ import code_converter as cc  # noqa: E402
 from conftest import ROOT  # noqa: E402
 from custom_components.smartir import (  # noqa: E402
     config_flow,
+    controller,
     library,
     recognize,
     trial,
@@ -928,3 +929,41 @@ def test_yaml_devices_with_a_repeated_identifier(tmp_path):
             assert moved.translation_placeholders == {"devices": "- One"}
 
     asyncio.run(run())
+
+
+def test_emitters_that_hold_a_long_pause(tmp_path):
+    """Those of ESPHome and Broadlink; a Tuya blaster rejects the signal."""
+
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            registry = er.async_get(hass)
+            for platform, holds in (
+                ("esphome", True),
+                ("broadlink", True),
+                ("mqtt", False),
+                ("zha", False),
+            ):
+                emitter = registry.async_get_or_create("infrared", platform, "one")
+                # By its entity id, as in YAML, and by its registry id.
+                for target in (emitter.entity_id, emitter.id):
+                    data = {"controller_type": "Infrared", "infrared_entity": target}
+                    sender = controller.get_controller(hass, "Base64", data, 0)
+                    assert sender._holds_long_pauses() is holds, (platform, target)
+            data = {"controller_type": "Infrared", "infrared_entity": "infrared.gone"}
+            assert not controller.get_controller(
+                hass, "Base64", data, 0
+            )._holds_long_pauses()
+
+    asyncio.run(run())
+
+
+def test_text_of_a_device_file_is_shown_as_it_is():
+    """No link or picture of another site in the dialogs."""
+    assert config_flow._plain("AR-REF3E (Remote)") == "AR-REF3E (Remote)"
+    text = "![x](https://example.com/a.png) <b> [link](x) `y` *z* _w_ a|b"
+    shown = config_flow._plain(text)
+    # Every sign that Markdown reads has a backslash before it.
+    for index, sign in enumerate(shown):
+        if sign in "`*_[]<>|!":
+            assert shown[index - 1] == "\\", shown
+    assert shown.replace("\\", "") == text

@@ -99,3 +99,56 @@ def test_labels_of_the_library():
 def test_carrier_is_kept():
     assert cc.carrier_frequency("0000 0073 0001 0000 0010 0010", cc.ENC_PRONTO) == 36045
     assert cc.carrier_frequency(json.dumps(SIGNAL), cc.ENC_RAW) == 38000
+
+
+def test_a_packet_that_repeats_itself_is_sent_that_many_times():
+    """Byte 1 of a Broadlink packet; the other transmitters know nothing of it."""
+    once = cc.encode_from_pulses(SIGNAL, cc.ENC_BASE64)
+    packet = bytearray(base64.b64decode(once))
+    packet[1] = 5
+    repeated = base64.b64encode(packet).decode()
+    single = cc.decode_to_pulses(once, cc.ENC_BASE64)
+    assert cc.decode_to_pulses(repeated, cc.ENC_BASE64) == single * 6
+    assert cc.decode_to_pulses(repeated, cc.ENC_BASE64, repeats=False) == single
+    # To a Broadlink it goes as it is; to the others, repeated.
+    assert cc.convert(repeated, cc.ENC_BASE64, cc.ENC_BASE64) == repeated
+    tuya = cc.convert(repeated, cc.ENC_BASE64, cc.ENC_TUYA)
+    assert close(cc.decode_to_pulses(tuya, cc.ENC_TUYA), single * 6)
+
+
+def test_the_library_codes_that_repeat_themselves():
+    found = 0
+    for path in glob.glob(str(ROOT / "codes" / "media_player" / "*.json")):
+        data = json.load(open(path, encoding="utf-8"))
+        if data["commandsEncoding"] != cc.ENC_BASE64:
+            continue
+        for code in leaves(data["commands"]):
+            packet = base64.b64decode(code + "=" * (-len(code) % 4))
+            if packet[0] == 0x26 and packet[1]:
+                found += 1
+                whole = cc.decode_to_pulses(code, cc.ENC_BASE64)
+                once = cc.decode_to_pulses(code, cc.ENC_BASE64, repeats=False)
+                assert whole == once * (packet[1] + 1)
+    assert found == 21
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        json.dumps([500] * (cc.MAX_PULSES + 1)),
+        json.dumps([9000, 4500, 560, cc.MAX_PULSE + 1] + [560] * 20),
+        "9000 4500 " + "560 " * cc.MAX_CODE_LENGTH,
+    ],
+)
+def test_codes_beyond_the_limits_are_refused(code):
+    with pytest.raises(ValueError):
+        cc.decode_to_pulses(code, cc.ENC_RAW)
+    # The largest of the library are far below them.
+    assert cc.MAX_PULSES > 3 * 1096 and cc.MAX_CODE_LENGTH > 4 * 11522
+
+
+def test_a_tuya_code_that_expands_without_end_is_refused():
+    # A long literal, then copies of it again and again.
+    block = bytes([31]) + bytes(32) + bytes([0xE0, 0xFF, 0x00]) * 400
+    with pytest.raises(ValueError):
+        cc.decode_to_pulses(base64.b64encode(block).decode(), cc.ENC_TUYA)

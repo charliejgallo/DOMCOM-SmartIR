@@ -296,7 +296,7 @@ def search(device_type: str, signals: list[Signature]) -> list[Match]:
                     found.setdefault(
                         bits, " · ".join(key for key in keys if key != "-")
                     )
-        except (OSError, ValueError, KeyError, AttributeError) as err:
+        except (OSError, ValueError, KeyError, AttributeError, RecursionError) as err:
             _LOGGER.debug("Skipping the device file '%s': %s", path, err)
             continue
         if found:

@@ -72,7 +72,7 @@ def list_devices(device_type: str) -> list[DeviceFile]:
     found = {}
     for folder in FOLDERS:
         for path in (BASE / folder / device_type).glob("*.json"):
-            if path.stem in found or not path.stem.isdigit():
+            if path.stem in found or not (path.stem.isascii() and path.stem.isdigit()):
                 continue
             try:
                 header = _read_header(path)
@@ -82,7 +82,14 @@ def list_devices(device_type: str) -> list[DeviceFile]:
                     tuple(str(model) for model in header["supportedModels"]),
                     folder == CUSTOM,
                 )
-            except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                RecursionError,
+            ) as err:
                 _LOGGER.warning("Ignoring the device file '%s': %s", path, err)
     return sorted(
         found.values(), key=lambda file: (file.manufacturer.lower(), int(file.code))

@@ -314,3 +314,24 @@ def test_fan_changes_speed_while_it_swings(tmp_path):
             assert state.attributes["percentage"] == 100
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("platform", ["fan", "light", "media_player"])
+def test_files_whose_commands_are_not_codes_are_refused(platform):
+    """A custom file with a mistake is an invalid file, not an error later on."""
+    path = sorted((ROOT / "codes" / platform).glob("*.json"))[0]
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    def valid(device):
+        return asyncio.run(DeviceData.check_file("x.json", device, platform, {}))
+
+    assert valid(dict(data)) is True
+    assert valid({k: v for k, v in data.items() if k != "commands"}) is False
+    assert valid(data | {"commands": {}}) is False
+    assert valid(data | {"commands": "JgBQAAAB"}) is False
+    assert valid(data | {"commands": data["commands"] | {"off": 5}}) is False
+    assert valid(data | {"commands": data["commands"] | {"off": ["a", 5]}}) is False
+    deep = "JgBQAAAB"
+    for _ in range(12):
+        deep = {"more": deep}
+    assert valid(data | {"commands": data["commands"] | {"sources": deep}}) is False
