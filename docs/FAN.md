@@ -2,7 +2,7 @@
 
 > The easiest way to add fans is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
 
-Find your device's brand code [here](FAN_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/fan` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
+Find your device's brand code [here](FAN_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/fan` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forget to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
 
@@ -11,7 +11,7 @@ Find your device's brand code [here](FAN_CODES.md) and add the number in the `de
 | `name`                       | string  | optional | The name of the device                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `unique_id`                  | string  | optional | An ID that uniquely identifies this device. If two devices have the same unique ID, Home Assistant will raise an exception.                                                                                                                                                                                                                                                                                                               |
 | `device_code`                | number  | required | (Accepts only positive numbers)                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `controller_data`            | string  | required | The data required for the controller to function. Look into configuration examples bellow for valid configuration entries for different controllers types.                                                                                                                                                                                                                                                                                |
+| `controller_data`            | string  | required | The data required for the controller to function. Look into configuration examples below for valid configuration entries for different controllers types.                                                                                                                                                                                                                                                                                 |
 | `delay`                      | number  | optional | Adjusts the delay in seconds between multiple commands. The default is 0.5                                                                                                                                                                                                                                                                                                                                                                |
 | `power_sensor`               | string  | optional | _entity_id_ for a sensor that monitors whether your device is actually `on` or `off`. This may be a power monitor sensor. (Accepts only on/off states)                                                                                                                                                                                                                                                                                    |
 | `power_sensor_delay`         |   int   | optional | Maximum delay in second in which power sensor is able to report back to HA changed state of the device, default is 10 seconds. If sensor reaction time is longer extend this time, otherwise you might get unwanted changes in the device state.                                                                                                                                                                                          |
@@ -26,7 +26,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 1000
+    device_code: 1040
     controller_data:
       controller_type: Infrared
       infrared_entity: infrared.bedroom_blaster
@@ -62,7 +62,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 2000
+    device_code: 1060
     controller_data:
       controller_type: Xiaomi
       remote_entity: remote.xiaomi_miio_192_168_10_10
@@ -76,7 +76,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 3000
+    device_code: 1175
     controller_data:
       controller_type: MQTT
       mqtt_topic: home-assistant/bedroom_fan/command
@@ -92,7 +92,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 3000
+    device_code: 3200
     controller_data:
       controller_type: UFOR11
       mqtt_topic: zigbee2mqtt/office_blaster/set
@@ -106,7 +106,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 4000
+    device_code: 1040
     controller_data:
       controller_type: LOOKin
       remote_host: 192.168.10.10
@@ -144,7 +144,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 4000
+    device_code: 7040
     controller_data:
       controller_type: ESPHome
       esphome_service: my_espir_send_raw_command
@@ -158,7 +158,7 @@ fan:
   - platform: smartir
     name: Bedroom fan
     unique_id: bedroom_fan
-    device_code: 5000
+    device_code: 1180
     controller_data:
       controller_type: ZHA
       zha_ieee: "XX:XX:XX:XX:XX:XX:XX:XX"

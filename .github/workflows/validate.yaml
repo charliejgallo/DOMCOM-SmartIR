@@ -6,21 +6,27 @@ on:
   pull_request:
   schedule:
     - cron: "0 0 * * 1"
+  # The Publish workflow runs it before it packs a release.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
+  # hassfest and the Marketplace check follow the rules of Home Assistant as
+  # they change, so they are not fixed to a commit. They only read the code.
   hassfest:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
     # The HACS action only accepts public repositories.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: hacs/action@main
         with:
@@ -28,12 +34,23 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The latest Home Assistant, and the oldest one hacs.json allows.
+        homeassistant: ["homeassistant", "homeassistant==2026.11.0"]
+    env:
+      HOMEASSISTANT: ${{ matrix.homeassistant }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.14"
-      - run: pip install homeassistant infrared-protocols pytest
+      - name: "Install Home Assistant and the infrared library it asks for"
+        run: |
+          pip install "$HOMEASSISTANT" pytest
+          pip install "$(python3 -c 'import json, pathlib, homeassistant; print(json.loads((pathlib.Path(homeassistant.__file__).parent / "components/infrared/manifest.json").read_text())["requirements"][0])')"
       - name: "Validate every device file"
         run: python3 test_device_data.py codes/*/*.json
       - name: "Put the codes where the component reads them"

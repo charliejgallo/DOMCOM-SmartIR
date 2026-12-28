@@ -9,10 +9,15 @@ from conftest import ROOT
 def _file(**changes):
     code = json.loads((ROOT / "codes/climate/1000.json").read_text())["commands"]["off"]
     data = {
-        "manufacturer": "Test", "supportedModels": ["One"],
-        "supportedController": "Broadlink", "commandsEncoding": "Base64",
-        "minTemperature": 17, "maxTemperature": 18, "precision": 1,
-        "operationModes": ["cool", "fan"], "fanModes": ["low", "high"],
+        "manufacturer": "Test",
+        "supportedModels": ["One"],
+        "supportedController": "Broadlink",
+        "commandsEncoding": "Base64",
+        "minTemperature": 17,
+        "maxTemperature": 18,
+        "precision": 1,
+        "operationModes": ["cool", "fan"],
+        "fanModes": ["low", "high"],
         "commands": {
             "off": code,
             "cool": {f: {"17": code, "18": code} for f in ("low", "high")},
@@ -65,11 +70,21 @@ def test_a_corrected_file_does_not_go_back_to_the_original(monkeypatch):
     monkeypatch.setattr(sync, "read_json", lambda path: ours)
 
     def row(kind):
-        return {"id": "climate/1", "target": "climate/8200", "cls": "climate",
-                "kind": kind, "ok": True, "data": original}
+        return {
+            "id": "climate/1",
+            "target": "climate/8200",
+            "cls": "climate",
+            "kind": kind,
+            "ok": True,
+            "data": original,
+        }
 
-    state = {"imported": {"climate/8200": sync.digest(original)},
-             "replace": ["climate/1"], "renumbered": {}, "skip": {}}
+    state = {
+        "imported": {"climate/8200": sync.digest(original)},
+        "replace": ["climate/1"],
+        "renumbered": {},
+        "skip": {},
+    }
     rows = [row("clash"), row("same-differs")]
     sync.plan(rows, state)
     assert [r["action"] for r in rows] == [None, None]

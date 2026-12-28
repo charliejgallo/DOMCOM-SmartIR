@@ -26,6 +26,13 @@ async def async_import_yaml(hass: HomeAssistant, device_type: str, config) -> bo
         _report(hass, "yaml_without_id", config[CONF_NAME])
         return False
 
+    # Two devices with one identifier: the second one cannot be told apart.
+    seen = hass.data.setdefault(DOMAIN, {}).setdefault("yaml_ids", {})
+    name = config[CONF_NAME]
+    if seen.setdefault((device_type, config[CONF_UNIQUE_ID]), name) != name:
+        _report(hass, "yaml_repeated_id", name)
+        return True
+
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
         context={"source": SOURCE_IMPORT},

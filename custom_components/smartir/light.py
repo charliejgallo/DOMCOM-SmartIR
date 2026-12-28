@@ -176,6 +176,8 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
 
     async def async_turn_on(self, **params):
         """Turn on the light and apply the requested settings."""
+        if self._power_sensor and self._state != STATE_ON:
+            self._async_power_sensor_check_schedule(STATE_ON)
         did_something = False
         # Turn the light on if off
         if self._state != STATE_ON and not self._on_by_remote:
@@ -304,6 +306,8 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
     async def async_turn_off(self, **kwargs):
         """Turn off the light."""
         if self._state != STATE_OFF:
+            if self._power_sensor:
+                self._async_power_sensor_check_schedule(STATE_OFF)
             await self.send_command(CMD_POWER_OFF)
             self._state = STATE_OFF
             self.async_write_ha_state()

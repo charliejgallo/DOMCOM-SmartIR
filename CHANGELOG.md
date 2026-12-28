@@ -4,6 +4,73 @@
 [audit of 28 December 2026](docs/AUDIT-3.0.0-beta.6.md) asked for, and is in
 daily use for some days before the release.
 
+## Unreleased
+
+The rest of what the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md) listed,
+sections 9.2 and 9.3. Checked on a computer, not on the devices.
+
+The library:
+
+- Taken out: 1,796 signals of 54 air conditioners. SmartIR uses the closest
+  temperature that is left, and shows it.
+  - 1105 (Daikin): the 416 that were cut short, nearly all of its dry and fan
+    modes.
+  - 1,280 at the end of a range that repeated the signal of the last
+    temperature the unit takes, such as 10 to 17 degrees in cool.
+  - 100 that sent another temperature.
+- Taken out: the heat mode of 1684 (Mitsubishi Heavy), whose signals were from
+  a Panasonic remote.
+- 53 groups of temperatures that share a signal are left in five files (2780,
+  1501, 1500, 1900 and 1085): nothing tells which one of each is right.
+
+Sending:
+
+- Fixed: two commands that arrive together, such as a temperature and a fan
+  speed from two automations, are both kept. One of them was lost.
+- Fixed: a fan that is swinging sends the speed when the speed changes. It
+  sent the key of the swing again, which stops it on many remotes.
+- Fixed: a media player showed the source just chosen only after the next
+  change, since beta 7. It also showed one that it could not choose.
+- Fixed: a light did not check its power sensor after turning on or off, as
+  the other devices do.
+- Fixed: with Home Assistant in Fahrenheit, an air conditioner in whole degrees
+  Celsius was offered in steps of 2 °F, and some temperatures, such as 25 °C,
+  could not be reached. The steps are of 1 °F.
+- A Broadlink code that says to repeat itself is sent that many times by the
+  other transmitters too (21 codes of four media players).
+- The pauses over 65 ms are kept as they are for the emitters of ESPHome and
+  Broadlink. The others still get the limit of the Tuya blasters.
+
+Device files:
+
+- A code longer than 50,000 characters, a signal of more than 4,000 timings or
+  a timing over 2 seconds is refused; the largest of the library are several times
+  smaller.
+- Fan, light and media player files are checked: their commands must be codes.
+  A file with a mistake is an invalid file instead of an error later on.
+- The trial shows the texts of a file as they are, and a LOOKin only gets
+  numbers or hexadecimal words in its address.
+- The interface shows the brands as the tables do: Daikin where a file says
+  Dalkin.
+
+Moving from YAML:
+
+- Two devices with the same `unique_id`: the second one gets a notice of its
+  own. It was listed as moved, and was not.
+- The name of an entity is no longer lost if the move fails halfway.
+
+The project:
+
+- 204 tests, 80 of them new: what each transmitter is asked to send, the
+  settings of each kind of device, Fahrenheit and the power sensor.
+- The tests also run on Home Assistant 2026.11.0, the oldest one allowed, and
+  before a release is packed. The actions of GitHub are fixed to a commit.
+- New: `SECURITY.md`, `CONTRIBUTING.md`, a form for a code that is wrong or
+  missing, and `docs/FLIPPER_SOURCES.md` with the original file of each device
+  converted from Flipper-IRDB.
+- Documentation: the format of fan files, the texts left from the original
+  project, the examples with codes that did not exist.
+
 ## 3.0.0-beta.7 (2026-12-28)
 
 The fixes that came out of the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md),

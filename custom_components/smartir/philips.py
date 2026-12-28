@@ -125,7 +125,9 @@ def alternate(command, encoding: str, value: int):
     if encoding not in (cc.ENC_BASE64, cc.ENC_HEX, cc.ENC_TUYA):
         return command
     try:
-        pulses = with_toggle(cc.decode_to_pulses(command, encoding), value)
+        pulses = with_toggle(
+            cc.decode_to_pulses(command, encoding, repeats=False), value
+        )
         if pulses is None:
             return command
         if encoding == cc.ENC_TUYA:

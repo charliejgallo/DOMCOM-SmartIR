@@ -13,6 +13,23 @@ BASE = Path(__file__).absolute().parent
 CUSTOM = "custom_codes"
 # The first folder wins when both hold the same code.
 FOLDERS = (CUSTOM, "codes")
+# Brands that some files write in another way. The files keep it, because the
+# sync with the original projects compares it.
+BRANDS = {
+    "Dalkin": "Daikin",
+    "FUJITSU": "Fujitsu",
+    "Ggeneral Electric": "General Electric",
+    "Grunding": "Grundig",
+    "Hyndai": "Hyundai",
+    "SHARP": "Sharp",
+    "Senville (F-native, RG66A2/BGEFU1)": "Senville",
+}
+
+
+def brand(manufacturer: str) -> str:
+    """Return the name of a manufacturer as it is shown."""
+    name = str(manufacturer).strip()
+    return BRANDS.get(name, name)
 
 
 @dataclass(frozen=True)
@@ -72,17 +89,24 @@ def list_devices(device_type: str) -> list[DeviceFile]:
     found = {}
     for folder in FOLDERS:
         for path in (BASE / folder / device_type).glob("*.json"):
-            if path.stem in found or not path.stem.isdigit():
+            if path.stem in found or not (path.stem.isascii() and path.stem.isdigit()):
                 continue
             try:
                 header = _read_header(path)
                 found[path.stem] = DeviceFile(
                     path.stem,
-                    header["manufacturer"].strip(),
+                    brand(header["manufacturer"]),
                     tuple(str(model) for model in header["supportedModels"]),
                     folder == CUSTOM,
                 )
-            except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                RecursionError,
+            ) as err:
                 _LOGGER.warning("Ignoring the device file '%s': %s", path, err)
     return sorted(
         found.values(), key=lambda file: (file.manufacturer.lower(), int(file.code))

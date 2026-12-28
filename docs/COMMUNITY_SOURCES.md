@@ -71,3 +71,34 @@ The Daikin, Panasonic A75C3190 and Toshiba files by Reonlee and the AEG one by K
 ## Models added to files that were already here
 
 Other copies had files whose signals are the same as those of one of ours, for a model that we did not list. Those models were added to 16 files, after checking that each signal also stands for the same mode and temperature.
+
+| File here | Models added | Found in |
+|---|---|---|
+| [climate/1063](../codes/climate/1063.json) | NF242C2 | [m3baid/SmartIR](https://github.com/m3baid/SmartIR/blob/f0a4d297a1a90c9c45dc37c72bb97054a017b40d/codes/climate/1071.json) |
+| [climate/1137](../codes/climate/1137.json) | MSZ-HR50VF | [osorionicolas/SmartIR](https://github.com/osorionicolas/SmartIR/blob/bb8adaf1182135ab12d7e427f4562d5e5d72e037/codes/climate/1144.json) |
+| [climate/1137](../codes/climate/1137.json) | RH18A 948CL (Remote) | Not written down |
+| [climate/1266](../codes/climate/1266.json) | RAS-07PKVP-E, RAS-10PKVP-E, RAS-13PKVP-E, RAS-16PKVP-E, RAS-18PKVP-E | [cserem/SmartIR](https://github.com/cserem/SmartIR/blob/7627df5d36ed150dbfb35940766d1572df247cbd/codes/climate/new_toshiba_climate.json) |
+| [climate/1266](../codes/climate/1266.json) | WH-H06JE (Remote) | Not written down |
+| [climate/1394](../codes/climate/1394.json) | Samsung ARXXTSHQBURN | [setterlee/SmartIR](https://github.com/setterlee/SmartIR/blob/96fa21822ccd4bf613eb8b23f3461c48ba921b29/codes/climate/1405.json) |
+| [climate/1394](../codes/climate/1394.json) | Qlima SJ-A 2522 | [noenik/SmartIR](https://github.com/noenik/SmartIR/blob/d9642322c5d51c8e1f9e52b8417b3170d9f7839d/codes/climate/9999.json) |
+| [climate/1394](../codes/climate/1394.json) | Grundig GIN120 | [domoszg/SmartIR](https://github.com/domoszg/SmartIR/blob/0280d693d7055e756c993400fb1973dcc1b816a1/codes/climate/9000.json) |
+| [climate/1394](../codes/climate/1394.json) | BGH BSE23CNS | [fenix24dev/SmartIR](https://github.com/fenix24dev/SmartIR/blob/c18cfacb0388c6c202d156beeaa38f19977bd0f2/codes/climate/1530.json) |
+| [climate/1394](../codes/climate/1394.json) | Electrolux EXP12HN1WI | [konkubino/SmartIR](https://github.com/konkubino/SmartIR/blob/e9a6d74c3715917c0f0105fa828ffb69ac27dc14/codes/climate/1706.json) |
+| [climate/1394](../codes/climate/1394.json) | Toshiba RAS-12U2KH3S-EE | [disafronov/SmartIR](https://github.com/disafronov/SmartIR/blob/3dba6fd07108d0f5362f6cfd209be5b273bd7a54/codes/climate/1266.json) |
+| [climate/1394](../codes/climate/1394.json) | Kolin KSM-IW10-AE | [smartHomeHub/SmartIR, pull request 467](https://github.com/smartHomeHub/SmartIR/pull/467) |
+| [climate/1394](../codes/climate/1394.json) | Zanussi ZACS/I-09 HS/N1 | [smartHomeHub/SmartIR, pull request 1156](https://github.com/smartHomeHub/SmartIR/pull/1156) |
+| [climate/2740](../codes/climate/2740.json) | Midea RG10A(B2S)/BGEF (Remote) | [appaquet/SmartIR](https://github.com/appaquet/SmartIR/blob/b97137d9c165e4a7231e8f3bda39783d2050fb4a/codes/climate/1394.json) |
+| [climate/3241](../codes/climate/3241.json) | Daikin FTKB35WMVMV | [Vuong-Dao/SmartIR](https://github.com/Vuong-Dao/SmartIR/blob/15b5c786a2b687a193b7cb4c9bdd56a0544a196f/codes/climate/1001.json) |
+| [climate/3680](../codes/climate/3680.json) | Samsung AR3500 Series | [Locoxella/SmartIR](https://github.com/Locoxella/SmartIR/blob/909b90d91436da566f4d95362e5a99cc99d0e55a/codes/climate/1409.json) |
+| [climate/5126](../codes/climate/5126.json) | FTXF50WVMA | [sbennell/SmartIR](https://github.com/sbennell/SmartIR/blob/ca2c6d4b98ee89141d25303fdd84b8afa022da7f/codes/climate/1188.json) |
+| [climate/7285](../codes/climate/7285.json) | AR-RCG1J (Remote) | [smartHomeHub/SmartIR, pull request 1194](https://github.com/smartHomeHub/SmartIR/pull/1194) |
+| [climate/7401](../codes/climate/7401.json) | ACiQ-09FM-HH-MD, ACiQ-12FM-HH-MD | Not written down |
+| [media_player/1360](../codes/media_player/1360.json) | HD82 | [AThomsen/SmartIR](https://github.com/AThomsen/SmartIR/blob/45654ea8856ae762c752bda07012344d4b11448c/codes/media_player/1361.json) |
+| [media_player/1380](../codes/media_player/1380.json) | MiBox3 | [Chen-IL/Home-Assistant-Config](https://github.com/Chen-IL/Home-Assistant-Config/blob/d9ceeddc7ce19d1288d06e53535ab9254abb03bc/custom_components/smartir/codes/media_player/9520.json) |
+| [media_player/3011](../codes/media_player/3011.json) | DHT-S517, DHT-S517K | [smartHomeHub/SmartIR, pull request 1090](https://github.com/smartHomeHub/SmartIR/pull/1090) |
+| [media_player/3049](../codes/media_player/3049.json) | ET60 Series | [marcus2799/SmartIR](https://github.com/marcus2799/SmartIR/blob/654993abdf4c8f48c7b568d0b0f6dfc55637785d/codes/media_player/1030.json) |
+| [media_player/3049](../codes/media_player/3049.json) | TH-L39B6A | [elcarabo/SmartIR](https://github.com/elcarabo/SmartIR/blob/e67996daa48c0e8f4a9378b48ff582ac077594b3/codes/media_player/1700.json) |
+| [media_player/3049](../codes/media_player/3049.json) | VT60 | [smartHomeHub/SmartIR, pull request 528](https://github.com/smartHomeHub/SmartIR/pull/528) |
+| [media_player/3068](../codes/media_player/3068.json) | UE32N4010 | [sghnsk/SmartIR](https://github.com/sghnsk/SmartIR/blob/fe62e062921af671252b6f3df04e560bb2233caa/codes/media_player/8801.json) |
+| [media_player/3068](../codes/media_player/3068.json) | UE40EH5000WXZT | [smartHomeHub/SmartIR, pull request 712](https://github.com/smartHomeHub/SmartIR/pull/712) |
+| [media_player/3071](../codes/media_player/3071.json) | FST-ZX8 | [Alarez777/SmartIR](https://github.com/Alarez777/SmartIR/blob/00ca7f611faf5b168c18a79db720c2d2f82f33d3/codes/media_player/1021.json) |

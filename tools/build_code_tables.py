@@ -28,6 +28,8 @@ package = types.ModuleType("smartir_files")
 package.__path__ = [os.path.join(ROOT, "custom_components", "smartir")]
 sys.modules["smartir_files"] = package
 cc = importlib.import_module("smartir_files.code_converter")
+# The names of the brands are corrected as the interface shows them.
+brand_shown = importlib.import_module("smartir_files.library").brand
 philips = importlib.import_module("smartir_files.philips")
 
 MARK = "<!-- Written by tools/build_code_tables.py: do not edit the table by hand. -->"
@@ -42,17 +44,6 @@ SAMPLE = 9
 UNKNOWN = "Not identified"
 RADIO = "Radio"
 XIAOMI = "Xiaomi's own format"
-# Brands that some files write in another way. The files keep it, because the
-# sync with the original projects compares it.
-BRANDS = {
-    "Dalkin": "Daikin",
-    "FUJITSU": "Fujitsu",
-    "Ggeneral Electric": "General Electric",
-    "Grunding": "Grundig",
-    "Hyndai": "Hyundai",
-    "SHARP": "Sharp",
-    "Senville (F-native, RG66A2/BGEFU1)": "Senville",
-}
 
 # First bytes (as each remote sends them, the lowest bit first), bits of the
 # first frames, protocol. A None matches anything.
@@ -367,7 +358,7 @@ def origins():
     with open(path, encoding="utf-8") as file:
         for name in re.findall(r"^\| (\w+/\d+) \|", file.read(), re.MULTILINE):
             found[name] = "[Copies of SmartIR](COMMUNITY_SOURCES.md)"
-    flipper = "[Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB)"
+    flipper = "[Flipper-IRDB](FLIPPER_SOURCES.md)"
     found.update({f"media_player/{i}": flipper for i in range(3000, 3102)})
     found.update({f"light/{i}": flipper for i in range(3000, 3013)})
     generated = "[Generated](../README.md#air-conditioners-from-a-protocol)"
@@ -393,7 +384,7 @@ def load():
                 {
                     "kind": kind,
                     "code": code,
-                    "brand": BRANDS.get(brand := data["manufacturer"].strip(), brand),
+                    "brand": brand_shown(data["manufacturer"]),
                     "models": ", ".join(
                         str(m).strip() for m in data["supportedModels"]
                     ),

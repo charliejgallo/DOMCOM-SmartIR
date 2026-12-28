@@ -13,6 +13,8 @@ _LOGGER = logging.getLogger(__name__)
 # No remote goes beyond these, in any of the units. Without a limit, a file
 # with a huge maximum would keep the validator busy for ever.
 TEMPERATURE_LIMITS = (-100, 500)
+# How deep the groups of commands go: no file needs more.
+COMMAND_LEVELS = 6
 
 
 def _is_temperature(value) -> bool:
@@ -23,6 +25,19 @@ def _is_temperature(value) -> bool:
         and math.isfinite(value)
         and TEMPERATURE_LIMITS[0] <= value <= TEMPERATURE_LIMITS[1]
     )
+
+
+def _are_codes(node, depth: int = 0) -> bool:
+    """Whether a part of the commands holds nothing but codes."""
+    if isinstance(node, str):
+        return True
+    if depth > COMMAND_LEVELS:
+        return False
+    if isinstance(node, list):
+        return all(isinstance(code, str) for code in node)
+    if isinstance(node, dict):
+        return all(_are_codes(value, depth + 1) for value in node.values())
+    return False
 
 
 class DeviceData:
@@ -455,12 +470,28 @@ class DeviceData:
                 file_name,
             )
             return False
-        return True
+        return DeviceData.check_commands(file_name, device_data, device_class)
 
     @staticmethod
     def check_file_media_player(file_name, device_data, device_class, check_data):
-        return True
+        return DeviceData.check_commands(file_name, device_data, device_class)
 
     @staticmethod
     def check_file_light(file_name, device_data, device_class, check_data):
+        return DeviceData.check_commands(file_name, device_data, device_class)
+
+    @staticmethod
+    def check_commands(file_name, device_data, device_class):
+        """Check that the commands are codes, or groups of codes by name.
+
+        A code is a text, and a command made of several is a list of them.
+        """
+        commands = device_data.get("commands")
+        if not (isinstance(commands, dict) and commands) or not _are_codes(commands):
+            _LOGGER.error(
+                "Invalid %s device JSON file '%s': missing or invalid attribute 'commands'.",
+                device_class,
+                file_name,
+            )
+            return False
         return True

@@ -2,7 +2,7 @@
 
 > The easiest way to add lights is [from the interface](../README.md#adding-a-device). This page describes the YAML configuration, which still works; devices with a `unique_id` [move to the interface](../README.md#moving-from-yaml) by themselves.
 
-Find your device's brand code [here](LIGHT_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/light` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forgot to submit Pull Request so it could be inherited to this project for other users.
+Find your device's brand code [here](LIGHT_CODES.md) and add the number in the `device_code` field. If your device is not supported, you will need to learn your own IR codes and place them in the Json file in `smartir/custom_codes/light` subfolder. Please refer to [this guide](CODES_SYNTAX.md) to find a way how to do it. Once you have working device file please do not forget to submit Pull Request so it could be inherited to this project for other users.
 
 ## Configuration variables
 
@@ -19,7 +19,7 @@ Find your device's brand code [here](LIGHT_CODES.md) and add the number in the `
 
 ## Example (using broadlink controller)
 
-Add a Broadlink RM device named "Bedroom" via config flow (read the [docs](https://www.homeassistant.io/integrations/broadlink/)).
+Add a Broadlink RM device named "Bedroom" via config flow (read the [docs](https://www.home-assistant.io/integrations/broadlink/)).
 
 ```yaml
 light:
@@ -60,7 +60,7 @@ light:
   - platform: smartir
     name: Bedroom light
     unique_id: bedroom_light
-    device_code: 2000
+    device_code: 1020
     controller_data:
       controller_type: Xiaomi
       remote_entity: remote.xiaomi_miio_192_168_10_10
@@ -104,7 +104,7 @@ light:
   - platform: smartir
     name: Bedroom light
     unique_id: bedroom_light
-    device_code: 4000
+    device_code: 1060
     controller_data:
       controller_type: LOOKin
       remote_host: 192.168.10.10
@@ -142,7 +142,7 @@ light:
   - platform: smartir
     name: Bedroom light
     unique_id: bedroom_light
-    device_code: 4000
+    device_code: 1080
     controller_data:
       controller_type: ESPHome
       esphome_service: my_espir_send_raw_command
@@ -156,7 +156,7 @@ light:
   - platform: smartir
     name: Bedroom light
     unique_id: bedroom_light
-    device_code: 5000
+    device_code: 1070
     controller_data:
       controller_type: ZHA
       zha_ieee: "XX:XX:XX:XX:XX:XX:XX:XX"

@@ -36,12 +36,20 @@ _BROADLINK_FROM_US = 269.0 / 8192.0
 
 # First byte of an infrared packet; 0xB2/0xD7 and others are radio frequency.
 _BROADLINK_IR_HEADER = b"\x26"
+# Pause between the copies of a packet that repeats itself and ends in a mark.
+_REPEAT_GAP = 40_000
 
 # Pronto gives the carrier period in units of this many microseconds.
 _PRONTO_UNIT = 0.241246
 
 # The stored formats other than Pronto do not record the carrier.
 DEFAULT_CARRIER = 38000
+
+# Limits of a code, several times beyond the largest of the library: a file
+# made on purpose cannot take all the memory or the time.
+MAX_CODE_LENGTH = 50_000  # characters of the stored text
+MAX_PULSES = 4_000  # timings of a signal
+MAX_PULSE = 2_000_000  # microseconds; a Broadlink packet holds no more
 
 
 # --- base64 ------------------------------------------------------------------
@@ -69,8 +77,12 @@ def _b64decode(text: str) -> bytes:
 # --- Broadlink ---------------------------------------------------------------
 
 
-def _broadlink_to_pulses(data: bytes) -> list:
-    """Decode a raw Broadlink packet (already base64/hex decoded) to pulses."""
+def _broadlink_to_pulses(data: bytes, repeats: bool = True) -> list:
+    """Decode a raw Broadlink packet (already base64/hex decoded) to pulses.
+
+    The second byte says how many more times the device sends the packet. The
+    other transmitters know nothing of it, so the signal is repeated here.
+    """
     if len(data) < 4:
         raise ValueError("Broadlink packet too short")
     if data[:1] != _BROADLINK_IR_HEADER:
@@ -92,6 +104,11 @@ def _broadlink_to_pulses(data: bytes) -> list:
             value = (payload[i] << 8) | payload[i + 1]
             i += 2
         pulses.append(int(round(value * _BROADLINK_TO_US)))
+    times = data[1] + 1
+    if repeats and times > 1 and pulses and len(pulses) * times <= MAX_PULSES:
+        if len(pulses) % 2:
+            pulses.append(_REPEAT_GAP)  # it ended in a mark: part the copies
+        pulses = pulses * times
     return pulses
 
 
@@ -153,6 +170,8 @@ def _tuya_decompress(data: bytes) -> bytes:
             raise ValueError("Corrupt Tuya code: copy before the start")
         for offset in range(length):  # may overlap what it is writing
             out.append(out[start + offset])
+        if len(out) > 2 * MAX_PULSES:
+            raise ValueError("Tuya code too long")
     return bytes(out)
 
 
@@ -266,6 +285,8 @@ def effective_encoding(command, encoding: str) -> str:
     classified every UFOR11/ZHA code as Tuya and none of the Xiaomi/MQTT ones.
     """
     if encoding == ENC_RAW and isinstance(command, str):
+        if len(command) > MAX_CODE_LENGTH:
+            return encoding
         if command.strip() and not is_timing_list(command):
             try:
                 if _plausible_ir(_tuya_to_pulses(command)):
@@ -275,12 +296,31 @@ def effective_encoding(command, encoding: str) -> str:
     return encoding
 
 
-def decode_to_pulses(command, encoding: str) -> list:
-    """Decode a stored command into canonical microsecond pulses."""
+def decode_to_pulses(command, encoding: str, *, repeats: bool = True) -> list:
+    """Decode a stored command into canonical microsecond pulses.
+
+    ``repeats`` says whether a Broadlink packet that repeats itself gives the
+    signal that many times, or only once.
+    """
+    if isinstance(command, str) and len(command) > MAX_CODE_LENGTH:
+        raise ValueError("Code too long (%d characters)" % len(command))
     encoding = effective_encoding(command, encoding)
     if encoding not in _DECODERS:
         raise ValueError("Unsupported source encoding '%s'" % encoding)
-    return _DECODERS[encoding](command)
+    if encoding in (ENC_BASE64, ENC_HEX) and not repeats:
+        packet = (
+            _b64decode(command)
+            if encoding == ENC_BASE64
+            else binascii.unhexlify(command.replace(" ", ""))
+        )
+        pulses = _broadlink_to_pulses(packet, repeats=False)
+    else:
+        pulses = _DECODERS[encoding](command)
+    if len(pulses) > MAX_PULSES:
+        raise ValueError("Signal too long (%d timings)" % len(pulses))
+    if pulses and max(pulses) > MAX_PULSE:
+        raise ValueError("A timing of %d microseconds is too long" % max(pulses))
+    return pulses
 
 
 def carrier_frequency(command, encoding: str) -> int:

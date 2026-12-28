@@ -5,12 +5,15 @@ import asyncio
 import functools
 import ipaddress
 import json
+import re
+from urllib.parse import quote
 
 from infrared_protocols.commands import Command as InfraredCommand
 import requests
 
 from homeassistant.components.infrared import async_send_command
 from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.helpers import entity_registry as er
 
 from . import code_converter, philips
 from .code_converter import ENC_PRONTO, ENC_RAW
@@ -28,6 +31,11 @@ from .controller_const import (
 )
 
 LOOKIN_TIMEOUT = 10
+# What a LOOKin takes in each of its two formats: numbers, or hexadecimal words.
+LOOKIN_FORMATS = {
+    "raw": re.compile(r"[\d\s,;+\-.]+"),
+    "prontohex": re.compile(r"[\dA-Fa-f\s]+"),
+}
 
 
 def get_controller(hass, encoding, controller_data, delay):
@@ -256,7 +264,13 @@ class LookinController(AbstractController):
         else:
             command = self._to_native(command)
             path = "prontohex"
-        url = f"http://{self._conf('REMOTE_HOST')}/commands/ir/{path}/{command}"
+        if not LOOKIN_FORMATS[path].fullmatch(command):
+            # It would go into the address as it is: nothing else may be there.
+            raise ValueError("Not a code a LOOKin can take")
+        host = self._conf("REMOTE_HOST")
+        if ":" in host:
+            host = f"[{host}]"  # an IPv6 address
+        url = f"http://{host}/commands/ir/{path}/{quote(command, safe='')}"
         response = await self.hass.async_add_executor_job(
             functools.partial(requests.get, url, timeout=LOOKIN_TIMEOUT)
         )
@@ -311,6 +325,9 @@ class UFOR11Controller(MQTTController):
 
 
 MAX_TIMING = 0xFFFF  # microseconds
+# The integrations whose emitters hold a pause of any length. The others get
+# the limit of the Tuya blasters, which hold each timing in 16 bits.
+LONG_PAUSE_PLATFORMS = ("broadlink", "esphome")
 
 
 class TimingsCommand(InfraredCommand):
@@ -329,12 +346,21 @@ class TimingsCommand(InfraredCommand):
 class InfraredController(AbstractController):
     """Sends through an infrared emitter entity of Home Assistant."""
 
+    def _holds_long_pauses(self) -> bool:
+        """Whether the emitter takes a pause longer than 65 ms as it is."""
+        registry = er.async_get(self.hass)
+        entity_id = er.async_resolve_entity_id(registry, self._conf("INFRARED_ENTITY"))
+        emitter = registry.async_get(entity_id) if entity_id else None
+        return emitter is not None and emitter.platform in LONG_PAUSE_PLATFORMS
+
     async def _send_one(self, command):
         """Send a single stored command."""
         pulses = code_converter.decode_to_pulses(command, self._encoding)
-        # Tuya blasters hold each timing in 16 bits, and Zigbee2MQTT rejects the
-        # whole signal if one is longer, such as the pause many codes end with.
-        pulses = [min(p, MAX_TIMING) for p in pulses]
+        if not self._holds_long_pauses():
+            # Tuya blasters hold each timing in 16 bits, and Zigbee2MQTT rejects
+            # the whole signal if one is longer, such as the pause many codes
+            # end with.
+            pulses = [min(p, MAX_TIMING) for p in pulses]
         timings = [p if i % 2 == 0 else -p for i, p in enumerate(pulses)]
         await async_send_command(
             self.hass,

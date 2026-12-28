@@ -353,7 +353,7 @@ In the other 93 files the protocol was not identified. They work the same: the s
 | Origin | Files | What they are |
 |---|---|---|
 | SmartIR | 543 | The two previous projects, with the work of their whole community |
-| [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) | 115 | Remotes published under CC0, converted. Checked on a computer, not on the devices |
+| [Flipper-IRDB](FLIPPER_SOURCES.md) | 115 | Remotes published under CC0, converted. Checked on a computer, not on the devices |
 | [Copies of SmartIR](COMMUNITY_SOURCES.md) | 57 | Files that people had in their own copies of SmartIR. Checked on a computer, not on the devices by us |
 | Pull requests of SmartIR | 17 | Contributed there and not merged yet. See [UPSTREAM_SYNC.md](UPSTREAM_SYNC.md) |
 | [Generated](../README.md#air-conditioners-from-a-protocol) | 2 | Made from the description of the protocol, without captures. Not tried on the devices |

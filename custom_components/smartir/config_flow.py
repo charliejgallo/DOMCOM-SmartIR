@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -161,6 +162,15 @@ WHOLE_NUMBERS = {
 def _whole(values: dict, keys) -> dict:
     """Undo the floats the number fields return."""
     return {key: int(value) if key in keys else value for key, value in values.items()}
+
+
+def _plain(text: str) -> str:
+    """Return a text of a device file so that it is shown as it is.
+
+    The dialogs take Markdown: without this, a file could put a link or load
+    a picture from another site in them.
+    """
+    return re.sub(r"([\\`*_\[\]<>|!])", r"\\\1", str(text))
 
 
 def _first_command(commands) -> Any:
@@ -633,11 +643,13 @@ class DeviceSteps:
             step_id=step_id,
             menu_options=[*options, "code_source"],
             description_placeholders={
-                "code": current.label,
-                "manufacturer": current.manufacturer,
+                "code": _plain(current.label),
+                "manufacturer": _plain(current.manufacturer),
                 "position": str(siblings.index(current) + 1),
                 "total": str(len(siblings)),
-                "settings": trial.on_commands(self._device_type, device_data)[1],
+                "settings": _plain(
+                    trial.on_commands(self._device_type, device_data)[1]
+                ),
                 "error": self._error,
             },
         )
@@ -891,10 +903,10 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
         title = import_data[CONF_NAME]
         registry = er.async_get(self.hass)
         entity_id = registry.async_get_entity_id(self._device_type, DOMAIN, unique_id)
-        if entity_id and (name := registry.async_get(entity_id).name):
+        renamed = bool(entity_id and registry.async_get(entity_id).name)
+        if renamed:
             # Renamed in the interface: that name is now the one of the device.
-            title = name
-            registry.async_update_entity(entity_id, name=None)
+            title = registry.async_get(entity_id).name
 
         settings = {
             key: import_data[key]
@@ -904,6 +916,9 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
         controller = await async_find_emitter(
             self.hass, dict(import_data[CONF_CONTROLLER_DATA]), device_data
         )
+        if renamed:
+            # Only now, with nothing left that can fail before the entry is made.
+            registry.async_update_entity(entity_id, name=None)
         return self.async_create_entry(
             title=title,
             data={CONF_DEVICE_TYPE: self._device_type, CONF_UNIQUE_ID: unique_id},

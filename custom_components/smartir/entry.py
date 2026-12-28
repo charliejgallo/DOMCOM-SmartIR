@@ -10,6 +10,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.device_registry import DeviceInfo
 
+from . import library
 from .controller_const import CONTROLLER_CONF
 from .smartir_entity import (
     CONF_CONTROLLER_DATA,
@@ -98,7 +99,7 @@ def entry_config(hass: HomeAssistant, entry: ConfigEntry) -> dict:
         CONF_DEVICE_INFO: DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer=data["manufacturer"],
+            manufacturer=library.brand(data["manufacturer"]),
             model=", ".join(str(model) for model in data["supportedModels"][:3]),
             model_id=str(entry.options[CONF_DEVICE_CODE]),
         ),

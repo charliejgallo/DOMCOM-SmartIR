@@ -209,8 +209,7 @@ class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
 
     async def async_select_source(self, source):
         """Select channel from source."""
-        await self._send_command(self._state, [["sources", source]])
-        self._source = source
+        await self._send_command(self._state, [["sources", source]], source)
 
     async def async_play_media(self, media_type, media_id, **kwargs):
         """Support channel change through play_media service."""
@@ -221,18 +220,18 @@ class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
             _LOGGER.error("media_id must be a channel number")
             return
 
-        self._source = "Channel {}".format(media_id)
         commands = []
         for digit in media_id:
             commands.append(["sources", "Channel {}".format(digit)])
-        await self._send_command(STATE_ON, commands)
+        await self._send_command(STATE_ON, commands, "Channel {}".format(media_id))
 
-    async def _send_command(self, state, commands):
+    async def _send_command(self, state, commands, source=None):
         """Send the power code when needed and then the codes of the keys.
 
         ``commands`` are paths into the device file. A key pressed without a
         change of power state must not send the power code: with the device
         assumed off, a volume key used to send "off" instead of the volume.
+        ``source`` is what the device shows once all of them went out.
         """
         async with self._temp_lock:
             send_power = not commands or state != self._state
@@ -318,6 +317,8 @@ class SmartIRMediaPlayer(SmartIR, MediaPlayerEntity, RestoreEntity):
 
                 self._state = state
                 self._on_by_remote = False
+                if source is not None:
+                    self._source = source
                 self.async_write_ha_state()
 
             except Exception as err:

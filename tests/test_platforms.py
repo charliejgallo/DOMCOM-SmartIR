@@ -267,3 +267,71 @@ def test_temperatures_out_of_reason_are_refused(change):
 
     assert valid(dict(data)) is True
     assert valid(data | change) is False
+
+
+def test_two_commands_at_once_are_both_kept(tmp_path):
+    """Each one changes its own setting, whatever the order they run in."""
+
+    async def run():
+        async with device(tmp_path, "climate", 1832, BROADLINK) as (
+            hass,
+            entity,
+            calls,
+        ):
+            await call(
+                hass, entity, "set_temperature", temperature=24, hvac_mode="cool"
+            )
+            await call(hass, entity, "set_fan_mode", fan_mode="low")
+            calls.clear()
+            await asyncio.gather(
+                call(hass, entity, "set_temperature", temperature=20),
+                call(hass, entity, "set_fan_mode", fan_mode="mid"),
+            )
+            state = hass.states.get(entity)
+            assert state.attributes["temperature"] == 20
+            assert state.attributes["fan_mode"] == "mid"
+            code = commands("climate", 1832)["cool"]["mid"]["20"]
+            assert calls[-1]["command"] == ["b64:" + code]
+
+    asyncio.run(run())
+
+
+def test_fan_changes_speed_while_it_swings(tmp_path):
+    """The key that starts the swing is not pressed again for a new speed."""
+
+    async def run():
+        topic = {"controller_type": "MQTT", "mqtt_topic": "fan"}
+        async with device(tmp_path, "fan", 3201, topic) as (hass, entity, calls):
+            codes = commands("fan", 3201)
+            await call(hass, entity, "turn_on", percentage=25)
+            assert calls[-1]["payload"] == codes["default"]["1"]
+            state = await call(hass, entity, "oscillate", oscillating=True)
+            assert calls[-1]["payload"] == codes["oscillate"]
+            assert state.attributes["oscillating"] is True
+            state = await call(hass, entity, "set_percentage", percentage=100)
+            assert calls[-1]["payload"] == codes["default"]["4"]
+            assert state.attributes["oscillating"] is True
+            assert state.attributes["percentage"] == 100
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("platform", ["fan", "light", "media_player"])
+def test_files_whose_commands_are_not_codes_are_refused(platform):
+    """A custom file with a mistake is an invalid file, not an error later on."""
+    path = sorted((ROOT / "codes" / platform).glob("*.json"))[0]
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    def valid(device):
+        return asyncio.run(DeviceData.check_file("x.json", device, platform, {}))
+
+    assert valid(dict(data)) is True
+    assert valid({k: v for k, v in data.items() if k != "commands"}) is False
+    assert valid(data | {"commands": {}}) is False
+    assert valid(data | {"commands": "JgBQAAAB"}) is False
+    assert valid(data | {"commands": data["commands"] | {"off": 5}}) is False
+    assert valid(data | {"commands": data["commands"] | {"off": ["a", 5]}}) is False
+    deep = "JgBQAAAB"
+    for _ in range(12):
+        deep = {"more": deep}
+    assert valid(data | {"commands": data["commands"] | {"sources": deep}}) is False

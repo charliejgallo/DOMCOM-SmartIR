@@ -23,6 +23,9 @@ def record(monkeypatch, command):
 
     monkeypatch.setattr(controller, "async_send_command", send)
     monkeypatch.setattr(controller.asyncio, "sleep", sleep)
+    monkeypatch.setattr(
+        controller.InfraredController, "_holds_long_pauses", lambda self: False
+    )
     data = {"controller_type": "Infrared", "infrared_entity": "infrared.blaster"}
     asyncio.run(controller.get_controller(None, "Base64", data, 0.3).send(command))
     return events

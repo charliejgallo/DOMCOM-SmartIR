@@ -368,19 +368,9 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             return
 
         if hvac_mode == HVACMode.OFF:
-            state = STATE_OFF
-            hvac_mode = self._hvac_mode
+            await self._send_command(state=STATE_OFF)
         else:
-            state = STATE_ON
-
-        await self._send_command(
-            state,
-            hvac_mode,
-            self._preset_mode,
-            self._fan_mode,
-            self._swing_mode,
-            self._target_temperature,
-        )
+            await self._send_command(state=STATE_ON, hvac_mode=hvac_mode)
 
     async def async_set_temperature(self, **kwargs):
         """Set new target temperatures."""
@@ -394,30 +384,18 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             _LOGGER.error("The temperature value is out of min/max range.")
             return
 
+        changes = {"temperature": temperature}
         if hvac_mode is None:
-            hvac_mode = self._hvac_mode
-            if self._state == STATE_OFF:
-                state = STATE_OFF
-            else:
-                state = STATE_ON
+            pass
         elif hvac_mode not in self._hvac_modes:
             _LOGGER.error("The hvac mode '%s' is not supported.", hvac_mode)
             return
+        elif hvac_mode == HVACMode.OFF:
+            changes["state"] = STATE_OFF
         else:
-            if hvac_mode == HVACMode.OFF:
-                state = STATE_OFF
-                hvac_mode = self._hvac_mode
-            else:
-                state = STATE_ON
+            changes |= {"state": STATE_ON, "hvac_mode": hvac_mode}
 
-        await self._send_command(
-            state,
-            hvac_mode,
-            self._preset_mode,
-            self._fan_mode,
-            self._swing_mode,
-            temperature,
-        )
+        await self._send_command(**changes)
 
     async def async_set_preset_mode(self, preset_mode):
         """Set preset mode."""
@@ -426,14 +404,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             _LOGGER.error("The preset mode '%s' is not supported.", preset_mode)
             return
 
-        await self._send_command(
-            self._state,
-            self._hvac_mode,
-            preset_mode,
-            self._fan_mode,
-            self._swing_mode,
-            self._target_temperature,
-        )
+        await self._send_command(preset_mode=preset_mode)
 
     async def async_set_fan_mode(self, fan_mode):
         """Set fan mode."""
@@ -442,14 +413,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             _LOGGER.error("The fan mode '%s' is not supported.", fan_mode)
             return
 
-        await self._send_command(
-            self._state,
-            self._hvac_mode,
-            self._preset_mode,
-            fan_mode,
-            self._swing_mode,
-            self._target_temperature,
-        )
+        await self._send_command(fan_mode=fan_mode)
 
     async def async_set_swing_mode(self, swing_mode):
         """Set swing mode."""
@@ -458,14 +422,7 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
             _LOGGER.error("The swing mode '%s' is not supported.", swing_mode)
             return
 
-        await self._send_command(
-            self._state,
-            self._hvac_mode,
-            self._preset_mode,
-            self._fan_mode,
-            swing_mode,
-            self._target_temperature,
-        )
+        await self._send_command(swing_mode=swing_mode)
 
     async def async_turn_off(self):
         """Turn off."""
@@ -475,11 +432,19 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
         """Turn on."""
         await self.async_set_hvac_mode(self._hvac_mode)
 
-    async def _send_command(
-        self, state, hvac_mode, preset_mode, fan_mode, swing_mode, temperature
-    ):
-        """Send the codes for the requested settings and update the state."""
+    async def _send_command(self, **changes):
+        """Send the codes for the settings with these changes, and update the state.
+
+        What does not change is read once the lock is held: two commands that
+        arrive together would otherwise undo each other.
+        """
         async with self._temp_lock:
+            state = changes.get("state", self._state)
+            hvac_mode = changes.get("hvac_mode", self._hvac_mode)
+            preset_mode = changes.get("preset_mode", self._preset_mode)
+            fan_mode = changes.get("fan_mode", self._fan_mode)
+            swing_mode = changes.get("swing_mode", self._swing_mode)
+            temperature = changes.get("temperature", self._target_temperature)
             if self._power_sensor and self._state != state:
                 self._async_power_sensor_check_schedule(state)
 
@@ -791,12 +756,14 @@ def temperature_limits(device_data: dict, ha_unit: str) -> tuple:
     """Return the unit of a device file, and its step and limits in ``ha_unit``."""
     data_unit = DATA_UNITS[device_data["temperatureUnit"]]
     step = device_data["precision"]
-    # A degree Celsius is almost two Fahrenheit.
+    # A degree Celsius is 1.8 Fahrenheit: in steps of two, some of the
+    # temperatures of a file in whole degrees, such as 25 °C, are never reached.
     fahrenheit = UnitOfTemperature.FAHRENHEIT
     if ha_unit == fahrenheit and data_unit != fahrenheit:
         step = {
             PRECISION_TENTHS: PRECISION_HALVES,
             PRECISION_HALVES: PRECISION_WHOLE,
+            PRECISION_WHOLE: PRECISION_WHOLE,
         }.get(step, PRECISION_DOUBLE)
     elif ha_unit != fahrenheit and data_unit == fahrenheit:
         step = {
