@@ -24,10 +24,12 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 
 Requires Home Assistant **2026.11** or newer.
 
-> [!WARNING]
-> **Version 3.0, set up from the interface, is experimental.** It has been used with air conditioners, one TV and Tuya blasters in Zigbee2MQTT; fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
+> [!IMPORTANT]
+> **Version 3.0, set up from the interface, is in its final tests before it becomes the stable version.** It was [audited on 28 December 2026](docs/AUDIT-3.0.0-beta.6.md): the conversion of the codes, the library, everything new in 3.0 and security. The audit found the base sound, and what it asked for before 3.0.0 is fixed in 3.0.0-beta.7, which is now in daily use for some days before the release.
 >
-> It is published as a pre-release, so the Marketplace installs 2.0.2, configured in YAML, unless you [ask for the pre-release](#installing-the-pre-release).
+> It has been used with air conditioners, one TV and Tuya blasters in Zigbee2MQTT; fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
+>
+> Until then it is published as a pre-release, so the Marketplace installs 2.0.2, configured in YAML, unless you [ask for the pre-release](#installing-the-pre-release).
 
 <!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant and show this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=charliejgallo&repository=DOMCOM-SmartIR&category=integration)
