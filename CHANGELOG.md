@@ -1,10 +1,10 @@
 # Changelog
 
 3.0 is in its final tests before 3.0.0: beta 7 has what the
-[audit of 28 December 2026](docs/AUDIT-3.0.0-beta.6.md) asked for, and is in
-daily use for some days before the release.
+[audit of 28 December 2026](docs/AUDIT-3.0.0-beta.6.md) asked for, and beta 8
+the rest of what it listed. They are used for some days before the release.
 
-## Unreleased
+## 3.0.0-beta.8 (2026-12-28)
 
 The rest of what the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md) listed,
 sections 9.2 and 9.3. Checked on a computer, not on the devices.
