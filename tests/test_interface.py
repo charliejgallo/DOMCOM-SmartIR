@@ -906,3 +906,25 @@ def test_edit_a_device_whose_file_is_gone(tmp_path, monkeypatch):
             assert entry.state is ConfigEntryState.LOADED
 
     asyncio.run(run())
+
+
+def test_yaml_devices_with_a_repeated_identifier(tmp_path):
+    """Only the first one moves, and a notice names the other."""
+
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            devices = [
+                in_yaml("One", "a", unique_id="same"),
+                in_yaml("Two", "b", unique_id="same"),
+            ]
+            assert await async_setup_component(hass, "climate", {"climate": devices})
+            await hass.async_block_till_done()
+            entries = hass.config_entries.async_entries("smartir")
+            assert [entry.title for entry in entries] == ["One"]
+            issues = ir.async_get(hass).issues
+            repeated = issues[("smartir", "yaml_repeated_id")]
+            assert repeated.translation_placeholders == {"devices": "- Two"}
+            moved = issues[("smartir", "yaml_imported")]
+            assert moved.translation_placeholders == {"devices": "- One"}
+
+    asyncio.run(run())

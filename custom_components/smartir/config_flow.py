@@ -891,10 +891,10 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
         title = import_data[CONF_NAME]
         registry = er.async_get(self.hass)
         entity_id = registry.async_get_entity_id(self._device_type, DOMAIN, unique_id)
-        if entity_id and (name := registry.async_get(entity_id).name):
+        renamed = bool(entity_id and registry.async_get(entity_id).name)
+        if renamed:
             # Renamed in the interface: that name is now the one of the device.
-            title = name
-            registry.async_update_entity(entity_id, name=None)
+            title = registry.async_get(entity_id).name
 
         settings = {
             key: import_data[key]
@@ -904,6 +904,9 @@ class SmartIRConfigFlow(DeviceSteps, ConfigFlow, domain=DOMAIN):
         controller = await async_find_emitter(
             self.hass, dict(import_data[CONF_CONTROLLER_DATA]), device_data
         )
+        if renamed:
+            # Only now, with nothing left that can fail before the entry is made.
+            registry.async_update_entity(entity_id, name=None)
         return self.async_create_entry(
             title=title,
             data={CONF_DEVICE_TYPE: self._device_type, CONF_UNIQUE_ID: unique_id},

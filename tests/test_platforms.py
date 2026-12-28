@@ -267,3 +267,50 @@ def test_temperatures_out_of_reason_are_refused(change):
 
     assert valid(dict(data)) is True
     assert valid(data | change) is False
+
+
+def test_two_commands_at_once_are_both_kept(tmp_path):
+    """Each one changes its own setting, whatever the order they run in."""
+
+    async def run():
+        async with device(tmp_path, "climate", 1832, BROADLINK) as (
+            hass,
+            entity,
+            calls,
+        ):
+            await call(
+                hass, entity, "set_temperature", temperature=24, hvac_mode="cool"
+            )
+            await call(hass, entity, "set_fan_mode", fan_mode="low")
+            calls.clear()
+            await asyncio.gather(
+                call(hass, entity, "set_temperature", temperature=20),
+                call(hass, entity, "set_fan_mode", fan_mode="mid"),
+            )
+            state = hass.states.get(entity)
+            assert state.attributes["temperature"] == 20
+            assert state.attributes["fan_mode"] == "mid"
+            code = commands("climate", 1832)["cool"]["mid"]["20"]
+            assert calls[-1]["command"] == ["b64:" + code]
+
+    asyncio.run(run())
+
+
+def test_fan_changes_speed_while_it_swings(tmp_path):
+    """The key that starts the swing is not pressed again for a new speed."""
+
+    async def run():
+        topic = {"controller_type": "MQTT", "mqtt_topic": "fan"}
+        async with device(tmp_path, "fan", 3201, topic) as (hass, entity, calls):
+            codes = commands("fan", 3201)
+            await call(hass, entity, "turn_on", percentage=25)
+            assert calls[-1]["payload"] == codes["default"]["1"]
+            state = await call(hass, entity, "oscillate", oscillating=True)
+            assert calls[-1]["payload"] == codes["oscillate"]
+            assert state.attributes["oscillating"] is True
+            state = await call(hass, entity, "set_percentage", percentage=100)
+            assert calls[-1]["payload"] == codes["default"]["4"]
+            assert state.attributes["oscillating"] is True
+            assert state.attributes["percentage"] == 100
+
+    asyncio.run(run())

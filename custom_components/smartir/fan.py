@@ -173,48 +173,52 @@ class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
     async def async_set_percentage(self, percentage: int) -> None:
         """Set the desired speed for the fan."""
         if percentage == 0:
-            state = STATE_OFF
-            speed = self._speed
+            await self._send_command(state=STATE_OFF)
         else:
-            state = STATE_ON
-            speed = percentage_to_ordered_list_item(self._speed_list, percentage)
-
-        await self._send_command(
-            state, speed, self._current_direction, self._oscillating
-        )
+            await self._send_command(
+                state=STATE_ON,
+                speed=percentage_to_ordered_list_item(self._speed_list, percentage),
+            )
 
     async def async_oscillate(self, oscillating: bool) -> None:
         """Set oscillation of the fan."""
         if not self._support_flags & FanEntityFeature.OSCILLATE:
             return
 
-        await self._send_command(
-            self._state, self._speed, self._current_direction, oscillating
-        )
+        await self._send_command(oscillate=oscillating)
 
     async def async_set_direction(self, direction: str):
         """Set the direction of the fan"""
         if not self._support_flags & FanEntityFeature.DIRECTION:
             return
 
-        await self._send_command(self._state, self._speed, direction, self._oscillating)
+        await self._send_command(direction=direction)
 
     async def async_turn_on(
         self, percentage: int | None = None, preset_mode: str | None = None, **kwargs
     ):
         """Turn on the fan."""
         if percentage is None:
-            percentage = ordered_list_item_to_percentage(self._speed_list, self._speed)
-
-        await self.async_set_percentage(percentage)
+            # At the speed it had.
+            await self._send_command(state=STATE_ON)
+        else:
+            await self.async_set_percentage(percentage)
 
     async def async_turn_off(self, **kwargs):
         """Turn off the fan."""
         await self.async_set_percentage(0)
 
-    async def _send_command(self, state, speed, direction, oscillate):
-        """Send the codes for the requested settings and update the state."""
+    async def _send_command(self, **changes):
+        """Send the codes for the settings with these changes, and update the state.
+
+        What does not change is read once the lock is held: two commands that
+        arrive together would otherwise undo each other.
+        """
         async with self._temp_lock:
+            state = changes.get("state", self._state)
+            speed = changes.get("speed", self._speed)
+            direction = changes.get("direction", self._current_direction)
+            oscillate = changes.get("oscillate", self._oscillating)
             if self._power_sensor and self._state != state:
                 self._async_power_sensor_check_schedule(state)
 
@@ -264,7 +268,9 @@ class SmartIRFan(SmartIR, FanEntity, RestoreEntity):
                             await self._controller.send(self._commands["on"])
                             await asyncio.sleep(self._delay)
 
-                    if oscillate:
+                    # The key of the remote is pressed only to start swinging.
+                    # While it swings, a change of speed sends the speed.
+                    if oscillate and not self._oscillating:
                         if "oscillate" in self._commands:
                             await self._controller.send(self._commands["oscillate"])
                             await asyncio.sleep(self._delay)

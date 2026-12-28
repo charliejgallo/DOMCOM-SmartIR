@@ -516,6 +516,10 @@
     "yaml_without_id": {
       "title": "SmartIR devices without an identifier in YAML",
       "description": "These devices have no `unique_id`, so they keep working from YAML and cannot be edited from the interface:\n\n{devices}\n\nAdd a different `unique_id` to each one and restart Home Assistant to move them."
+    },
+    "yaml_repeated_id": {
+      "title": "SmartIR devices with a repeated identifier in YAML",
+      "description": "These devices have the `unique_id` of another one of the same kind, so they were left out; only the first of each was moved to the interface:\n\n{devices}\n\nGive each one a different `unique_id` and restart Home Assistant."
     }
   },
   "exceptions": {
