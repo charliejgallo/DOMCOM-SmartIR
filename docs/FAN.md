@@ -83,7 +83,9 @@ fan:
     power_sensor: binary_sensor.fan_power
 ```
 
-### Example (using mqtt Z06/UFO-R11 controller)
+### Example (using mqtt ZS06/UFO-R11 controller)
+
+The topic is the one Zigbee2MQTT listens to for that blaster: `zigbee2mqtt/`, the name it has there, and `/set`.
 
 ```yaml
 fan:
@@ -93,7 +95,7 @@ fan:
     device_code: 3000
     controller_data:
       controller_type: UFOR11
-      mqtt_topic: home-assistant/bedroom_fan/command
+      mqtt_topic: zigbee2mqtt/office_blaster/set
     power_sensor: binary_sensor.fan_power
 ```
 
