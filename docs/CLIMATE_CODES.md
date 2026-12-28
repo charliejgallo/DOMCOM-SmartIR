@@ -382,7 +382,7 @@ In 9345 the same signal turns the unit on and off, so Home Assistant has to know
 | [1692](../codes/climate/1692.json) | Mitsubishi Heavy | DXK12Z3-S, DXK09Z5-S, DXK15Z5-S | Mitsubishi Heavy 88 | cool, heat, dry, fan | 18–30 °C | 4 | – | SmartIR |
 | [1693](../codes/climate/1693.json) | Mitsubishi Heavy | SRK71ZEA-S1 | Mitsubishi Heavy 88 | cool, heat, dry, fan | 18–30 °C | 5 | – | SmartIR |
 | [6686](../codes/climate/6686.json) | Mitsubishi Heavy | SRK20ZSA-W, SRK25ZSA-W, SRK35ZSA-W, SRK50ZSA-W, SRK35ZS-W | Mitsubishi Heavy 152 | cool, heat, dry, fan, auto | 18–30 °C | 5 | – | SmartIR |
-| [1684](../codes/climate/1684.json) | Mitsubishi Heavy Industries | DXK24ZRA | Panasonic | cool, heat | 16–30 °C | 4 | – | SmartIR |
+| [1684](../codes/climate/1684.json) | Mitsubishi Heavy Industries | DXK24ZRA | Mitsubishi Heavy 152 | cool | 16–30 °C | 4 | – | SmartIR |
 | [3220](../codes/climate/3220.json) | Mundoclima | MUPR-09-H9A, MUPR-12-H9A, MUPR-18-H9A, MUPR-24-H9A, MUPR-09-H5A, MUPR-12-H5A, MUPR-18-H5A, MUPR-24-H5A | Electra / AUX | cool, heat, dry, fan, auto | 16–32 °C | 4 | – | SmartIR |
 | [3540](../codes/climate/3540.json) | Mystery | MTH12CT-W3D2 | TCL 112 | cool, heat, dry, fan, auto | 16–31 °C | 8 | yes | SmartIR |
 | [9344](../codes/climate/9344.json) | Noblex | NBX32H18N | Gree | cool, heat, dry, fan, auto | 16–30 °C | 4 | yes | [Generated](../README.md#air-conditioners-from-a-protocol) |

@@ -43,8 +43,8 @@ The protocol is the way a remote writes its orders. Two devices with the same pr
 | RC5 | 18 | TVs, audio and video | Andersson, Bush, Cambridge Audio, Crown, i-CAN, MAG, Marantz, Noblex, OKI, Philips, SEG, Technika, TurboX | Philips, 14 bits; one of them alternates with each press |
 | TCL 112 / Mitsubishi 112 | 18 | air conditioners | Akai, Beko, Black + Decker, Bora, Danby, DeLonghi, Dimplex, Erisson, Fedders, Galanz, Hitachi, Hualing, Mitsubishi Electric, Simbio, Sintech, Yamatsu | 112 bits; starts with `23 CB 26 01` |
 | LG | 16 | air conditioners | Friedrich, LG | 28 bits |
-| Panasonic | 16 | air conditioners | Mitsubishi Heavy Industries, Panasonic | 64 + 152 bits; starts with `02 20 E0 04` |
 | Midea | 15 | air conditioners | Blueridge, Carrier, Danby, EcoAir, Goodman, Insignia, Midea, Pioneer, Senville, Sungold, Toshiba, Trotec | 48 bits, usually sent again with the opposite bits |
+| Panasonic | 15 | air conditioners | Panasonic | 64 + 152 bits; starts with `02 20 E0 04` |
 | Hitachi | 14 | air conditioners | Hitachi, LG, Riello | Starts with `01 10`; from 224 to 344 bits |
 | Xiaomi's own format | 14 | air conditioners | ChangHong, Chigo, Daikin, Fujitsu, Gree, LG, Midea, Mitsubishi Electric, Samsung, TechnoLux | Compressed: only for a Xiaomi transmitter |
 | Samsung 32 | 13 | TVs, audio and video | JVC, LG, Roberts, Samsung, Teac | 32 bits, with the address sent twice |
@@ -55,7 +55,7 @@ The protocol is the way a remote writes its orders. Two devices with the same pr
 | Kaseikyo | 9 | TVs, audio and video, fans | Denon, KDK, Mitsubishi, Panasonic | 48 bits or more; used by Panasonic and Denon |
 | Radio | 9 | fans, lights | Acorn, Harbor Breeze, Kaze, Kendal, Lucci Air, Taobao, ThreeSixty Fans | Radio, not infrared: only for the Broadlink models that send it |
 | Sony | 9 | TVs, audio and video | Sony | 12, 15 or 20 bits |
-| Mitsubishi Heavy 152 | 7 | air conditioners | Mitsubishi Electric, Mitsubishi Heavy | 152 bits; starts with `52 AE C3` |
+| Mitsubishi Heavy 152 | 8 | air conditioners | Mitsubishi Electric, Mitsubishi Heavy, Mitsubishi Heavy Industries | 152 bits; starts with `52 AE C3` |
 | Mitsubishi Heavy 88 | 7 | air conditioners | Mitsubishi Heavy, Panasonic | 88 bits; starts with `52 AE C3` |
 | Haier | 6 | air conditioners | Beko, FUJIKO, General Electric, Haier | 112 bits |
 | Pioneer | 6 | TVs, audio and video | Pioneer | 32 bits, like NEC with another carrier and repeated |
