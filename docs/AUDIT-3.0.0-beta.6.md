@@ -6,7 +6,7 @@
 | Version audited | `v3.0.0-beta.6` (commit `5d7f0fa`, branch `master`) |
 | Purpose | Decide whether 3.0 is ready to leave beta |
 | Scope | Conversion engine, code library, the features added in 3.0, security, tests and CI, documentation |
-| Follow-up | The nine items of [section 9.1](#91-before-300) were fixed after this audit: see "Unreleased" in the [changelog](../CHANGELOG.md). The rest of this report describes beta 6 as it was published |
+| Follow-up | The nine items of [section 9.1](#91-before-300) were fixed in 3.0.0-beta.7, published the same day: see the [changelog](../CHANGELOG.md). That version is in its final tests, in daily use, before 3.0.0. The rest of this report describes beta 6 as it was published |
 
 ## 1. Verdict
 

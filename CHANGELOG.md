@@ -1,5 +1,9 @@
 # Changelog
 
+3.0 is in its final tests before 3.0.0: beta 7 has what the
+[audit of 28 December 2026](docs/AUDIT-3.0.0-beta.6.md) asked for, and is in
+daily use for some days before the release.
+
 ## 3.0.0-beta.7 (2026-12-28)
 
 The fixes that came out of the [audit of beta 6](docs/AUDIT-3.0.0-beta.6.md),
