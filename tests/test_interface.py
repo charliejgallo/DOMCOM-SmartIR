@@ -777,10 +777,6 @@ def test_every_file_of_the_library_can_be_tried():
         for path in (ROOT / "codes" / platform).glob("*.json"):
             data = json.loads(path.read_text(encoding="utf-8"))
             commands_on, settings = trial.on_commands(platform, data)
-            if platform == "light" and path.stem == "1040":
-                # A template that came without any code.
-                assert not commands_on and not trial.off_commands(data)
-                continue
             assert settings, path
             assert commands_on, path
             assert trial.off_commands(data), path
@@ -793,3 +789,120 @@ def test_every_file_of_the_library_is_listed():
         listed = {file.code for file in library.list_devices(platform)}
         files = {p.stem for p in (ROOT / "codes" / platform).glob("*.json")}
         assert files <= listed
+
+
+def test_codes_the_transmitter_cannot_send_are_refused(tmp_path):
+    """Formats of another transmitter, which no timings can be made from."""
+    files = {
+        name: json.loads((ROOT / "codes" / f"{name}.json").read_text(encoding="utf-8"))
+        for name in ("climate/3260", "fan/1175", "climate/1832")
+    }
+    for name, controller, can in (
+        ("climate/3260", "Infrared", False),
+        ("climate/3260", "ESPHome", False),
+        ("climate/3260", "Broadlink", False),
+        ("climate/3260", "Xiaomi", True),
+        ("fan/1175", "Infrared", False),
+        ("fan/1175", "ESPHome", False),
+        ("fan/1175", "MQTT", True),
+        ("climate/1832", "Infrared", True),
+        ("climate/1832", "ESPHome", True),
+        ("climate/1832", "UFOR11", True),
+    ):
+        assert config_flow._can_send(files[name], controller) is can, (name, controller)
+
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            await add_emitter(hass)
+            form = await start(
+                hass,
+                menu("climate"),
+                {"infrared_entity": EMITTER},
+                menu("code"),
+                {"device_code": "3260"},
+            )
+            assert form["errors"] == {"device_code": "code_incompatible"}
+
+    asyncio.run(run())
+
+
+def test_trial_alternates_the_toggle(tmp_path):
+    """Each press of the trial is a new press of the key of the remote."""
+
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            emitter, _ = await add_emitter(hass)
+            flows = hass.config_entries.flow
+            # A Philips TV, whose remote is RC6.
+            result = await start(
+                hass,
+                menu("media_player"),
+                {"infrared_entity": EMITTER},
+                menu("code"),
+                {"device_code": "1003"},
+            )
+            assert result["step_id"] == "test"
+            for _ in range(3):
+                result = await follow(flows, result, menu("test_on"))
+                assert result["step_id"] == "test_sent"
+            first, second, third = (
+                [abs(timing) for timing in command.get_raw_timings()]
+                for command in emitter.sent
+            )
+            assert first != second
+            assert first == third
+
+    asyncio.run(run())
+
+
+def test_edit_a_device_whose_file_is_gone(tmp_path, monkeypatch):
+    """Only another code can be chosen, and the device works again."""
+    base = tmp_path / "library"
+    own = base / "custom_codes" / "climate"
+    own.mkdir(parents=True)
+    (base / "codes").symlink_to(ROOT / "codes")
+    source = ROOT / "codes" / "climate" / "1502.json"
+    (own / "9999.json").write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(library, "BASE", base)
+
+    async def run():
+        async with home(tmp_path) as (hass, _):
+            await add_emitter(hass)
+            form = await start(
+                hass,
+                menu("climate"),
+                {"infrared_entity": EMITTER},
+                menu("code"),
+                {"device_code": "9999"},
+                menu("accept"),
+            )
+            result = await follow(
+                hass.config_entries.flow, form, {"name": "Own", "advanced": ADVANCED}
+            )
+            entry = result["result"]
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.LOADED
+
+            (own / "9999.json").unlink()
+            await hass.config_entries.async_reload(entry.entry_id)
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.SETUP_ERROR
+
+            result = await hass.config_entries.options.async_init(entry.entry_id)
+            assert result["step_id"] == "missing_code"
+            assert result["menu_options"] == ["code_source"]
+            assert result["description_placeholders"] == {"code": "9999"}
+            result = await follow(
+                hass.config_entries.options,
+                result,
+                menu("code_source"),
+                menu("code"),
+                {"device_code": "1502"},
+                menu("accept"),
+            )
+            assert result["type"] == "create_entry"
+            await hass.async_block_till_done()
+            assert entry.options["device_code"] == 1502
+            assert entry.state is ConfigEntryState.LOADED
+
+    asyncio.run(run())

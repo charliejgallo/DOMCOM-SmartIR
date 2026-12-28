@@ -34,7 +34,12 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import TemperatureConverter
 from .smartir_helpers import closest_match_value
 from .entry import entry_config
-from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
+from .smartir_entity import (
+    PLATFORM_SCHEMA,
+    SmartIR,
+    load_device_data_file,
+    send_failed,
+)
 from .yaml_import import async_import_yaml
 
 _LOGGER = logging.getLogger(__name__)
@@ -696,8 +701,8 @@ class SmartIRClimate(SmartIR, ClimateEntity, RestoreEntity):
                 await self._async_update_hvac_action()
                 self.async_write_ha_state()
 
-            except Exception as e:
-                _LOGGER.exception("Exception raised in _send_command '%s'", e)
+            except Exception as err:
+                raise send_failed(err) from err
 
     async def _async_temp_sensor_changed(
         self, event: Event[EventStateChangedData]

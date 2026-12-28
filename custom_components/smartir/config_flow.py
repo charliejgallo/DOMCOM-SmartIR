@@ -183,11 +183,14 @@ def _can_send(device_data: dict, controller: str) -> bool:
     encoding = device_data["commandsEncoding"]
     if controller in (MQTT_CONTROLLER, XIAOMI_CONTROLLER):
         return True
+    command = _first_command(device_data["commands"])
     try:
+        if controller in (INFRARED_CONTROLLER, ESPHOME_CONTROLLER):
+            # They take the timings: a code in the same format as theirs is
+            # not converted, so it has to be read to know that it can be.
+            return bool(code_converter.decode_to_pulses(command, encoding))
         code_converter.convert(
-            _first_command(device_data["commands"]),
-            encoding,
-            CONTROLLER_NATIVE_ENCODING[controller],
+            command, encoding, CONTROLLER_NATIVE_ENCODING[controller]
         )
     except Exception:  # noqa: BLE001 - whatever the reason, it cannot be sent
         return False
@@ -207,6 +210,8 @@ class DeviceSteps:
     _controller_type: str
     _manufacturer: str
     _error = ""
+    # The toggle of RC5 and RC6 remotes, which changes with every press.
+    _toggle = 0
 
     # Recognising the remote: the signals that some device file holds, and the
     # files that hold most of them.
@@ -616,8 +621,11 @@ class DeviceSteps:
         """Show the trial menu; the step tells what happened with the last one."""
         code = self._values[CONF_DEVICE_CODE]
         siblings = await self._async_siblings()
-        current = next(file for file in siblings if file.code == str(code))
+        current = next((file for file in siblings if file.code == str(code)), None)
         device_data = await async_load_device(self.hass, self._device_type, code)
+        if current is None or device_data is None:
+            # The file of the code is gone or has errors: choose another.
+            return await self.async_step_code_source()
         options = ["test_on", "test_off", "accept"]
         if len(siblings) > 1:
             options.append("test_next")
@@ -640,7 +648,9 @@ class DeviceSteps:
         if any(file.code == code for file in self._candidates):
             return list(self._candidates)
         files = await self._async_library()
-        manufacturer = next(file.manufacturer for file in files if file.code == code)
+        manufacturer = next(
+            (file.manufacturer for file in files if file.code == code), None
+        )
         return [file for file in files if file.manufacturer == manufacturer]
 
     async def async_step_test_sent(self, user_input=None):
@@ -685,10 +695,13 @@ class DeviceSteps:
                 ),
                 delay,
             )
+            # Each press builds its transmitter anew: go on where the last was.
+            controller.toggle = self._toggle
             for index, command in enumerate(commands):
                 if index:
                     await asyncio.sleep(delay)
                 await controller.send(command)
+            self._toggle = controller.toggle
         except Exception as err:  # noqa: BLE001 - each transmitter has its own
             _LOGGER.warning("The trial signal could not be sent: %r", err)
             self._error = str(err) or repr(err)
@@ -984,8 +997,18 @@ class SmartIROptionsFlow(DeviceSteps, OptionsFlowWithReload):
 
     async def async_step_init(self, user_input=None):
         """Choose what to change."""
+        if await self._async_device_data() is None:
+            return await self.async_step_missing_code()
         return self.async_show_menu(
             step_id="init", menu_options=["settings", "code_source", "emitter"]
+        )
+
+    async def async_step_missing_code(self, user_input=None):
+        """Tell that the file of the code is gone: only another can be chosen."""
+        return self.async_show_menu(
+            step_id="missing_code",
+            menu_options=["code_source"],
+            description_placeholders={"code": str(self._values[CONF_DEVICE_CODE])},
         )
 
     async def _async_controller_done(self):

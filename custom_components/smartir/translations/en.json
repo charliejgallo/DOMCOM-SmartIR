@@ -255,6 +255,13 @@
           "emitter": "Emitter"
         }
       },
+      "missing_code": {
+        "title": "The code of this device is missing",
+        "description": "The file {code}.json is not there any more, or has errors. It happens when one of your own files is renamed or deleted, or when a code is taken out of the library. Choose another code to go on using the device.",
+        "menu_options": {
+          "code_source": "Choose another code"
+        }
+      },
       "test": {
         "title": "Try it before saving",
         "description": "Point the emitter at the equipment and send a signal.\n\n**{code}**\n\n{manufacturer}, code {position} of {total}. Turning on sends: {settings}.",
@@ -514,6 +521,9 @@
   "exceptions": {
     "invalid_code": {
       "message": "The device file {code}.json is missing or has errors"
+    },
+    "send_failed": {
+      "message": "The signal could not be sent: {error}"
     }
   }
 }

@@ -19,7 +19,12 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from .smartir_helpers import closest_match_index
 from .entry import entry_config
-from .smartir_entity import load_device_data_file, SmartIR, PLATFORM_SCHEMA
+from .smartir_entity import (
+    PLATFORM_SCHEMA,
+    SmartIR,
+    load_device_data_file,
+    send_failed,
+)
 from .yaml_import import async_import_yaml
 
 _LOGGER = logging.getLogger(__name__)
@@ -174,10 +179,10 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
         did_something = False
         # Turn the light on if off
         if self._state != STATE_ON and not self._on_by_remote:
-            self._state = STATE_ON
             if CMD_POWER_ON in self._commands:
                 did_something = True
                 await self.send_command(CMD_POWER_ON)
+                self._state = STATE_ON
             else:
                 if ATTR_COLOR_TEMP_KELVIN not in params:
                     _LOGGER.debug(
@@ -208,8 +213,8 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
                     f"Changing color temp from {self._colortemp}K to {target}K using found remote command for {final_color_temp}K"
                 )
                 found_command = self._commands[CMD_COLOR_TEMPERATURE][final_color_temp]
-                self._colortemp = self._colortemps[new_color_temp]
                 await self.send_remote_command(found_command)
+                self._colortemp = self._colortemps[new_color_temp]
             else:
                 _LOGGER.debug(
                     f"Changing color temp from {self._colortemp}K step {old_color_temp} to {target}K step {new_color_temp}"
@@ -230,17 +235,16 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
                         or new_color_temp == 0
                     ):
                         steps = len(self._colortemps)
-                    self._colortemp = self._colortemps[new_color_temp]
                     await self.send_command(cmd, steps)
+                    self._colortemp = self._colortemps[new_color_temp]
 
         if ATTR_BRIGHTNESS in params and self._support_brightness:
             # before checking the supported brightnesses, make a special case
             # when a nightlight is fitted for brightness of 1
             if params.get(ATTR_BRIGHTNESS) == 1 and CMD_NIGHTLIGHT in self._commands:
-                self._brightness = 1
-                self._state = STATE_ON
                 did_something = True
                 await self.send_command(CMD_NIGHTLIGHT)
+                self._brightness = 1
 
             elif self._brightnesses:
                 did_something = True
@@ -259,8 +263,8 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
                         f"Changing brightness from {self._brightness} to {target} using found remote command for {final_brightness}"
                     )
                     found_command = self._commands[CMD_BRIGHTNESS][final_brightness]
-                    self._brightness = self._brightnesses[new_brightness]
                     await self.send_remote_command(found_command)
+                    self._brightness = self._brightnesses[new_brightness]
                 else:
                     _LOGGER.debug(
                         f"Changing brightness from {self._brightness} step {old_brightness} to {target} step {new_brightness}"
@@ -281,8 +285,8 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
                             or new_brightness == 0
                         ):
                             steps = len(self._brightnesses)
-                        self._brightness = self._brightnesses[new_brightness]
                         await self.send_command(cmd, steps)
+                        self._brightness = self._brightnesses[new_brightness]
 
         # If we did nothing above, and the light is not detected as on
         # already issue the on command, even though we think the light
@@ -291,16 +295,17 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
         # If we do have such monitoring, avoid issuing the command in case
         # on and off are the same remote code.
         if not did_something and not self._on_by_remote:
-            self._state = STATE_ON
             await self.send_command(CMD_POWER_ON)
 
+        # Only now: an error while sending leaves the light as it was.
+        self._state = STATE_ON
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs):
         """Turn off the light."""
         if self._state != STATE_OFF:
-            self._state = STATE_OFF
             await self.send_command(CMD_POWER_OFF)
+            self._state = STATE_OFF
             self.async_write_ha_state()
 
     async def send_command(self, cmd, count=1):
@@ -320,5 +325,5 @@ class SmartIRLight(SmartIR, LightEntity, RestoreEntity):
                 for _ in range(count):
                     await self._controller.send(remote_cmd)
                     await asyncio.sleep(self._delay)
-            except Exception as e:
-                _LOGGER.exception(e)
+            except Exception as err:
+                raise send_failed(err) from err

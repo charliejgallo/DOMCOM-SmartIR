@@ -147,12 +147,17 @@ class AbstractController(ABC):
         self._encoding = encoding
         self._controller_data = controller_data
         self._delay = delay
-        self._toggle = 0
+        # The toggle of RC5 and RC6 remotes for the next code that goes out.
+        self.toggle = 0
         self._native_encoding = CONTROLLER_NATIVE_ENCODING[controller]
 
     def _conf(self, key):
         """Return a value from this controller's configuration."""
         return self._controller_data[CONTROLLER_CONF[key]]
+
+    async def _call(self, domain: str, service: str, data: dict) -> None:
+        """Call a service and wait for it, so that its errors come back."""
+        await self.hass.services.async_call(domain, service, data, blocking=True)
 
     def _to_native(self, command):
         """Convert one stored command into this controller's native encoding."""
@@ -162,8 +167,8 @@ class AbstractController(ABC):
         """Return the codes of a command, each one as a new press of a key."""
         codes = []
         for single in command if isinstance(command, list) else [command]:
-            codes.append(philips.alternate(single, self._encoding, self._toggle))
-            self._toggle ^= 1
+            codes.append(philips.alternate(single, self._encoding, self.toggle))
+            self.toggle ^= 1
         return codes
 
     async def send(self, command):
@@ -194,7 +199,7 @@ class BroadlinkController(AbstractController):
             if CONTROLLER_CONF[key] in self._controller_data:
                 service_data[CONTROLLER_CONF[key]] = self._conf(key)
 
-        await self.hass.services.async_call("remote", "send_command", service_data)
+        await self._call("remote", "send_command", service_data)
 
     async def _send_one(self, command):
         """Send a single stored command."""
@@ -212,7 +217,7 @@ class XiaomiController(AbstractController):
             command = self._to_native(command)
             encoding = ENC_PRONTO
 
-        await self.hass.services.async_call(
+        await self._call(
             "remote",
             "send_command",
             {
@@ -235,7 +240,7 @@ class MQTTController(AbstractController):
 
     async def _publish(self, payload):
         """Publish a payload to the configured topic."""
-        await self.hass.services.async_call(
+        await self._call(
             "mqtt", "publish", {"topic": self._conf("MQTT_TOPIC"), "payload": payload}
         )
 
@@ -252,9 +257,10 @@ class LookinController(AbstractController):
             command = self._to_native(command)
             path = "prontohex"
         url = f"http://{self._conf('REMOTE_HOST')}/commands/ir/{path}/{command}"
-        await self.hass.async_add_executor_job(
+        response = await self.hass.async_add_executor_job(
             functools.partial(requests.get, url, timeout=LOOKIN_TIMEOUT)
         )
+        response.raise_for_status()
 
 
 class ESPHomeController(AbstractController):
@@ -268,7 +274,7 @@ class ESPHomeController(AbstractController):
             pulses = code_converter.decode_to_pulses(command, ENC_RAW)
             command = code_converter.encode_from_pulses(pulses, ENC_RAW)
 
-        await self.hass.services.async_call(
+        await self._call(
             "esphome", self._conf("ESPHOME_SERVICE"), {"command": json.loads(command)}
         )
 
@@ -280,7 +286,7 @@ class ZHAController(AbstractController):
         """Send a single stored command."""
         # Tuya IR blasters under ZHA take a Tuya base64 code; files written for
         # them already hold one (labelled Raw) and pass through untouched.
-        await self.hass.services.async_call(
+        await self._call(
             "zha",
             "issue_zigbee_cluster_command",
             {

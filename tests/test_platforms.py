@@ -14,11 +14,14 @@ import pytest
 pytest.importorskip("homeassistant")
 
 from homeassistant import auth, bootstrap, core, loader  # noqa: E402
+from homeassistant.components.climate.const import HVAC_MODES  # noqa: E402
 from homeassistant.config_entries import ConfigEntries  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 
 from conftest import ROOT  # noqa: E402
 from custom_components.smartir.code_converter import decode_to_pulses  # noqa: E402
+from custom_components.smartir.device_data import DeviceData  # noqa: E402
 from custom_components.smartir.recognize import signature  # noqa: E402
 
 BLASTER = {"controller_type": "UFOR11", "mqtt_topic": "zigbee2mqtt/blaster/set"}
@@ -207,3 +210,60 @@ def test_media_player(tmp_path):
             assert len(set(calls[-1]["command"])) == 2  # one press and another
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("platform", "code", "service", "data"),
+    [
+        ("climate", 1832, "set_hvac_mode", {"hvac_mode": "cool"}),
+        ("fan", 1040, "turn_on", {}),
+        ("light", 1000, "turn_on", {}),
+        ("media_player", 1000, "turn_on", {}),
+    ],
+)
+def test_a_failed_send_is_reported(tmp_path, platform, code, service, data):
+    """The error reaches whoever asked, and the device keeps its state."""
+
+    async def run():
+        async with device(tmp_path, platform, code) as (hass, entity, calls):
+            assert hass.states.get(entity).state == "off"
+
+            async def fail(_):
+                raise HomeAssistantError("the blaster is gone")
+
+            hass.services.async_register("mqtt", "publish", fail)
+            with pytest.raises(HomeAssistantError) as raised:
+                await call(hass, entity, service, **data)
+            assert raised.value.translation_key == "send_failed"
+            assert (
+                "the blaster is gone"
+                in (raised.value.translation_placeholders["error"])
+            )
+            await hass.async_block_till_done()
+            assert hass.states.get(entity).state == "off"
+            assert not calls
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"maxTemperature": 1e308},
+        {"maxTemperature": float("inf")},
+        {"minTemperature": float("nan")},
+        {"minTemperature": -1e9},
+        {"maxTemperature": 10},
+    ],
+)
+def test_temperatures_out_of_reason_are_refused(change):
+    """A huge maximum used to keep the validator busy for ever."""
+    path = ROOT / "codes" / "climate" / "1832.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    check = {"hvac_modes": [mode for mode in HVAC_MODES if mode != "off"]}
+
+    def valid(device):
+        return asyncio.run(DeviceData.check_file("x.json", device, "climate", check))
+
+    assert valid(dict(data)) is True
+    assert valid(data | change) is False
