@@ -25,7 +25,7 @@ This is a fork of [litinoveweedle/SmartIR](https://github.com/litinoveweedle/Sma
 Requires Home Assistant **2026.11** or newer.
 
 > [!IMPORTANT]
-> **Version 3.0, set up from the interface, is in its final tests before it becomes the stable version.** It was [audited on 28 December 2026](docs/AUDIT-3.0.0-beta.6.md): the conversion of the codes, the library, everything new in 3.0 and security. The audit found the base sound, and what it asked for before 3.0.0 is fixed in 3.0.0-beta.7, which is now in daily use for some days before the release.
+> **Version 3.0, set up from the interface, is in its final tests before it becomes the stable version.** It was [audited on 28 December 2026](docs/AUDIT-3.0.0-beta.6.md): the conversion of the codes, the library, everything new in 3.0 and security. The audit found the base sound. What it asked for before 3.0.0 is fixed in 3.0.0-beta.7, and the rest of what it listed in 3.0.0-beta.8. The betas are used for some days before the release.
 >
 > It has been used with air conditioners, one TV and Tuya blasters in Zigbee2MQTT; fans, lights and other emitters have not been tested on real equipment yet. Make a backup before updating and keep your YAML until you are sure. If something fails, [tell us in an issue](https://github.com/charliejgallo/DOMCOM-SmartIR/issues).
 >
