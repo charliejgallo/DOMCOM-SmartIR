@@ -5,3 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # All of them in one pull request: the three parts of CodeQL only work
+      # at the same version, and one by one their checks fail.
+      actions:
+        patterns: ["*"]
